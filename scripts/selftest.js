@@ -288,6 +288,12 @@ server.listen(0, async () => {
           for (const p of [1, 2, 3]) assert.ok(b.VOCAB[p].words.length >= 10 && b.VOCAB[p].words.every((w) => w.def && w.uz && w.model), m.title + ' P' + p);
         }
         const v = all.find((m) => m.data.slug === 'test-v7-1'); const at = '/full-tests/reading/test-v7-1';
+        // the question middleware.js asks on Vercel gives the same plan as the card, and a test the panel made free is open to everybody
+        const cards = (await call('GET', '/api/materials?type=reading&mode=full')).json.items.filter((x) => /\/test-(?:p3|v[789])-/.test(x.href)); assert.equal(cards.length, src.length);
+        for (const x of cards) { const c = (await call('GET', '/api/access/check?page=' + encodeURIComponent(x.href))).json; assert.deepEqual([c.locked, c.plan, c.allowed], [x.locked, x.plan, !x.locked], x.href); }
+        await call('PATCH', '/api/admin/materials/' + v.id, { jar: boss, body: { premium: false } });
+        { const x = (await call('GET', '/api/materials?type=reading&mode=full')).json.items.find((y) => y.href === at); assert.equal((await call('GET', '/api/access/check?page=' + at)).json.allowed, !x.locked); }
+        await call('PATCH', '/api/admin/materials/' + v.id, { jar: boss, body: { premium: true } });
         assert.equal((await call('GET', at)).status, 302); assert.ok((await call('GET', at, { jar: boss })).text.includes('"cdi_reading_v3_volume_7_test_1"'));
         const d = { ...v.data, slug: 'test-x-1', questions: v.data.questions.map((q, i) => (i ? q : { ...q, explanationUz: 'Yangi izoh' })) };
         r = await call('PATCH', '/api/admin/materials/' + v.id, { jar: boss, body: { data: d } }); assert.equal(r.json.item.data.slug, 'test-v7-1');
