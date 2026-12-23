@@ -9,7 +9,7 @@
  * ADD A TEST   -> add an object to  tests  of that pack:
  *                    { source: 'Original Exams | Test 4', tags: ['Gap Filling'], href: '/full-tests/reading/test-5', premium: true }
  *                 The title ("Test 1", "Test 2" …) is numbered automatically.
- * WHO CAN OPEN IT -> `premium: true` = locked (any paid plan), `premium: false` = free. Add `minPlan: 'max'` to require the Max plan.
+ * WHO CAN OPEN IT -> `premium: true` = locked (any paid plan), `premium: false` = free. Add `minPlan: 'max'` (or 'ultra') to require that plan.
  *                 The admin panel (Access) overrides all of this per pack and per test, no code needed.
  * NO CODE?     -> tests added in the Admin panel (Reading / Listening / Writing) show up here by themselves:
  *                 type the pack name in the admin form ("Pack 5", "Volume 9" …). A pack name that does not
@@ -48,7 +48,7 @@
     /* sections of each listing page, in order. "packs" are slugs from the lists below */
     var GROUPS = {
         reading: [
-            { title: 'Recent Exams', packs: ['pack-4', 'pack-5', 'pack-6', 'volume-7', 'volume-8', 'volume-9'] },
+            { title: 'Recent Exams', packs: ['pack-4', 'pack-5', 'pack-6', 'volume-7', 'volume-8', 'volume-9', 'volume-10'] },
             { title: 'Practice', packs: ['pack-1', 'pack-2', 'pack-3'] }
         ],
         listening: [
@@ -92,6 +92,7 @@
                 /* Volume 9 Full Tests 1–7 are tests of the admin panel (reading-src/full.js); this page stands after them */
                 { source: 'Full Reading Test 9', tags: ['Matching Information', 'Multiple Choice', 'Summary Completion'], href: '/full-tests/reading/test-2', premium: true, last: true }
             ] },
+            { slug: 'volume-10', title: 'Volume 10', tier: 'Tier 3', plan: 'ULTRA', minPlan: 'ultra', premium: true, tests: [ /* Volume 10 Full Tests 1–9 (Ultra plan only) are tests of the admin panel: reading-src/full.js */ ] },
             { slug: 'pack-1', title: 'Pack 1', tier: 'Tier 1', plan: 'MAX', premium: true, tests: [
                 { source: 'Full Reading Test 9', tags: ['Matching Information', 'Multiple Choice', 'Summary Completion'], href: '/full-tests/reading/test-5', premium: true },
                 { source: 'Full Reading Test 11', tags: ['Matching Headings', 'True False Not Given', 'Summary Completion'], href: '/full-tests/reading/test-6', premium: true }

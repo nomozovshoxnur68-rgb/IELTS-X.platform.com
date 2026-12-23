@@ -3,17 +3,17 @@
 Every built-in Full Reading test is written as **one small text file** here. `npm run build:reading` checks the files.
 
 The server adds each test of the list in `reading-src/full.js` **once** to Admin → Reading · Full tests
-(Pack 3, Volume 7, 8 and 9). After that the test **is** the copy in the admin panel: edit the passage, the questions, the
+(Pack 3, Volume 7, 8, 9 and 10). After that the test **is** the copy in the admin panel: edit the passage, the questions, the
 answers, the vocabulary and the explanations (English + O‘zbekcha) there. Changing a file here later does not change a test
 that was already added. The address (`/full-tests/reading/test-v9-1`) stays the same.
 
 ## Add a new test in 5 steps
 
-1. Copy `reading-src/volume-9/test-1.js` to a new file, e.g. `reading-src/volume-10/test-1.js`.
+1. Copy `reading-src/volume-9/test-1.js` to a new file, e.g. `reading-src/volume-11/test-1.js`.
 2. Change `title`, `key`, `no`, and paste the three passages.
 3. Write the question groups (types below). Question numbers 1–40, "Questions 1–6" headings,
    the instructions and the TRUE/FALSE key are added by themselves.
-4. Write its words in `reading-src/vocab/volume-10.js` (one text per passage, a word on a line:
+4. Write its words in `reading-src/vocab/volume-11.js` (one text per passage, a word on a line:
    `word (n) | definition | o‘zbekcha`; the example sentence is found in the passage; another form of the word used in the
    passage goes in braces: `withhold {withheld} (v) | …`).
 5. Run `npm run build:reading`, then add the test to `LIST` in `reading-src/full.js` with the name of its pack. (The pack

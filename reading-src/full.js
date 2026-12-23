@@ -37,6 +37,11 @@ const LIST = [].concat(
     [require('./volume-9/test-1'), [TF, MH, SC]], [require('./volume-9/test-2'), [NC, MF, YN]], [require('./volume-9/test-3'), [TC, MH, YN]],
     [require('./volume-9/test-4'), [SN, MI, SE]], [require('./volume-9/test-5'), [NC, MH, SA]], [require('./volume-9/test-6'), [TC, MH, MC]],
     [require('./volume-9/test-7'), [NC, MC, SE]]
+  ]),
+  set('v10', 'Volume 10', require('./vocab/volume-10'), [
+    [require('./volume-10/test-1'), [MF, MI, MC]], [require('./volume-10/test-2'), [TF, MF, SC]], [require('./volume-10/test-3'), [NC, MH, MF]],
+    [require('./volume-10/test-4'), [SN, MH, YN]], [require('./volume-10/test-5'), [TF, MH, SE]], [require('./volume-10/test-6'), [NC, MI, MC]],
+    [require('./volume-10/test-7'), [NC, MI, MC]], [require('./volume-10/test-8'), [NC, MI, SE]], [require('./volume-10/test-9'), [NC, MF, SC]]
   ])
 );
 
