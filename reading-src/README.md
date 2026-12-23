@@ -62,6 +62,7 @@ One blank line between paragraphs. `lettered: true` makes "A …", "B …" bold 
 | `notes` | notes completion | `lines: ['## sub-heading', '- bullet with {{}}', '-- sub-bullet']`, `title`, `limit` |
 | `summary` | summary completion | `prose: 'text with {{}} gaps'`, `title`, `limit` |
 | `wordbank` | summary with a box of words A–D | `bank: ['poverty', …]`, `prose`; answers are letters |
+| `flowchart` | flow-chart completion (boxes joined by arrows) | `title`, `limit`, `boxes: ['step 1', 'step 2 {{}}', …]` (`\n` = new line in a box) |
 | `table` | table completion | `headers: [...]`, `rows: [['cell', 'text {{}}'], …]` |
 | `sentence` | sentence completion | items `q: 'text ____ text'` |
 | `short` | short-answer questions | items `q: 'Question? ____'` |
