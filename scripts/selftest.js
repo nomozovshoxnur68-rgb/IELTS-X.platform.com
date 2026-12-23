@@ -150,9 +150,14 @@ server.listen(0, async () => {
       // the built-in Listening sections (listening-src/part): Hidden until an admin adds the audio, numbered after sections/test-5
       const LL = require('../listening-src/part').LIST;
       const ls = (await call('GET', '/api/admin/materials?type=listening', { jar: boss })).json.items;
-      assert.equal(ls.length, LL.length); assert.ok(ls.every((m) => m.published === false && !m.data.audioUrl && m.data.no >= 6 && m.data.mode === 'part'));
+      assert.equal(ls.length, LL.length); assert.ok(ls.every((m) => m.published === !!m.data.audioUrl && m.data.no >= 6 && m.data.mode === 'part'));
       assert.deepEqual(ls.map((m) => m.data.no).sort((a, b) => a - b), LL.map((_, i) => 6 + i));
-      assert.ok(!(await call('GET', '/api/materials?type=listening')).json.items.some((m) => ls.some((x) => x.id === m.id)), 'hidden from students');
+      assert.ok(!(await call('GET', '/api/materials?type=listening')).json.items.some((m) => ls.some((x) => x.id === m.id && !x.data.audioUrl)), 'without a recording: hidden from students');
+      for (const m of ls) {   // every section has its own ten numbers, a question text and (files 31+) an answer for each
+        const b = require('../listening-exam').buildBlocks(m); const src = LL.find((t) => t.title === m.title); const from = (src.section - 1) * 10 + 1;
+        assert.equal(b.from, from, m.title); if (LL.indexOf(src) >= 30) { assert.equal(b.to, from + 9, m.title); assert.ok(Object.values(b.answers).every(Boolean), m.title); }
+        (m.data.images || []).forEach((im) => assert.ok(fs.existsSync(path.join(__dirname, '..', im.url)), im.url));
+      }
       const glow = ls.find((m) => m.title === 'Fly Glow Worms');
       assert.equal((await call('GET', '/sections/test-' + glow.data.no)).status, 404, 'a hidden section does not open for students');
       pg = await call('GET', '/sections/test-' + glow.data.no, { jar: boss }); assert.equal(pg.status, 200);
