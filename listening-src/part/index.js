@@ -15,7 +15,14 @@
  *   groups    one block each: { type: 'gap', title: 'title above the notes', group: 'instruction (**bold**)', items }
  *     item    { q: 'text with ____ where the gap is (\n = new line)', a: 'answer|other accepted answer', sub: 'small sub-heading before the line', en: 'explanation' }
  *             a: '' = the PDF has no answer key: type the answer in the admin panel.
+ *   Files 31+ (Listening Mastery) also use the other blocks of the panel:
+ *     notes / sentence / summary / flowchart   text: the block as printed, ____ for each gap ("- " bullet, "## " sub-heading); items: only { a }
+ *     table      table: rows of cells, the headings first; items: only { a }
+ *     mcq / mcq-multi   item { q, options, a: 'B' or 'B,E' }
+ *     matching / map    options shared by the block; item { q, a: 'letter' }; the picture of a map is in images
+ *   audio.json: key -> the address of the recording. A test with a recording is added Visible (Premium), one without it Hidden.
  */
+const AUDIO = require('./audio.json');
 const LIST = [
   require('./01-tinned-food'),
   require('./02-solar-water-purifier'),
@@ -46,19 +53,58 @@ const LIST = [
   require('./27-nocturnal-animals'),
   require('./28-soundscapes'),
   require('./29-beehive-discovery'),
-  require('./30-male-lizards')
+  require('./30-male-lizards'),
+  require('./31-asia-pacific-tours'),
+  require('./32-film-club'),
+  require('./33-new-guinea-tribes'),
+  require('./34-homecare-cleaning-agency'),
+  require('./35-cooking-tours-and-classes'),
+  require('./36-coconut-beach-resort'),
+  require('./37-community-centre-dance-weekend'),
+  require('./38-becoming-a-millionaire'),
+  require('./39-heritage-museum-exhibitions'),
+  require('./40-the-elmsden-way'),
+  require('./41-the-game-of-curling'),
+  require('./42-red-squirrel-photography'),
+  require('./43-museum-tour'),
+  require('./44-bitublocks'),
+  require('./45-foundation-for-essay-writing'),
+  require('./46-employee-absence-research'),
+  require('./47-performance-arts-course'),
+  require('./48-forensic-linguistics-project'),
+  require('./49-willows-studies'),
+  require('./50-song-writing-course'),
+  require('./51-water-hyacinth-research'),
+  require('./52-business-analysis-methods'),
+  require('./53-archaeological-site-of-trimera'),
+  require('./54-the-lontar-palm'),
+  require('./55-animal-senses'),
+  require('./56-transhumance'),
+  require('./57-sea-lion-tracking-study'),
+  require('./58-the-salamander'),
+  require('./59-photic-sneezing'),
+  require('./60-crisis-communication-theory'),
+  require('./61-nanotechnology-applications'),
+  require('./62-employment-survey-on-graduates')
 ];
+
+/* the words around every gap (the question text of a typed block), as syncText() / syncTable() of admin-content.js make it */
+const BULLET = /^\s*[-–•●▪◦·*]\s*/;
+const wordsAround = (line) => { const p = line.split('____'); return p.slice(1).map((after, k) => (p[k].split(/\s+/).filter(Boolean).slice(-9).join(' ') + ' ____ ' + after.split(/\s+/).filter(Boolean).slice(0, 7).join(' ')).trim()); };
+const promptsOf = (g) => (g.table ? g.table.slice(1).flat().join('\n') : g.text || '').split('\n').flatMap((l) => wordsAround(l.replace(/^\s*##\s*/, '').replace(BULLET, '')));
 
 /* one file -> the test as the admin panel saves it (POST /api/admin/materials) */
 function toMaterial(t) {
   const questions = [];
-  (t.groups || []).forEach((g, gi) => (g.items || []).forEach((it) => questions.push({
-    type: g.type || 'gap', passage: 1, gi, group: g.group || '', blockTitle: g.title || '', title: it.sub || '', prompt: it.q,
-    options: g.options || [], answer: it.a || '', explanation: it.en || ''
-  })));
+  (t.groups || []).forEach((g, gi) => { const around = promptsOf(g); (g.items || []).forEach((it, k) => questions.push({
+    type: g.type || 'gap', passage: 1, gi, group: g.group || '', blockTitle: g.title || '', title: it.sub || '', prompt: it.q || around[k] || '',
+    text: g.text, table: g.table ? JSON.stringify({ v: 2, rows: g.table, head: true, rowHead: false }) : undefined,
+    options: it.options || g.options || [], answer: it.a || '', explanation: it.en || ''
+  })); });
+  const audio = AUDIO[t.key] || '';
   return {
-    type: 'listening', title: t.title, pack: '', description: '', premium: false, published: false,   // Hidden until the audio is added
-    data: { mode: 'part', durationMin: 10, instructions: '', images: [], audioUrl: '', audioStart: 0, audioEnd: 0, transcript: '',
+    type: 'listening', title: t.title, pack: '', description: '', premium: !!audio, published: !!audio,   // Hidden until the audio is added
+    data: { mode: 'part', durationMin: 10, instructions: '', images: t.images || [], audioUrl: audio, audioStart: 0, audioEnd: 0, transcript: '',
       coverUrl: '', sectionLabel: 'Section ' + (t.section || 1), cardTypes: t.cardTypes || [], questions }
   };
 }
