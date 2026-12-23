@@ -56,6 +56,7 @@
             { title: 'Practice', packs: ['pack-1', 'pack-2', 'pack-3'] }
         ],
         writing: [
+            { title: 'Full Writing', packs: ['writing-pack-1'] },
             { title: 'Focus Writing', packs: ['09_02-16_02'] }
         ],
         speaking: [
@@ -109,6 +110,8 @@
             { slug: 'pack-3', title: 'Pack 3', tier: 'Tier 1', premium: true, tests: [] }
         ],
         writing: [
+            /* the tests of this pack are real tests in the admin panel (built in: writing-src) */
+            { slug: 'writing-pack-1', title: 'Writing Pack 1', tier: 'Tier 1', plan: 'STANDARD', premium: true, tests: [] },
             { slug: '09_02-16_02', title: '09_02-16_02', tier: 'Tier 1', plan: 'MAX', premium: true, tests: [
                 { number: 9, source: 'Focus Writing 09.02 - 16.02', tags: ['Agree Disagree', 'Line Graph'], href: '/part/practice/writing', premium: true },
                 { number: 8, source: 'Focus Writing 09.02 - 16.02', tags: ['Agree Disagree', 'Bar Chart'], href: '/part/practice/writing', premium: true },

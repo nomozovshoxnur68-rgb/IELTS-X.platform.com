@@ -125,7 +125,7 @@ async function imagePart(ctx, url) {
       const ext = path.extname(f).slice(1).toLowerCase();
       return { inline: { mimeType: 'image/' + (ext === 'jpg' ? 'jpeg' : ext), data: buf.toString('base64') } };
     }
-    if (/^\/full-mock\/assets\/img\/[\w.-]+\.(?:jpe?g|png|webp)$/i.test(u)) {
+    if (/^\/(?:full-mock\/assets\/img|assets\/img\/writing)\/[\w.-]+\.(?:jpe?g|png|webp)$/i.test(u)) {   // the full mock and the built-in Writing tests
       const type = 'image/' + (/\.png$/i.test(u) ? 'png' : /\.webp$/i.test(u) ? 'webp' : 'jpeg');
       try { const buf = await fs.promises.readFile(path.join(__dirname, u)); return { inline: { mimeType: type, data: buf.toString('base64') } }; } catch (e) { /* on Vercel the pictures are static files */ }
       const site = String(process.env.PUBLIC_URL || '').replace(/\/$/, ''); if (!site) return null;

@@ -33,7 +33,7 @@ server.listen(0, async () => {
   try {
     // --- files that must never be downloadable
     for (const p of ['/data/db.json', '/data/.session-secret', '/server.js', '/package.json', '/.env.example', '/ADMIN_ACCESS.md', '/supabase-schema.sql', '/vercel.json', '/scripts/make-admin.js', '/api/../server.js', '/%2e%2e/server.js', '/..%2fserver.js', '/node_modules/x.js',
-      '/ai-provider.js', '/ai-generator.js', '/ai-examiner.js', '/ai-store.js', '/mock-tests.js', '/full-mock/js/tests.js', '/data/ai-reports/x.json', '/speaking-src/topics.js', '/reading-router.js', '/listening-router.js', '/reading-exam.js', '/listening-exam.js', '/middleware.js', '/site-check.js']) {
+      '/ai-provider.js', '/ai-generator.js', '/ai-examiner.js', '/ai-store.js', '/mock-tests.js', '/full-mock/js/tests.js', '/data/ai-reports/x.json', '/speaking-src/topics.js', '/writing-src/index.js', '/writing-src/task2.js', '/reading-router.js', '/listening-router.js', '/reading-exam.js', '/listening-exam.js', '/middleware.js', '/site-check.js']) {
       const r = await call('GET', p); assert.ok([403, 404].includes(r.status), p + ' -> ' + r.status);
     }
     ok('server code, database and docs are not downloadable');
@@ -132,8 +132,10 @@ server.listen(0, async () => {
       assert.ok(!left.some((m) => m.id === r.json.item.id), 'the removed test is gone');
       const bi = left.filter((m) => m.type === 'reading' && m.data.mode === 'part');
       // a "choose TWO / THREE" entry is two / three numbered questions: every passage has 13 (Passage 3: 14)
+      // … except the papers that have fewer questions in the source PDF itself
+      const fewer = { 'Musical Maladies': 10, 'Elephant Communication': 13, 'Quantitative Research in Education': 13, 'Company Innovation': 13, 'The Concept of Childhood in the Western Countries': 13, 'Texting the Television': 13 };
       const numbered = (m) => m.data.questions.reduce((n, q) => n + (q.type === 'mcq-multi' ? q.answer.split(',').length : 1), 0);
-      assert.equal(bi.length, LIST.length); assert.ok(bi.every((m) => m.published && !m.premium && m.data.no >= 22 && numbered(m) === (m.data.passageLabel === 'Passage 3' ? 14 : 13)));
+      assert.equal(bi.length, LIST.length); assert.ok(bi.every((m) => m.published && !m.premium && m.data.no >= 22 && numbered(m) === (fewer[m.title] || (m.data.passageLabel === 'Passage 3' ? 14 : 13))));
       assert.deepEqual(bi.map((m) => m.data.no).sort((a, b) => a - b), LIST.map((_, i) => 22 + i));
       const amb = bi.find((m) => /^Ambergris/.test(m.title)); assert.equal(amb.data.no, 22, 'the first file is test-22');
       let pg = await call('GET', '/pessages/test-22'); assert.equal(pg.status, 200); assert.ok(pg.text.includes('Ambergris') && pg.text.includes('const PONLY = 1') && pg.text.includes('"noteTitle": "How ambergris is formed"'));
@@ -1038,7 +1040,17 @@ server.listen(0, async () => {
       const free = sp.find((x) => /^Topic 19 - P1/.test(x.title)); assert.ok(!free.locked && free.pack === 'Jan-August' && free.questionCount === 5 && free.types.length);
       assert.ok(sp.find((x) => /^Topic 24 - P1/.test(x.title)).locked, 'the others need a plan');
       const steps = require('../ai-examiner').questionsOf((await call('GET', '/api/materials/' + free.id)).json.item); assert.equal(steps.length, 5);
-      ok('Pre-test (49 questions from 1), the official band tables and one answer rule in every engine, built-in speaking topics');
+      // the built-in writing tests: 20 Task 1 cards, 20 Task 2 cards and a pack of 10 Full tests, every one with a model answer and every Task 1 with its picture
+      const W = require('../writing-src'); const titles = new Set(W.LIST.map((x) => x.title)); assert.equal(titles.size, 50, 'no title twice');
+      const wp = (await call('GET', '/api/materials?type=writing&mode=part')).json.items.filter((x) => titles.has(x.title)); const wf = (await call('GET', '/api/materials?type=writing&mode=full')).json.items.filter((x) => x.pack === W.PACK);
+      assert.deepEqual([wp.filter((x) => x.taskLabel === 'Task 1').length, wp.filter((x) => x.taskLabel === 'Task 2').length, wf.length], [20, 20, 10]);
+      assert.deepEqual([wp.filter((x) => !x.locked).length, wf.filter((x) => !x.locked).length], [10, 1], 'the free ones');
+      for (const x of W.LIST) for (const t of x.tasks) {
+        const words = t.sample.split(/\s+/).length; assert.ok(words >= t.minWords && words <= t.minWords + 90, x.title + ': the model answer has ' + words + ' words');
+        assert.ok(t.kind === 'task2' ? !t.imageUrl : fs.existsSync(path.join(__dirname, '..', t.imageUrl)), x.title + ': the picture');
+      }
+      const w1 = (await call('GET', '/api/materials/' + wf.find((x) => !x.locked).id)).json.item.data.tasks; assert.ok(w1.length === 2 && w1.every((t) => t.hasSample && t.sample === undefined), 'the model answer is not sent with the test');
+      ok('Pre-test (49 questions from 1), the official band tables and one answer rule in every engine, built-in speaking topics and writing tests');
     }
     // --- AI Test Generator, against a local stand-in for the Gemini API (no real AI is called by the self-test)
     {

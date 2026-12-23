@@ -1122,6 +1122,7 @@ function cleanMaterialData(type, d) {
 /* Built-in tests are added to the materials ONCE, as ordinary admin tests:
      reading-src/part    Reading Part passages written from the PDFs: Published, Free, /pessages/test-N after the tests already there
      listening-src/part  Listening sections written from the PDFs: Hidden (the audio is added in the panel), /sections/test-N
+     writing-src         Task 1 / Task 2 cards and Full tests: Published, some of them Free
    The keys that were added are kept in the setting "builtin-tests", so a test an admin edited keeps the edits and one an admin
    removed is not added again. The id comes from the key, so two servers starting at the same moment cannot add a test twice. */
 let builtinRun = null; let builtinFailedAt = 0;
@@ -1130,7 +1131,8 @@ const builtinId = (key) => { const h = crypto.createHash('sha256').update('ielts
 const BUILTIN_SETS = [   // literal require()s, so Vercel bundles the source files with the function
   { prefix: 'reading-part:', type: 'reading', name: 'Reading Part', src: () => require('./reading-src/part'), no: (all) => require('./reading-router').nextNumber(ROOT, 'part', all) },
   { prefix: 'listening-part:', type: 'listening', name: 'Listening Part', src: () => require('./listening-src/part'), no: (all) => require('./listening-router').nextNumber(ROOT, all) },
-  { prefix: 'speaking:', type: 'speaking', name: 'Speaking', src: () => require('./speaking-src/topics'), no: () => 0 }
+  { prefix: 'speaking:', type: 'speaking', name: 'Speaking', src: () => require('./speaking-src/topics'), no: () => 0 },
+  { prefix: 'writing:', type: 'writing', name: 'Writing', src: () => require('./writing-src'), no: () => 0 }
 ];
 function seedBuiltinTests() {
   if (builtinRun) return builtinRun;
@@ -2226,7 +2228,7 @@ const MIME = {
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8', '.map': 'application/json'
 };
 // never served: server code, data, docs, secrets, config
-const BLOCKED_DIRS = new Set(['node_modules', 'data', 'api', 'scripts', 'reading-src', 'listening-src', 'speaking-src', 'design-src', '.git', '.vscode', '.github']);   // reading-src, listening-src: test sources with their answers; design-src: sent by /api/design/fx/ to who may use it
+const BLOCKED_DIRS = new Set(['node_modules', 'data', 'api', 'scripts', 'reading-src', 'listening-src', 'speaking-src', 'writing-src', 'design-src', '.git', '.vscode', '.github']);   // reading-src, listening-src, writing-src: test sources with their answers; design-src: sent by /api/design/fx/ to who may use it
 const BLOCKED_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'vercel.json', 'supabase-schema.sql', '.env', '.env.example',
   // server-only modules (required by server.js, never loaded by a page): the AI prompts and routing stay private
   'ai-provider.js', 'ai-generator.js', 'ai-examiner.js', 'ai-store.js', 'mock-tests.js', 'reading-router.js', 'listening-router.js', 'reading-exam.js', 'listening-exam.js', 'middleware.js', 'site-check.js', 'quiz-game.js', 'predictions.js', 'sidebar.js', 'site-watch.js', 'payme.js', 'panels.js', 'teachers.js', 'ebooks.js', 'ebooks-sample.js', 'ebooks-collocations.js', 'ebooks-course.js', 'ebooks-workbook.js', 'ebook-doc.js']);
