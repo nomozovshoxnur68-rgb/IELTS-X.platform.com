@@ -846,11 +846,16 @@ let SUPA_ORIGIN = ''; try { SUPA_ORIGIN = SUPABASE_URL ? new URL(SUPABASE_URL).o
 const ADMIN_CSP = `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https:; font-src 'self' data:; connect-src 'self' ${SUPA_ORIGIN}; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'`;
 function send(res, status, data, headers = {}) {
   const isText = typeof data === 'string';
+  let body = isText ? data : JSON.stringify(data);
+  // a very long list (all Reading tests in the admin panel) goes out compressed: Vercel sends at most 4.5 MB from a function
+  if (!isText && body.length > 512 * 1024 && /\bgzip\b/.test(String(((res.req && res.req.headers) || {})['accept-encoding'] || ''))) {
+    body = require('zlib').gzipSync(body, { level: 5 }); headers = { ...headers, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' };
+  }
   res.writeHead(status, {
     'Content-Type': isText ? 'text/plain; charset=utf-8' : 'application/json; charset=utf-8',
     'Cache-Control': 'no-store', ...SECURITY_HEADERS, ...headers
   });
-  res.end(isText ? data : JSON.stringify(data));
+  res.end(body);
 }
 function redirect(res, location) { res.writeHead(302, { Location: location, 'Cache-Control': 'no-store', ...SECURITY_HEADERS }); res.end(); }
 class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }
@@ -1028,6 +1033,8 @@ async function keepReadingNo(type, data, cur) {
   }
   if (type !== 'reading') return data;
   const R = require('./reading-router'); const kind = R.kindOf({ data });
+  // a built-in Full test keeps its own address (test-v7-1) and the name its answers are saved under; the panel never sends them, a copy never gets them
+  if (cur && cur.data && R.kindOf(cur) === kind) ['slug', 'storeKey'].forEach((k) => { if (cur.data[k]) data[k] = cur.data[k]; });
   if (cur && cur.data && Number(cur.data.no) && R.kindOf(cur) === kind) { data.no = Number(cur.data.no); return data; }
   data.no = R.nextNumber(ROOT, kind, (await store.listMaterials('reading')).filter((x) => !cur || x.id !== cur.id));
   return data;
@@ -1083,7 +1090,7 @@ function cleanMaterialData(type, d) {
       q = q || {}; const t = Q_TYPES.includes(q.type) ? q.type : (type === 'listening' ? 'gap' : 'short');
       return { id: 'q' + (i + 1), type: t, title: type === 'listening' ? cut(q.title, 200) : undefined, blockTitle: cut(q.blockTitle, 200).trim() || undefined, passage: sections.includes(Number(q.passage)) ? Number(q.passage) : 1, gi: (q.gi === undefined || q.gi === null || q.gi === '' || !Number.isFinite(Number(q.gi))) ? undefined : Math.max(0, Math.min(999, Math.floor(Number(q.gi)))), group: cut(q.group, 300), prompt: cut(q.prompt, 1000), table: t === 'table' ? (cut(q.table, 12000) || undefined) : undefined, text: TEXT_Q_TYPES.includes(t) ? (cut(q.text, 8000) || undefined) : undefined, diagram: t === 'diagram' ? cleanDiagram(q.diagram) : undefined,
         options: OPTION_TYPES.includes(t) ? (Array.isArray(q.options) ? q.options : []).slice(0, 20).map((o) => cut(o, 300)).filter(Boolean) : [],
-        answer: cut(q.answer, 300), explanation: cut(q.explanation, 1500), evidence: cut(q.evidence, 600) || undefined,
+        answer: cut(q.answer, 300), explanation: cut(q.explanation, 1500), explanationUz: type === 'reading' ? (cut(q.explanationUz, 1500) || undefined) : undefined, evidence: cut(q.evidence, 600) || undefined,
         // where the question came from (printed in the source / written by the AI Test Generator) and, for listening, the second the answer is heard
         origin: ['source', 'ai'].includes(q.origin) ? q.origin : undefined, at: type === 'listening' && Number(q.at) > 0 ? Math.min(36000, Math.round(Number(q.at))) : undefined };
     }).filter((q) => q.prompt);
@@ -1121,6 +1128,7 @@ function cleanMaterialData(type, d) {
 }
 /* Built-in tests are added to the materials ONCE, as ordinary admin tests:
      reading-src/part    Reading Part passages written from the PDFs: Published, Free, /pessages/test-N after the tests already there
+     reading-src/full.js Full Reading tests (Pack 3, Volume 7, 8, 9): Published, locked, each at its own address /full-tests/reading/test-v7-1
      listening-src/part  Listening sections written from the PDFs: Hidden (the audio is added in the panel), /sections/test-N
      writing-src         Task 1 / Task 2 cards and Full tests: Published, some of them Free
    The keys that were added are kept in the setting "builtin-tests", so a test an admin edited keeps the edits and one an admin
@@ -1130,6 +1138,7 @@ const builtinId = (key) => { const h = crypto.createHash('sha256').update('ielts
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${'89ab'[parseInt(h[16], 16) % 4]}${h.slice(17, 20)}-${h.slice(20, 32)}`; };
 const BUILTIN_SETS = [   // literal require()s, so Vercel bundles the source files with the function
   { prefix: 'reading-part:', type: 'reading', name: 'Reading Part', src: () => require('./reading-src/part'), no: (all) => require('./reading-router').nextNumber(ROOT, 'part', all) },
+  { prefix: 'reading-full:', type: 'reading', name: 'Full Reading', src: () => require('./reading-src/full'), no: (all) => require('./reading-router').nextNumber(ROOT, 'full', all) },
   { prefix: 'listening-part:', type: 'listening', name: 'Listening Part', src: () => require('./listening-src/part'), no: (all) => require('./listening-router').nextNumber(ROOT, all) },
   { prefix: 'speaking:', type: 'speaking', name: 'Speaking', src: () => require('./speaking-src/topics'), no: () => 0 },
   { prefix: 'writing:', type: 'writing', name: 'Writing', src: () => require('./writing-src'), no: () => 0 }
@@ -1151,7 +1160,7 @@ function seedBuiltinTests() {
         const id = builtinId(set.prefix + t.key);
         if (!all.some((m) => m.id === id)) {
           const m = toMaterial(t); const data = cleanMaterialData(set.type, m.data);
-          data.no = set.no(all);
+          data.no = set.no(all); Object.assign(data, m.fixed || {});   // fixed: the address and the saved-answers name of a Full test
           const at = new Date(t0 - i * 1000).toISOString();   // the first file of the list is the newest card
           const item = { id, type: set.type, title: cleanTitle(m.title), pack: materialPack(m.pack), description: '', content: '', premium: !!m.premium, published: m.published !== false, data, createdAt: at, updatedAt: at };
           try { await store.insertMaterial(item); all.push(item); added++; } catch (e) {
@@ -1231,7 +1240,7 @@ const publicMaterial = (m, withData) => {
     return withData ? { ...base, data: { kind: base.kind, level: base.level, source: base.source, icon: base.icon, words: d.words || [] } } : base;
   }
   if (!withData) return base;
-  return { ...base, data: { ...d, questions: (d.questions || []).map(({ answer, explanation, evidence, origin, at, ...q }) => q), transcript: undefined,
+  return { ...base, data: { ...d, questions: (d.questions || []).map(({ answer, explanation, explanationUz, evidence, origin, at, ...q }) => q), transcript: undefined,
     tasks: (d.tasks || []).map(({ sample, ...t }) => ({ ...t, hasSample: !!sample })), parts: (d.parts || []).map(({ sample, ...t }) => ({ ...t, hasSample: !!sample })) } };
 };
 function parseMultipart(buf, contentType) {
@@ -1376,6 +1385,15 @@ async function accessRules(force) {
   let v = rulesCache.v;
   try { const s = await store.getSetting('access-rules', { fresh: !!force }); v = s && typeof s === 'object' && s.rules && typeof s.rules === 'object' ? s.rules : {}; }
   catch (e) { console.warn('Access rules unavailable (defaults are used):', e.message); }
+  try {
+    const titles = {}; const cat = loadCatalog();
+    for (const ap of await getAdminPacks()) {
+      if (ap.published === false) continue;
+      const sk = cat.skills.find((x) => x.skill === ap.skill); const own = sk && sk.packs.find((p) => p.slug === ap.slug); const t = slugOf(ap.title);
+      if (own && t && t !== own.slug) titles[ap.skill + '/' + t] = own.slug;
+    }
+    packTitles = titles;
+  } catch (e) { /* the names of the catalogue are used */ }
   rulesCache = { t: Date.now(), v };
   return v;
 }
@@ -1389,16 +1407,22 @@ function cleanRules(input) {
   }
   return out;
 }
+/* A built-in pack renamed in the panel (pack-5 shown as "Pack 3") owns the tests that name it by its new title, as on the pages
+   (mergeAdminTests() in full-tests.js) and in Access. packTitles: "reading/pack-3" -> "pack-5", read together with the rules. */
+let packTitles = {};
 function catalogPackFor(type, packName) {
   const want = slugOf(packName || 'Practice');
   const sk = loadCatalog().skills.find((x) => x.skill === type);
+  const renamed = sk && packTitles[type + '/' + want]; if (renamed) { const p = sk.packs.find((x) => x.slug === renamed); if (p) return p; }
   return (sk && sk.packs.find((p) => p.slug === want || slugOf(p.title) === want)) || null;
 }
+/* a locked test needs the plan of its pack (Volume 7: Max) unless the panel says otherwise */
+const matDefault = (m, pack) => ({ locked: !!m.premium, plan: (pack && !pack.practice && pack.def && pack.def.plan) || 'standard' });
 function materialRule(m, rules) {
   if (m.type === 'vocab') return { locked: !!m.premium, plan: 'standard' };      // vocabulary keeps its own Free / Premium switch
   const pack = catalogPackFor(m.type, m.pack);
   const parent = pack ? rules[pack.key] : rules[`pack:${m.type}/${slugOf(m.pack || 'Practice')}`];
-  return effectiveRule(rules['mat:' + m.id], parent, { locked: !!m.premium, plan: 'standard' });
+  return effectiveRule(rules['mat:' + m.id], parent, matDefault(m, pack));
 }
 // the rule that guards one /full-tests/<skill>/test-N.html file (the most generous one when several tests point at it)
 async function gateForPath(tl) {
@@ -1448,7 +1472,8 @@ async function adminAccessView() {
   }));
   for (const ap of await getAdminPacks(true).catch(() => getAdminPacks())) {
     const sk = skills.find((x) => x.skill === ap.skill); if (!sk) continue;
-    let pk = sk.packs.find((p) => !p.practice && (p.slug === ap.slug || slugOf(p.title) === ap.slug));
+    // the pack with this address first: a hidden "pack-3" must not hide pack-5 that was renamed to "Pack 3"
+    let pk = sk.packs.find((p) => !p.practice && p.slug === ap.slug) || sk.packs.find((p) => !p.practice && !p.adminId && slugOf(p.title) === ap.slug);
     if (!pk) { pk = { key: `pack:${ap.skill}/${ap.slug}`, slug: ap.slug, title: ap.title, tier: ap.tier, extra: true, def: { locked: !!ap.premium, plan: 'standard' }, tests: [] }; pk.rule = view(rules[pk.key], null, pk.def); sk.packs.push(pk); }
     // the settings made in the Packs page (a built-in pack keeps its tests and address, only its card changes)
     Object.assign(pk, { title: ap.title, tier: ap.tier || pk.tier, plan: ap.plan || pk.plan || '', group: ap.group || pk.group || '', description: ap.description || pk.description || '',
@@ -1460,7 +1485,7 @@ async function adminAccessView() {
     const slug = slugOf(m.pack || 'Practice');
     let pk = sk.packs.find((p) => p.slug === slug || slugOf(p.title) === slug);
     if (!pk) { pk = { key: `pack:${m.type}/${slug}`, slug, title: m.pack || 'Practice', tier: '', extra: true, def: { locked: false, plan: 'standard' }, tests: [] }; pk.rule = view(rules[pk.key], null, pk.def); sk.packs.push(pk); }
-    const parent = rules[pk.key]; const def = { locked: !!m.premium, plan: 'standard' };
+    const parent = rules[pk.key]; const def = matDefault(m, pk);
     const href = m.type === 'reading' ? require('./reading-router').hrefFor(m) : m.type === 'listening' ? require('./listening-router').hrefFor(m) : m.type === 'writing' ? '/writing/?id=' + encodeURIComponent(m.id) : '';
     pk.tests.push({ key: 'mat:' + m.id, id: m.id, title: m.title, source: m.description || '', href: href || '/test?id=' + m.id, material: true, type: m.type, mode: MODE_TYPES.includes(m.type) ? materialMode(m) : '', published: m.published !== false, rule: view(rules['mat:' + m.id], parent, def), def });
   }
@@ -2564,7 +2589,7 @@ const requestHandler = async (req, res) => {
       if (lm && lm.type === 'listening') { res.statusCode = 302; res.setHeader('Location', require('./listening-router').hrefFor(lm)); res.end(); return; }
     }
     if (await require('./listening-router').route(req, res, url, { root: ROOT, store, currentUser, isAdmin, materialRule, accessRules, allowsLevel, userLevel, send })) return;   // Listening tests made in the admin panel (new listening engine)
-    if (await require('./reading-router').route(req, res, url, { root: ROOT, store, currentUser, isAdmin, materialRule, accessRules, allowsLevel, userLevel, send })) return;   // Reading tests made in the admin panel (Part = 1 passage, Full = 3 passages)
+    if (await require('./reading-router').route(req, res, url, { root: ROOT, store, currentUser, isAdmin, materialRule, accessRules, allowsLevel, userLevel, send, builtinId, slugOf, priceUrl })) return;   // Reading tests made in the admin panel (Part = 1 passage, Full = 3 passages)
     const mp = /^\/full-mock\/paper\/(reading|listening)\/([0-9a-f-]{36})\/?$/i.exec(url.pathname);
     if (mp && (req.method === 'GET' || req.method === 'HEAD')) return await require('./mock-tests').servePaper(req, res, mockCtx(), mp[1].toLowerCase(), mp[2].toLowerCase());
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);

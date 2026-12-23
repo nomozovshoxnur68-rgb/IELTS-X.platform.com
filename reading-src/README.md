@@ -1,21 +1,25 @@
 # Reading tests from one simple file (`reading-src/`)
 
-Every hand-made Full Reading page can be written as **one small text file** here.
-`npm run build:reading` turns it into the finished page (same exam screen, timer, review mode,
-explanations and passage highlights as every other test) and checks it.
+Every built-in Full Reading test is written as **one small text file** here. `npm run build:reading` checks the files.
 
-```
-reading-src/volume-9/test-1.js   ->   full-tests/reading/test-v9-1.html
-```
+The server adds each test of the list in `reading-src/full.js` **once** to Admin → Reading · Full tests
+(Pack 3, Volume 7, 8 and 9). After that the test **is** the copy in the admin panel: edit the passage, the questions, the
+answers, the vocabulary and the explanations (English + O‘zbekcha) there. Changing a file here later does not change a test
+that was already added. The address (`/full-tests/reading/test-v9-1`) stays the same.
 
-## Add a new test in 4 steps
+## Add a new test in 5 steps
 
 1. Copy `reading-src/volume-9/test-1.js` to a new file, e.g. `reading-src/volume-10/test-1.js`.
-2. Change `out` (must start with `full-tests/reading/test-`), `title`, `no`, and paste the three passages.
+2. Change `title`, `key`, `no`, and paste the three passages.
 3. Write the question groups (types below). Question numbers 1–40, "Questions 1–6" headings,
    the instructions and the TRUE/FALSE key are added by themselves.
-4. Run `npm run build:reading`, then add the test to its pack in `assets/js/full-tests-data.js`
-   and run `npm run build:packs`.
+4. Write its words in `reading-src/vocab/volume-10.js` (one text per passage, a word on a line:
+   `word (n) | definition | o‘zbekcha`; the example sentence is found in the passage; another form of the word used in the
+   passage goes in braces: `withhold {withheld} (v) | …`).
+5. Run `npm run build:reading`, then add the test to `LIST` in `reading-src/full.js` with the name of its pack. (The pack
+   itself is in `assets/js/full-tests-data.js` or made in Admin → Packs.)
+
+A file with `out: 'full-tests/reading/test-….html'` is built as a hand-made page instead.
 
 The build prints `ok` or a list of what to fix (wrong answer letters, a missing gap, a highlight that is
 not in the passage, fewer than 40 questions …).

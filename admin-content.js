@@ -76,7 +76,7 @@
     const d = m.data || {}; const nq = (d.questions || []).length; const exp = (d.questions || []).filter((q) => String(q.explanation || '').trim()).length;
     const expTxt = nq ? (exp === nq ? ' · 💡 all explained' : exp ? ' · ' + exp + '/' + nq + ' explained' : '') : '';
     const full = modeOf(m) === 'full';
-    if (type === 'reading') return { img: d.coverUrl, tag: full ? 'Full · 3 passages' : m.pack === PRE_TEST ? PRE_TEST : d.passageLabel || 'Passage 1', sub: nq + ' questions · ' + (d.durationMin ? d.durationMin + ' min' : 'no timer') + expTxt, href: d.no ? (full ? '/full-tests/reading/test-' : '/pessages/test-') + d.no : '/exam/reading/' + encodeURIComponent(m.id) };
+    if (type === 'reading') return { img: d.coverUrl, tag: full ? 'Full · 3 passages' : m.pack === PRE_TEST ? PRE_TEST : d.passageLabel || 'Passage 1', sub: nq + ' questions · ' + (d.durationMin ? d.durationMin + ' min' : 'no timer') + expTxt, href: full && d.slug ? '/full-tests/reading/' + d.slug : d.no ? (full ? '/full-tests/reading/test-' : '/pessages/test-') + d.no : '/exam/reading/' + encodeURIComponent(m.id) };
     if (type === 'listening') return { img: d.coverUrl, tag: full ? 'Full · Parts 1–4' : m.pack === PRE_TEST ? PRE_TEST : d.sectionLabel || 'Section 1', sub: nq + ' questions' + (d.audioUrl ? ' · 🔊 audio' : ' · ⚠ no audio') + expTxt, href: !full && d.no ? '/sections/test-' + d.no : '/exam/listening/' + encodeURIComponent(m.id) };
     if (type === 'writing') { const ts = d.tasks || []; return { img: d.coverUrl || (ts.find((t) => t.imageUrl) || {}).imageUrl, tag: full ? 'Full · Task 1 + 2' : (ts[0] && ts[0].kind === 'task2' ? 'Task 2' : 'Task 1') + ' · ' + (d.tier || 'Tier 1'), sub: ts.length + ' task(s)' + (ts.some((t) => t.chart) ? ' · chart' : '') + (ts.some((t) => t.sample) ? ' · model answer' : ''), href: '/writing/?id=' + encodeURIComponent(m.id) }; }
     if (type === 'speaking') { const ps = d.parts || []; return { img: (ps.find((t) => t.imageUrl) || {}).imageUrl, tag: full ? 'Full · Parts 1–3' : ps.map((p) => String(p.title || '').split('·')[0].trim()).join(' + ') || 'Part', sub: ps.reduce((n, x) => n + (x.questions || []).length, 0) + ' questions' + (ps.some((x) => x.audioUrl) ? ' · 🔊' : ''), href: '/test?id=' + encodeURIComponent(m.id) }; }
@@ -385,7 +385,7 @@
   }
   /* what a Full test is and where students find it (all four skills) */
   const FULL_INFO = {
-    reading: ['Full reading test · 3 passages · 40 questions · 60 minutes', () => `Opens like the Full Reading Test pages, at <code>/full-tests/reading/test-${esc(draft.data.no || 'N')}</code>.`],
+    reading: ['Full reading test · 3 passages · 40 questions · 60 minutes', () => `Opens like the Full Reading Test pages, at <code>/full-tests/reading/${esc(draft.data.slug || 'test-' + (draft.data.no || 'N'))}</code>.`],
     listening: ['Full listening test · Parts 1–4 · 40 questions · 30 minutes', () => 'One recording for the whole paper. Give every question group its <b>Part</b> (1–4); the numbers run 1–40. Opens at <code>/exam/listening/…</code> on the same listening screen as the sections.'],
     writing: ['Full writing test · Task 1 + Task 2 · 60 minutes', () => 'Both tasks in one exam screen (Part 1, Part 2 in the bottom bar), one timer, the overall Writing band at the end.'],
     speaking: ['Full speaking test · Parts 1, 2 and 3', () => 'Part 1 questions, the Part 2 cue card with its timers, Part 3 discussion — one after another.']
@@ -499,7 +499,7 @@
   const gLetters = (a) => String(a || '').toUpperCase().split(/[^A-Z]+/).filter(Boolean);
   const ROMANS = /^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii)$/i;
   const optToken = (o, i) => { const m = /^\s*([A-Za-z0-9]{1,5})\s*[.):]\s+([\s\S]*)$/.exec(String(o || '')); return m ? { l: m[1], t: m[2] } : { l: /^[A-Za-z]$/.test(String(o || '').trim()) ? String(o).trim() : String.fromCharCode(65 + i), t: String(o || '').trim() }; };
-  const newItem = () => ({ prompt: '', answer: '', explanation: '', evidence: '', title: '', options: [] });
+  const newItem = () => ({ prompt: '', answer: '', explanation: '', explanationUz: '', evidence: '', title: '', options: [] });
   const newGroup = (type, passage) => ({ type, passage: passage || 1, group: '', blockTitle: '', table: '', text: '', options: [], items: type === 'table' || type === 'diagram' || TEXT_TYPES.includes(type) ? [] : [newItem()] });
   const normType = (t) => (draft && draft.type === 'listening' ? (LQ_LABEL[t] || t === 'gap' ? t : 'notes') : (Q_LABEL[t] || t === 'completion' || t === 'matching' ? t : 'short'));
   /* how many numbers of the paper one question uses: a "choose TWO" question uses two. Before its answer is in, the
@@ -700,7 +700,7 @@
     if ((!L && g.type === 'completion') || (L && g.type === 'gap') || (L && g.type === 'box' && !String(g.text || '').trim())) {
       const kind = L && g.type === 'box' ? 'box' : /summary/i.test(g.group || '') ? 'summary' : /sentence/i.test(g.group || '') ? 'sentence' : /flow-?\s?chart/i.test(g.group || '') ? 'flowchart' : 'notes';
       const its = g.items.filter((it) => String(it.prompt || '').trim());
-      const keep = its.map((it) => ({ answer: it.answer, explanation: it.explanation, evidence: it.evidence, origin: it.origin, at: it.at }));
+      const keep = its.map((it) => ({ answer: it.answer, explanation: it.explanation, explanationUz: it.explanationUz, evidence: it.evidence, origin: it.origin, at: it.at }));
       const line = (it) => { const p = String(it.prompt || '').trim(); return (it.title && kind !== 'summary' ? '## ' + String(it.title).trim() + '\n' : '') + (L && kind !== 'summary' ? '- ' : '') + (TABLE_GAP.test(p) ? p : p + ' ____'); };
       g.text = its.map(line).join(kind === 'summary' ? ' ' : '\n'); g.type = kind; g.items = []; syncText(g);
       g.items.forEach((it, k) => Object.assign(it, keep[k] || {}));
@@ -733,7 +733,7 @@
       if (!same) { cur = { type, passage: pass, group: g, blockTitle: q.blockTitle || '', table: String(q.table || ''), text: String(q.text || ''), diagram: String(q.diagram || ''), options: [], items: [], _gi: hasGi ? q.gi : undefined }; gs.push(cur); }
       if (shared && !cur.options.length && opts.length) cur.options = opts.slice();
       if (!cur.group && g) cur.group = g; if (!cur.blockTitle && q.blockTitle) cur.blockTitle = q.blockTitle;
-      cur.items.push({ prompt: q.prompt || '', answer: q.answer || '', explanation: q.explanation || '', evidence: q.evidence || '', title: q.title || '', options: shared ? [] : opts.slice(), origin: q.origin, at: q.at });
+      cur.items.push({ prompt: q.prompt || '', answer: q.answer || '', explanation: q.explanation || '', explanationUz: q.explanationUz || '', evidence: q.evidence || '', title: q.title || '', options: shared ? [] : opts.slice(), origin: q.origin, at: q.at });
     });
     return gs;
   }
@@ -743,7 +743,7 @@
     if (type === 'ynng') return ({ Y: 'YES', YES: 'YES', N: 'NO', NO: 'NO', NG: 'NOT GIVEN', 'NOT GIVEN': 'NOT GIVEN', NOTGIVEN: 'NOT GIVEN' })[A] || A;
     if (type === 'mcq') return (gLetters(a)[0] || '');
     if (type === 'mcq-multi') return gLetters(a).join(',');
-    if (type === 'matching' || type === 'map' || /^matching-/.test(type)) return ROMANS.test(a) ? a.toLowerCase() : (/^[A-Za-z]$/.test(a) ? a.toUpperCase() : a);
+    if (type === 'matching' || type === 'map' || /^matching-/.test(type)) return ROMANS.test(a) && !/^matching-(info|features|endings)$/.test(type) ? a.toLowerCase() : (/^[A-Za-z]$/.test(a) ? a.toUpperCase() : a);
     if (type === 'summary-words') return /^[A-Za-z]$/.test(a) ? a.toUpperCase() : a;
     return a;
   }
@@ -753,7 +753,7 @@
     if (isMultiSection()) idx.sort((a, b) => (gs[a].passage - gs[b].passage) || (a - b));
     idx.forEach((i, n) => { const g = gs[i]; const shared = SHARED_OPTS.includes(g.type);
       g.items.forEach((it) => out.push({ type: g.type, passage: g.passage || 1, gi: n, group: String(g.group || '').trim(), blockTitle: String(g.blockTitle || '').trim(), table: g.type === 'table' ? (g.grid ? tableJson(g.grid) : String(g.table || '').trim()) : undefined, text: isTextType(g.type) ? String(g.text || '').trim() : undefined, diagram: g.type === 'diagram' ? DG().write(DGE().modelOf(g)) : undefined, title: String(it.title || '').trim(), prompt: String(it.prompt || '').trim(),
-        options: (shared ? g.options : it.options || []).map((o) => String(o).trim()).filter(Boolean), answer: finalAnswer(g, it.answer), explanation: String(it.explanation || '').trim(), evidence: String(it.evidence || '').trim(),
+        options: (shared ? g.options : it.options || []).map((o) => String(o).trim()).filter(Boolean), answer: finalAnswer(g, it.answer), explanation: String(it.explanation || '').trim(), explanationUz: String(it.explanationUz || '').trim() || undefined, evidence: String(it.evidence || '').trim(),
         origin: it.origin === 'ai' || it.origin === 'source' ? it.origin : undefined, at: Number(it.at) > 0 ? Number(it.at) : undefined })); });   // where an AI-made question came from, when an answer is heard
     return out;
   }
@@ -935,6 +935,7 @@
         ${multi ? `<textarea class="field" rows="4" data-lines="1" data-p="${p}.options" placeholder="Options, one per line (A, B, C… in this order)">${esc((it.options || []).join('\n'))}</textarea>` : ''}${width}
         ${L && (g.type === 'gap' || g.type === 'box') ? `<input class="field" data-p="${p}.title" value="${esc(it.title)}" placeholder="Small sub-heading before this line (optional), e.g. Prices">` : ''}
         ${qOnly ? '' : `<input class="field gi-exp" data-p="${p}.explanation" value="${esc(it.explanation)}" placeholder="Explanation shown after submitting (optional). Words in &quot;quotes&quot; are lit up in the ${L ? 'transcript' : 'passage'}">`}
+        ${qOnly || L ? '' : `<input class="field gi-exp" data-p="${p}.explanationUz" value="${esc(it.explanationUz || '')}" placeholder="O‘zbekcha explanation (optional), shown under the English one">`}
         ${qOnly ? '' : `<input class="field gi-exp gi-ev" data-p="${p}.evidence" value="${esc(it.evidence || '')}" placeholder="${L ? 'Transcript' : 'Passage'} words to highlight (optional — copy them exactly; quotes in the explanation are used if empty)">`}</div>
         ${fixed ? '' : `<button class="btn btn-sm btn-danger" data-cb="i-del" data-g="${gi}" data-i="${ii}" type="button" title="Delete this question">✕</button>`}</div>`;
     }).join('');
@@ -1062,8 +1063,8 @@
   function stepExplanations() {
     const list = numberedItems().filter((x) => hasQ(x.g, x.it)); const L = draft.type === 'listening';
     const rows = list.map(({ gi, ii, it, n, w }) => { const p = `groups.${gi}.items.${ii}`;
-      return `<tr><td class="cb-n">${n}${w > 1 ? '–' + (n + w - 1) : ''}</td><td class="cb-qp"><b>${esc(it.answer || '—')}</b><div class="muted sm">${esc(shortText(it.prompt, 70))}</div></td><td><textarea class="field" rows="2" data-p="${p}.explanation" placeholder="Why this is the answer (words in &quot;quotes&quot; are lit up in the ${L ? 'transcript' : 'passage'})">${esc(it.explanation)}</textarea><input class="field gi-ev" data-p="${p}.evidence" value="${esc(it.evidence || '')}" placeholder="${L ? 'Transcript' : 'Passage'} words to highlight (optional)"></td></tr>`; }).join('');
-    return `<div class="cb-bulk cb-stepbox"><div class="muted sm"><b>Step 3 — the explanations</b> (optional), by question number: <code>1. The passage says “…” — so the answer is …</code>. Lines without a number continue the one above. An <code>Evidence: …</code> line under it sets the words to light up in the ${L ? 'transcript' : 'passage'}; otherwise the words in “quotes” are used${L ? ', and without them the sentence with the answer' : ''}.</div>
+      return `<tr><td class="cb-n">${n}${w > 1 ? '–' + (n + w - 1) : ''}</td><td class="cb-qp"><b>${esc(it.answer || '—')}</b><div class="muted sm">${esc(shortText(it.prompt, 70))}</div></td><td><textarea class="field" rows="2" data-p="${p}.explanation" placeholder="Why this is the answer (words in &quot;quotes&quot; are lit up in the ${L ? 'transcript' : 'passage'})">${esc(it.explanation)}</textarea>${L ? '' : `<textarea class="field" rows="2" data-p="${p}.explanationUz" placeholder="O‘zbekcha (optional), shown under the English one">${esc(it.explanationUz || '')}</textarea>`}<input class="field gi-ev" data-p="${p}.evidence" value="${esc(it.evidence || '')}" placeholder="${L ? 'Transcript' : 'Passage'} words to highlight (optional)"></td></tr>`; }).join('');
+    return `<div class="cb-bulk cb-stepbox"><div class="muted sm"><b>Step 3 — the explanations</b> (optional), by question number: <code>1. The passage says “…” — so the answer is …</code>. Lines without a number continue the one above. An <code>Evidence: …</code> line under it sets the words to light up in the ${L ? 'transcript' : 'passage'}; otherwise the words in “quotes” are used${L ? ', and without them the sentence with the answer' : '. A line <code>O‘zbekcha: …</code> adds the Uzbek explanation'}.</div>
       <textarea class="field" id="re-text" rows="9" placeholder="1. Her parents hired a governess: “She was educated in her parents' house by a governess”.&#10;2. “she began to keep a diary written in a secret code”.&#10;Evidence: keep a diary written in a secret code"></textarea>
       <div class="btn-row"><button class="btn btn-sm btn-primary" data-cb="re-add" type="button">Put the explanations in</button></div></div>
       ${list.length ? `<table class="cb-ntable"><thead><tr><th>No.</th><th>Answer</th><th>Explanation</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="muted sm">Add the questions first (step 1).</div>'}`;
@@ -1231,6 +1232,7 @@
     String(text || '').replace(/\r/g, '').split('\n').forEach((l) => {
       const t = l.trim(); if (!t) return; let m;
       if ((m = P_EVI.exec(t))) { if (cur) cur.ev = m[1].trim(); return; }
+      if ((m = /^(?:o[‘'ʻ’`]?zbekcha|uz)\s*:\s*(.*)$/i.exec(t))) { if (cur) cur.uz = m[1].trim(); return; }
       if ((m = /^(?:Q(?:uestion)?\s*)?(\d{1,2})(?:\s*(?:[-–—/&,]|and)\s*(?:Q\s*)?(\d{1,2}))?\s*[.):\-–—]?\s+(.+)$/i.exec(t))) {
         cur = { text: m[3].replace(P_EXP, '$1').trim(), ev: '' }; const n1 = Number(m[1]), n2 = Number(m[2] || m[1]);
         for (let k = n1; k <= Math.max(n1, n2) && k <= n1 + 4; k++) by[k] = cur; return;
@@ -1243,7 +1245,7 @@
     let put = 0;
     numberedItems().forEach(({ g, it, n, w }) => {
       if (!hasQ(g, it)) return; let e = null; for (let k = n; k < n + Math.max(1, w) && !e; k++) e = by[k];
-      if (!e) return; it.explanation = e.text; if (e.ev) it.evidence = e.ev; put++;
+      if (!e) return; it.explanation = e.text; if (e.ev) it.evidence = e.ev; if (e.uz && draft.type === 'reading') it.explanationUz = e.uz; put++;
     });
     return put;
   }

@@ -1,7 +1,5 @@
-/* Volume 9 · Full Test 2 — source of full-tests/reading/test-v9-2.html
-   Edit this file, then run:  npm run build:reading   (see reading-src/README.md) */
+/* Volume 9 · Full Test 2 — starting content of the admin material "Volume 9 · Full Test 2" (see reading-src/README.md) */
 module.exports = {
-  out: 'full-tests/reading/test-v9-2.html',
   title: 'Volume 9 · Full Test 2',
   key: 'volume_9_test', no: 2,
   finish: '/full-tests/reading/volume-9',

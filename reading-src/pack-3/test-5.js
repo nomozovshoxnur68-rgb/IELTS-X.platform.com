@@ -1,7 +1,5 @@
-/* Pack 3 · Full Test 5 — source of full-tests/reading/test-p3-5.html
-   Edit this file, then run:  npm run build:reading   (see reading-src/README.md) */
+/* Pack 3 · Full Test 5 — starting content of the admin material "Pack 3 · Full Test 5" (see reading-src/README.md) */
 module.exports = {
-  out: 'full-tests/reading/test-p3-5.html',
   title: 'Pack 3 · Full Test 5',
   key: 'pack_3_test', no: 5,
   finish: '/full-tests/reading/pack-3',

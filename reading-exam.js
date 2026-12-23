@@ -17,7 +17,7 @@ const diagram = require('./assets/js/diagram-core');       // "Label the diagram
 const safeUrl = (u) => (/^(\/(uploads|assets|api\/media)\/[^"'<>\s]*|https:\/\/[^"'<>\s]+)$/i.test(String(u || '')) ? String(u) : '');
 const ROMAN = /^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii)$/i;
 /* the word limit of a completion block, read from its instruction ("ONE WORD ONLY", "NO MORE THAN TWO WORDS" …) */
-const wordLimitOf = (g) => { const s = String(g || '').toUpperCase(); return /\bONE WORD/.test(s) ? 1 : /\bTWO WORDS/.test(s) ? 2 : /\bTHREE WORDS/.test(s) ? 3 : 0; };
+const wordLimitOf = (g) => { const s = String(g || '').toUpperCase(); return /\bONE WORD/.test(s) ? 1 : /\bTWO WORDS/.test(s) ? 2 : /\bTHREE WORDS/.test(s) ? 3 : /\bNAMES OF\b/.test(s) ? 6 : 0; };   // "the names of TWO PLACES": longer answers
 /* a Part test is numbered like its passage in the real paper: Passage 1 = 1–13, Passage 2 = 14–26, Passage 3 = 27–40 */
 const partSlot = (d) => (/3/.test(String(d && d.passageLabel || '')) ? 3 : /2/.test(String(d && d.passageLabel || '')) ? 2 : 1);
 const FIRST_NO = { 1: 1, 2: 14, 3: 27 };
@@ -357,7 +357,8 @@ function buildData(material) {
   ordered.forEach((q, k) => {
     const span = q.type === 'mcq-multi' ? Math.max(1, String(q.answer || '').split(/[^A-Za-z]+/).filter(Boolean).length) : 1;
     const hl = (q.explanation || q.evidence) ? evidenceOf(q, passText[k]) : [];
-    for (let i = 0; i < span; i++, n++) if (q.explanation || hl.length) expl[n] = { explanation: esc(q.explanation || ''), highlights: hl, paraphraseMap: [], en: esc(q.explanation || ''), uz: '' };
+    const en = esc(q.explanation || ''), uz = esc(String(q.explanationUz || '').trim());   // the Uzbek text stands under the English one
+    for (let i = 0; i < span; i++, n++) if (en || uz || hl.length) expl[n] = { explanation: en + (uz ? '<div class="ep-uz"><b>O\u02bbzbekcha:</b> ' + uz + '</div>' : ''), highlights: hl, paraphraseMap: [], en, uz };
   });
   const dflt = full || pre ? 60 : 20;
   return { full, SECTIONS, PASSAGES, VOCAB, expl, total: Math.max(1, last - first + 1), slot: full || pre ? 1 : partSlot(d), minutes: Math.max(1, Math.min(180, Number(d.durationMin) || dflt)) };
@@ -368,7 +369,8 @@ function buildExamHtml(material, templates) {
   const tpl = typeof templates === 'string' ? { part: templates, full: templates } : (templates || {});
   const template = b.full ? tpl.full : tpl.part;
   if (!template) throw new Error('Reading template is missing (' + (b.full ? 'full' : 'part') + ').');
-  const key = 'ieltsx_reading_' + String(material.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  // the name the browser saves the answers under (a built-in Full test keeps the one of its first page, so nothing a student saved is lost)
+  const key = String((material.data && material.data.storeKey) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60) || 'ieltsx_reading_' + String(material.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   const json = (o) => JSON.stringify(o, null, 1).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
   const script = 'window.READING_TEST = (function () {\n'
     + 'const STORAGE_KEY = ' + JSON.stringify(key) + ';\nconst QTOTAL = ' + b.total + ';\nconst PONLY = ' + b.slot + ';\n'
@@ -376,7 +378,7 @@ function buildExamHtml(material, templates) {
     + 'const PASSAGES = ' + json(b.PASSAGES) + ';\n'
     + 'const VOCABULARY_DATA = ' + json(b.VOCAB) + ';\n'
     + 'const READING_EXPLANATIONS = ' + json(b.expl) + ';\n'
-    + 'return { STORAGE_KEY: STORAGE_KEY, QTOTAL: QTOTAL, PONLY: PONLY, MINUTES: ' + b.minutes + ', FINISH_URL: ' + JSON.stringify(b.full ? '/full-tests/reading/' : '/part/practice/reading') + ', SECTIONS: SECTIONS, PASSAGES: PASSAGES, VOCABULARY_DATA: VOCABULARY_DATA,\n'
+    + 'return { STORAGE_KEY: STORAGE_KEY, QTOTAL: QTOTAL, PONLY: PONLY, MINUTES: ' + b.minutes + ', FINISH_URL: ' + JSON.stringify(b.full ? tpl.finish || '/full-tests/reading/' : '/part/practice/reading') + ', SECTIONS: SECTIONS, PASSAGES: PASSAGES, VOCABULARY_DATA: VOCABULARY_DATA,\n'
     + '         READING_EXPLANATIONS: READING_EXPLANATIONS };\n})();\n';
   let html = String(template);
   const start = html.indexOf('window.READING_TEST = (function');

@@ -474,6 +474,10 @@
       "destination": "/api"
     },
     {
+      "source": "/full-tests/reading/:t(test-[a-z][a-z0-9]*-[0-9]+)",
+      "destination": "/api"
+    },
+    {
       "source": "/pessages/:t(test-[0-9]+)",
       "destination": "/api"
     },
@@ -647,7 +651,7 @@
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": "{server.js,*.html,data/**,supabase-schema.sql,assets/**,reading-src/part/**,listening-src/part/**,speaking-src/**,design-src/**,full-mock/*.html,full-tests/reading/test-1.html,full-mock/js/tests.js,full-mock/js/listening.js}",
+      "includeFiles": "{server.js,*.html,data/**,supabase-schema.sql,assets/**,reading-src/**,listening-src/part/**,speaking-src/**,design-src/**,full-mock/*.html,full-tests/reading/test-1.html,full-mock/js/tests.js,full-mock/js/listening.js}",
       "maxDuration": 60
     }
   },
