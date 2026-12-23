@@ -1435,7 +1435,16 @@ async function gateForPath(tl) {
     const r = effectiveRule(rules[t.key], rules[pk.key], t.def);
     if (!best || levelNeeded(r) < levelNeeded(best)) best = r;
   }
+  if (!best && isFull) best = await panelGate(want, rules);
   return best || (isPractice ? null : { locked: true, plan: 'standard' });
+}
+/* a full Reading test of the admin panel has no card in the catalogue: its own rule (test, then pack), as reading-router.js uses, so that the check
+   middleware.js makes on Vercel names the right plan and lets everybody into a test the panel made free */
+async function panelGate(want, rules) {
+  if (!want.startsWith('/full-tests/reading/')) return null;
+  const { hrefFor } = require('./reading-router');
+  try { const m = (await store.listMaterials('reading')).find((x) => x.published !== false && hrefPath(hrefFor(x)) === want); return m ? materialRule(m, rules) : null; }
+  catch (e) { return null; }   // the router checks the test again before it is sent
 }
 const priceUrl = (plan, next) => `/Price?premium=required&plan=${plan || 'standard'}` + (next ? `&next=${encodeURIComponent(next)}` : '');
 
