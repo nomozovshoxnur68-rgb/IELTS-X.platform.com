@@ -118,6 +118,7 @@ function build(spec, file) {
       mcq: `Choose the correct letter, <b>A</b>, <b>B</b>, <b>C</b> or <b>D</b>. Write the correct letter in boxes ${R} on your answer sheet.`,
       notes: `Complete the notes below. Choose <b>${W}</b> from the passage for each answer. Write your answers in boxes ${R} on your answer sheet.`,
       summary: `Complete the summary below. Choose <b>${W}</b> from the passage for each answer. Write your answers in boxes ${R} on your answer sheet.`,
+      flowchart: `Complete the flow-chart below. Choose <b>${W}</b> from the passage for each answer. Write your answers in boxes ${R} on your answer sheet.`,
       table: `Complete the table below. Choose <b>${W}</b> from the passage for each answer. Write your answers in boxes ${R} on your answer sheet.`,
       sentence: `Complete the sentences below. Choose <b>${W}</b> from the passage for each answer. Write your answers in boxes ${R} on your answer sheet.`,
       short: `Answer the questions below. Choose <b>${W}</b> from the passage for each answer. Write your answers in boxes ${R} on your answer sheet.`
@@ -159,11 +160,12 @@ function build(spec, file) {
       const L = letters((g.endings || []).length); sec.endings = (g.endings || []).map((t, k) => ({ l: L[k], text: esc(t) }));
       sec.instruction = g.instruction ? sec.instruction : `Complete each sentence with the correct ending, <b>A&ndash;${L[L.length - 1]}</b>, below. Write the correct letter, <b>A&ndash;${L[L.length - 1]}</b>, in boxes ${R} on your answer sheet.`;
       items.forEach((it) => { const id = ++n; if (!L.includes(it.a)) warn('Q' + id + ': answer ' + it.a + ' out of range'); sec.items.push({ id, answer: it.a, stem: esc(it.q) }); explain(id, it, p); });
-    } else if (g.type === 'notes' || g.type === 'summary' || g.type === 'table' || g.type === 'wordbank') {
+    } else if (g.type === 'notes' || g.type === 'summary' || g.type === 'table' || g.type === 'wordbank' || g.type === 'flowchart') {
       // {{}} in lines / prose / rows are the gaps, numbered in order
       let k = 0; const tok = (s) => esc(s).replace(/\{\{\}\}/g, () => '{{' + (from + k++) + '}}');
       if (g.lines) sec.lines = g.lines.map(tok);
       if (g.prose) sec.prose = tok(g.prose);
+      if (g.type === 'flowchart') sec.boxes = (g.boxes || []).map((b) => tok(b).replace(/\n/g, '<br>'));   // one box per step, joined by arrows
       if (g.type === 'table') { sec.headers = (g.headers || []).map(esc); sec.rows = (g.rows || []).map((r) => r.map(tok)); if (g.title) sec.tableTitle = esc(g.title); delete sec.noteTitle; }
       if (g.type === 'wordbank') {
         const L = letters((g.bank || []).length); sec.bank = (g.bank || []).map((w, j) => ({ id: L[j], word: esc(w) }));
