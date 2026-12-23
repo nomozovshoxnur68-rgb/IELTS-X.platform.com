@@ -294,7 +294,8 @@ server.listen(0, async () => {
         }
         const v = all.find((m) => m.data.slug === 'test-v7-1'); const at = '/full-tests/reading/test-v7-1';
         // the question middleware.js asks on Vercel gives the same plan as the card, and a test the panel made free is open to everybody
-        const cards = (await call('GET', '/api/materials?type=reading&mode=full')).json.items.filter((x) => /\/test-(?:p3|v[789])-/.test(x.href)); assert.equal(cards.length, src.length);
+        const cards = (await call('GET', '/api/materials?type=reading&mode=full')).json.items.filter((x) => /\/test-(?:p3|v[789]|v10)-/.test(x.href)); assert.equal(cards.length, src.length);
+        assert.deepEqual([...new Set(cards.filter((x) => /-v10-/.test(x.href)).map((x) => x.plan + x.locked))], ['ultratrue'], 'Volume 10 needs the Ultra plan');
         for (const x of cards) { const c = (await call('GET', '/api/access/check?page=' + encodeURIComponent(x.href))).json; assert.deepEqual([c.locked, c.plan, c.allowed], [x.locked, x.plan, !x.locked], x.href); }
         await call('PATCH', '/api/admin/materials/' + v.id, { jar: boss, body: { premium: false } });
         { const x = (await call('GET', '/api/materials?type=reading&mode=full')).json.items.find((y) => y.href === at); assert.equal((await call('GET', '/api/access/check?page=' + at)).json.allowed, !x.locked); }
