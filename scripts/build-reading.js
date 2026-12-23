@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /*
- * IELTSX — builds hand-made Reading test pages from ONE simple source file each.
+ * IELTSX — checks the source files of the Full Reading tests (reading-src/<pack>/test-N.js), and builds a hand-made page
+ * from a file that names one (`out`). The built-in tests have no page: reading-src/full.js puts them into the admin panel.
  *
  *   node scripts/build-reading.js                   (every file in reading-src/)
  *   node scripts/build-reading.js reading-src/volume-9/test-3.js
@@ -182,6 +183,7 @@ function build(spec, file) {
   });
   if (n !== (spec.total || 40)) warn('the test has ' + n + ' questions (expected ' + (spec.total || 40) + ')');
 
+  if (!spec.out) return { n, problems, out: 'admin panel' };   // reading-src/full.js: the server adds the test to the panel, there is no page to write
   const key = 'cdi_reading_v3_' + String(spec.key || path.basename(file, '.js')).replace(/[^A-Za-z0-9_]/g, '_') + '_' + (spec.no || 1);
   const json = (o) => JSON.stringify(o, null, 1).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
   const script = 'window.READING_TEST = (function () {\n'
@@ -211,7 +213,7 @@ function build(spec, file) {
 function specs(args) {
   if (args.length) return args.map((a) => path.resolve(a));
   const dir = path.join(ROOT, 'reading-src'); const out = [];
-  (function walk(d) { if (!fs.existsSync(d)) return; fs.readdirSync(d).forEach((f) => { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.js$/.test(f)) out.push(p); }); })(dir);
+  (function walk(d) { if (!fs.existsSync(d)) return; fs.readdirSync(d).forEach((f) => { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/^test-\d+\.js$/.test(f)) out.push(p); }); })(dir);
   return out.sort();
 }
 let bad = 0;

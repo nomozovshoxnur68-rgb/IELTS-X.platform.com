@@ -97,7 +97,9 @@
     function mergeAdminPacks(packs, adminPacks) {
         (adminPacks || []).forEach(function (ap) {
             var slug = ap.slug || slugify(ap.title);
-            var pack = packs.filter(function (p) { return p.slug === slug || slugify(p.title) === slug; })[0];
+            // the pack with this address first: a hidden "pack-3" must not hide pack-5 that was renamed to "Pack 3"
+            var pack = packs.filter(function (p) { return p.slug === slug; })[0] || packs.filter(function (p) { return !p.admin && slugify(p.title) === slug; })[0];
+            if (pack) pack.admin = true;
             if (ap.hidden) {   // switched off in the admin panel (Packs): the card is left out, also when tests still name it
                 if (pack) pack.hidden = true;
                 else { pack = { slug: slug, title: slug, tests: [], extra: true, hidden: true }; A.assignKeys(SKILL, pack); packs.push(pack); }
@@ -129,13 +131,19 @@
                 A.assignKeys(SKILL, pack);
                 packs.push(pack);
             }
-            // the same card as a built-in test: "Test N", "Pack 6 | <title>" and the question types (nothing shows it was added in the panel)
+            // the same card as a built-in test: "Test N", "Pack 6 | <title>" and the question types (nothing shows it was added in the panel);
+            // the pack is not said twice: "Volume 7 · Full Test 1" is "Volume 7 | Full Test 1"
+            var own = m.title.toLowerCase().indexOf(pack.title.toLowerCase()) === 0 ? m.title.slice(pack.title.length).match(/^\s*[·|:–—-]\s*(\S.*)$/) : null;
             pack.tests.push({
-                source: pack.title + ' | ' + m.title,
+                source: pack.title + ' | ' + (own ? own[1] : m.title),
                 tags: (m.types || []).slice(0, 3), href: m.href || ('/test?id=' + encodeURIComponent(m.id)), premium: !!m.premium, plan: '',
                 adminTitle: m.title, material: true, key: 'mat:' + m.id, tier: pack.tier || '',
                 rule: { locked: !!m.premium, plan: A.planOf(m.plan) || 'standard' }, allowed: !m.locked
             });
+        });
+        // a catalog test marked "last" stands after the tests of the admin panel
+        packs.forEach(function (p) {
+            p.tests = p.tests.filter(function (t) { return !t.last; }).concat(p.tests.filter(function (t) { return t.last; }));
         });
         return packs;
     }
@@ -274,7 +282,8 @@
     }
     function isDone(t, done) {
         var keys = [norm(t.source), norm(t.adminTitle), norm((t.href || '').split('/').pop())].filter(function (k) { return k.length > 3; });
-        return done.some(function (d) { return keys.some(function (k) { return d === k || d.indexOf(k) !== -1; }); });
+        // "… Full Test 1" is not found in "… Full Test 10"
+        return done.some(function (d) { return keys.some(function (k) { var i = d.indexOf(k); return i !== -1 && !(/\d$/.test(k) && /\d/.test(d.charAt(i + k.length))); }); });
     }
 
     function testCard(t, i, list, done) {

@@ -69,14 +69,9 @@
             { slug: 'pack-4', title: 'Pack 4', tier: 'Tier 3', plan: 'MAX', premium: true, tests: [] },
             { slug: 'pack-5', title: 'Pack 5', tier: 'Tier 3', plan: 'MAX', premium: true, tests: [
                 { source: 'Full Reading Test 11', tags: ['Matching Headings', 'True False Not Given', 'Summary Completion'], href: '/full-tests/reading/test-3', premium: true },
-                { source: 'Full Reading Test 14', tags: ['Multiple Choice', 'Matching Information', 'Sentence Completion'], href: '/full-tests/reading/test-4', premium: true },
-                /* The admin panel shows this pack as "Pack 3" and hides the built-in pack-3, so the Pack 3 tests belong here.
-                   Pack 3 Full Tests 1–5: pages built from reading-src/pack-3/test-N.js (npm run build:reading) */
-                { source: 'Pack 3 | Full Test 1', tags: ['True False Not Given', 'Matching Information', 'Sentence Endings'], href: '/full-tests/reading/test-p3-1', premium: true },
-                { source: 'Pack 3 | Full Test 2', tags: ['Notes Completion', 'Matching Headings', 'Multiple Choice'], href: '/full-tests/reading/test-p3-2', premium: true },
-                { source: 'Pack 3 | Full Test 3', tags: ['Summary Completion', 'Matching Headings', 'Short Answer'], href: '/full-tests/reading/test-p3-3', premium: true },
-                { source: 'Pack 3 | Full Test 4', tags: ['Short Answer', 'Matching Headings', 'Matching Features'], href: '/full-tests/reading/test-p3-4', premium: true },
-                { source: 'Pack 3 | Full Test 5', tags: ['Notes Completion', 'Matching Headings', 'Yes No Not Given'], href: '/full-tests/reading/test-p3-5', premium: true }
+                { source: 'Full Reading Test 14', tags: ['Multiple Choice', 'Matching Information', 'Sentence Completion'], href: '/full-tests/reading/test-4', premium: true }
+                /* The admin panel shows this pack as "Pack 3" and hides the built-in pack-3. Pack 3 Full Tests 1–5 are tests of the
+                   admin panel (reading-src/full.js), listed here after these two. */
             ] },
             { slug: 'pack-6', title: 'Pack 6', tier: 'Tier 3', plan: 'MAX', premium: true, tests: [
                 /* Pack 6 Full Tests 1–7 ("10 Real Exam Reading Tests", Tests 1–7): full-tests/reading/test-p6-N.html */
@@ -88,32 +83,14 @@
                 { source: 'Pack 6 | Full Test 6', tags: ['True False Not Given', 'Matching Headings', 'Summary Completion'], href: '/full-tests/reading/test-p6-6', premium: true },
                 { source: 'Pack 6 | Full Test 7', tags: ['Notes Completion', 'Matching Information', 'Sentence Endings'], href: '/full-tests/reading/test-p6-7', premium: true }
             ] },
-            { slug: 'volume-7', title: 'Volume 7', tier: 'Tier 1', plan: 'MAX', minPlan: 'max', premium: true, tests: [
-                /* Volume 7 Full Tests 1–10 (Max plan only): pages built from reading-src/volume-7/test-N.js (npm run build:reading) */
-                { source: 'Volume 7 | Full Test 1', tags: ['Notes Completion', 'Matching Headings', 'Yes No Not Given'], href: '/full-tests/reading/test-v7-1', premium: true },
-                { source: 'Volume 7 | Full Test 2', tags: ['True False Not Given', 'Matching Headings', 'Short Answer'], href: '/full-tests/reading/test-v7-2', premium: true },
-                { source: 'Volume 7 | Full Test 3', tags: ['Notes Completion', 'Matching Information', 'Matching Features'], href: '/full-tests/reading/test-v7-3', premium: true },
-                { source: 'Volume 7 | Full Test 4', tags: ['Table Completion', 'Matching Headings', 'Sentence Completion'], href: '/full-tests/reading/test-v7-4', premium: true },
-                { source: 'Volume 7 | Full Test 5', tags: ['True False Not Given', 'Matching Headings', 'Summary Completion'], href: '/full-tests/reading/test-v7-5', premium: true },
-                { source: 'Volume 7 | Full Test 6', tags: ['Notes Completion', 'Matching Information', 'Yes No Not Given'], href: '/full-tests/reading/test-v7-6', premium: true },
-                { source: 'Volume 7 | Full Test 7', tags: ['True False Not Given', 'Matching Information', 'Multiple Choice'], href: '/full-tests/reading/test-v7-7', premium: true },
-                { source: 'Volume 7 | Full Test 8', tags: ['Table Completion', 'Matching Information', 'Summary Completion'], href: '/full-tests/reading/test-v7-8', premium: true },
-                { source: 'Volume 7 | Full Test 9', tags: ['True False Not Given', 'Matching Headings', 'Sentence Endings'], href: '/full-tests/reading/test-v7-9', premium: true },
-                { source: 'Volume 7 | Full Test 10', tags: ['Notes Completion', 'Matching Information', 'Multiple Choice'], href: '/full-tests/reading/test-v7-10', premium: true }
-            ] },
+            { slug: 'volume-7', title: 'Volume 7', tier: 'Tier 1', plan: 'MAX', minPlan: 'max', premium: true, tests: [ /* Volume 7 Full Tests 1–10 (Max plan only) are tests of the admin panel: reading-src/full.js */ ] },
             { slug: 'volume-8', title: 'Volume 8', tier: 'Tier 2', plan: 'MAX', premium: true, tests: [
-                { source: 'Full Reading Test 8', tags: ['True False Not Given', 'Matching Headings', 'Sentence Completion'], href: '/full-tests/reading/test-1', premium: true }
+                /* Volume 8 Full Tests 1–6 are tests of the admin panel (reading-src/full.js); this page stands after them */
+                { source: 'Full Reading Test 8', tags: ['True False Not Given', 'Matching Headings', 'Sentence Completion'], href: '/full-tests/reading/test-1', premium: true, last: true }
             ] },
             { slug: 'volume-9', title: 'Volume 9', tier: 'Tier 2', plan: 'MAX', premium: true, tests: [
-                /* Volume 9 Full Tests 1–7: pages built from reading-src/volume-9/test-N.js (npm run build:reading) */
-                { source: 'Volume 9 | Full Test 1', tags: ['True False Not Given', 'Matching Headings', 'Summary Completion'], href: '/full-tests/reading/test-v9-1', premium: true },
-                { source: 'Volume 9 | Full Test 2', tags: ['Notes Completion', 'Matching Features', 'Yes No Not Given'], href: '/full-tests/reading/test-v9-2', premium: true },
-                { source: 'Volume 9 | Full Test 3', tags: ['Table Completion', 'Matching Headings', 'Yes No Not Given'], href: '/full-tests/reading/test-v9-3', premium: true },
-                { source: 'Volume 9 | Full Test 4', tags: ['Sentence Completion', 'Matching Information', 'Sentence Endings'], href: '/full-tests/reading/test-v9-4', premium: true },
-                { source: 'Volume 9 | Full Test 5', tags: ['Notes Completion', 'Matching Headings', 'Short Answer'], href: '/full-tests/reading/test-v9-5', premium: true },
-                { source: 'Volume 9 | Full Test 6', tags: ['Table Completion', 'Matching Headings', 'Multiple Choice'], href: '/full-tests/reading/test-v9-6', premium: true },
-                { source: 'Volume 9 | Full Test 7', tags: ['Notes Completion', 'Multiple Choice', 'Sentence Endings'], href: '/full-tests/reading/test-v9-7', premium: true },
-                { source: 'Full Reading Test 9', tags: ['Matching Information', 'Multiple Choice', 'Summary Completion'], href: '/full-tests/reading/test-2', premium: true }
+                /* Volume 9 Full Tests 1–7 are tests of the admin panel (reading-src/full.js); this page stands after them */
+                { source: 'Full Reading Test 9', tags: ['Matching Information', 'Multiple Choice', 'Summary Completion'], href: '/full-tests/reading/test-2', premium: true, last: true }
             ] },
             { slug: 'pack-1', title: 'Pack 1', tier: 'Tier 1', plan: 'MAX', premium: true, tests: [
                 { source: 'Full Reading Test 9', tags: ['Matching Information', 'Multiple Choice', 'Summary Completion'], href: '/full-tests/reading/test-5', premium: true },

@@ -278,9 +278,26 @@ server.listen(0, async () => {
       assert.ok((await lookPage()).includes('<html data-rui-test="classic"'));
       await call('PATCH', '/api/admin/materials/' + look.id, { jar: boss, body: { ui: 'nonsense' } }); assert.ok(!(await lookPage()).includes('data-rui-test'), 'no look of its own: the default');
       await call('DELETE', '/api/admin/materials/' + look.id, { jar: boss });
+      // the built-in Full tests (reading-src/full.js) are tests of the panel: own address, English + Uzbek explanations, words; an edit keeps the address, a copy gets its own
+      {
+        const all = (await call('GET', '/api/admin/materials?type=reading', { jar: boss })).json.items; const src = require('../reading-src/full').LIST;
+        assert.deepEqual(src.filter((t) => !all.some((m) => m.data.slug === t.slug && m.data.questions.length && m.pack === t.pack)).map((t) => t.key), []);
+        for (const m of all.filter((x) => x.data.slug)) {
+          const b = require('../reading-exam').buildData(m); assert.equal(b.total, 40, m.title);
+          for (let n = 1; n <= 40; n++) assert.ok(b.expl[n] && b.expl[n].en && b.expl[n].uz, m.title + ' Q' + n);
+          for (const p of [1, 2, 3]) assert.ok(b.VOCAB[p].words.length >= 10 && b.VOCAB[p].words.every((w) => w.def && w.uz && w.model), m.title + ' P' + p);
+        }
+        const v = all.find((m) => m.data.slug === 'test-v7-1'); const at = '/full-tests/reading/test-v7-1';
+        assert.equal((await call('GET', at)).status, 302); assert.ok((await call('GET', at, { jar: boss })).text.includes('"cdi_reading_v3_volume_7_test_1"'));
+        const d = { ...v.data, slug: 'test-x-1', questions: v.data.questions.map((q, i) => (i ? q : { ...q, explanationUz: 'Yangi izoh' })) };
+        r = await call('PATCH', '/api/admin/materials/' + v.id, { jar: boss, body: { data: d } }); assert.equal(r.json.item.data.slug, 'test-v7-1');
+        assert.ok((await call('GET', at, { jar: boss })).text.includes('Yangi izoh'));
+        r = await call('POST', '/api/admin/materials', { jar: boss, body: { type: 'reading', title: 'Copy', pack: v.pack, published: false, data: d } }); assert.equal(r.json.item.data.slug, undefined);
+        await call('DELETE', '/api/admin/materials/' + r.json.item.id, { jar: boss });
+      }
       // every page of the shared engine loads the two files, after reading.css
       const pagesDir = path.join(__dirname, '..');
-      for (const f of ['pessages/test-19.html', 'full-tests/reading/test-1.html', 'full-tests/reading/test-2.html', 'full-tests/reading/test-v9-7.html']) {
+      for (const f of ['pessages/test-19.html', 'full-tests/reading/test-1.html', 'full-tests/reading/test-2.html', 'full-tests/reading/test-p6-7.html']) {
         const t = fs.readFileSync(path.join(pagesDir, f), 'utf8'); assert.ok(t.indexOf('reading.css') < t.indexOf('/assets/css/reading-modern.css') && t.includes('<script src="/assets/js/reading-ui.js"></script>'), f);
       }
       ok('reading interface: default, choice of a student, look and words of a test, admin only');
