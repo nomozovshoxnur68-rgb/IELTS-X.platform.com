@@ -100,7 +100,14 @@
                 { source: 'Full Reading Test 11', tags: ['Matching Headings', 'True False Not Given', 'Summary Completion'], href: '/full-tests/reading/test-6', premium: true }
             ] },
             { slug: 'pack-2', title: 'Pack 2', tier: 'Tier 1', plan: 'MAX', premium: true, tests: [] },
-            { slug: 'pack-3', title: 'Pack 3', tier: 'Tier 1', plan: 'MAX', premium: true, tests: [] }
+            { slug: 'pack-3', title: 'Pack 3', tier: 'Tier 1', plan: 'MAX', premium: true, tests: [
+                /* Pack 3 Full Tests 1–5: pages built from reading-src/pack-3/test-N.js (npm run build:reading) */
+                { source: 'Pack 3 | Full Test 1', tags: ['True False Not Given', 'Matching Information', 'Sentence Endings'], href: '/full-tests/reading/test-p3-1', premium: true },
+                { source: 'Pack 3 | Full Test 2', tags: ['Notes Completion', 'Matching Headings', 'Multiple Choice'], href: '/full-tests/reading/test-p3-2', premium: true },
+                { source: 'Pack 3 | Full Test 3', tags: ['Summary Completion', 'Matching Headings', 'Short Answer'], href: '/full-tests/reading/test-p3-3', premium: true },
+                { source: 'Pack 3 | Full Test 4', tags: ['Short Answer', 'Matching Headings', 'Matching Features'], href: '/full-tests/reading/test-p3-4', premium: true },
+                { source: 'Pack 3 | Full Test 5', tags: ['Notes Completion', 'Matching Headings', 'Yes No Not Given'], href: '/full-tests/reading/test-p3-5', premium: true }
+            ] }
         ],
         listening: [
             { slug: 'pack-5', title: 'Pack 5', tier: 'Tier 3', premium: true, tests: [] },
