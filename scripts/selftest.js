@@ -133,7 +133,7 @@ server.listen(0, async () => {
       const bi = left.filter((m) => m.type === 'reading' && m.data.mode === 'part');
       // a "choose TWO / THREE" entry is two / three numbered questions: every passage has 13 (Passage 3: 14)
       // … except the papers that have fewer questions in the source PDF itself
-      const fewer = { 'Musical Maladies': 10, 'Elephant Communication': 13, 'Quantitative Research in Education': 13, 'Company Innovation': 13, 'The Concept of Childhood in the Western Countries': 13, 'Texting the Television': 13 };
+      const fewer = { 'Musical Maladies': 10, 'Elephant Communication': 13, 'Quantitative Research in Education': 13, 'Company Innovation': 13, 'The Concept of Childhood in the Western Countries': 13, 'Texting the Television': 13, 'Is Graffiti Art or Crime?': 14 };
       const numbered = (m) => m.data.questions.reduce((n, q) => n + (q.type === 'mcq-multi' ? q.answer.split(',').length : 1), 0);
       assert.equal(bi.length, LIST.length); assert.ok(bi.every((m) => m.published && !m.premium && m.data.no >= 22 && numbered(m) === (fewer[m.title] || (m.data.passageLabel === 'Passage 3' ? 14 : 13))));
       assert.deepEqual(bi.map((m) => m.data.no).sort((a, b) => a - b), LIST.map((_, i) => 22 + i));
