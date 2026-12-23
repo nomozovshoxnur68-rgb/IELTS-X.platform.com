@@ -178,4 +178,5 @@ function toMaterial(t, miss) {
   };
 }
 
-module.exports = { LIST, toMaterial };
+// questionsOf, passageText and vocabText also serve the part passages written in this format (reading-src/part)
+module.exports = { LIST, toMaterial, questionsOf, passageText, vocabText };

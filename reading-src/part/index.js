@@ -24,8 +24,12 @@
  *             see assets/js/diagram-core.js; one item for every ____ of the labels, in their order)
  *           | matching (options: 'A. …' features / word list, 'i. …' headings with q 'Paragraph A', or 'A'…'G' paragraph letters)
  *     item  { q: question, a: answer ('|' between accepted answers), en: explanation, ev: passage words to light up (string or list) }
+ *
+ * Files 66 and up use the format of the full tests (reading-src/README.md): text + subtitle + lettered instead of passage, the groups of
+ * reading-src/full.js ({{}} gaps, uz: the explanation in Uzbek), and vocab: the words of the Vocabulary tab.
  */
 const DG = require('../../assets/js/diagram-core');   // "Label the diagram": the picture with its labels
+const FULL = require('../full');
 const LIST = [
   require('./01-ambergris'),
   require('./02-dark-chocolate'),
@@ -91,13 +95,32 @@ const LIST = [
   require('./62-are-artists-liars'),
   require('./63-the-concept-of-childhood'),
   require('./64-sand-dunes'),
-  require('./65-texting-the-television')
+  require('./65-texting-the-television'),
+  require('./66-la-bella-principessa'),
+  require('./67-australian-society-before-european-settlement'),
+  require('./68-images-and-places'),
+  require('./69-insect-decision-making'),
+  require('./70-sosus-listening-to-the-ocean'),
+  require('./71-is-graffiti-art-or-crime'),
+  require('./72-shipwreck-in-the-forbidden-zone'),
+  require('./73-the-life-of-louis-braille'),
+  require('./74-war-of-the-plants'),
+  require('./75-marine-diversity'),
+  require('./76-mark-strizic'),
+  require('./77-development-of-the-silk-industry'),
+  require('./78-the-sunlight-soap-story'),
+  require('./79-pluto-seen-up-close'),
+  require('./80-history-of-londons-coffeehouses'),
+  require('./81-jellyfish-the-dominant-species'),
+  require('./82-lets-all-be-friends'),
+  require('./83-what-is-social-history')
 ];
 
 /* one file -> the test as the admin panel saves it (POST /api/admin/materials) */
-function toMaterial(t) {
-  const questions = [];
-  (t.groups || []).forEach((g, gi) => (g.items || []).forEach((it) => questions.push({
+function toMaterial(t, miss) {
+  let questions = [];
+  if (t.text) questions = FULL.questionsOf(t).map((q) => ({ ...q, passage: 1 }));
+  else (t.groups || []).forEach((g, gi) => (g.items || []).forEach((it) => questions.push({
     type: g.type, passage: 1, gi, diagram: g.type === 'diagram' ? DG.write(g.diagram) : undefined, group: g.group || '', blockTitle: g.title || '', prompt: it.q,
     options: g.type === 'matching' ? (g.options || []) : (it.opts || []), answer: it.a,
     explanation: it.en || '', evidence: [].concat(it.ev || []).join('\n')
@@ -106,7 +129,8 @@ function toMaterial(t) {
   return {
     type: 'reading', title: t.title, pack: '', description: '', premium: false, published: true,
     data: { mode: 'part', durationMin: 20, instructions: '', images: images.map((url) => ({ url, caption: '', passage: 1 })), coverUrl: t.cover || images[0] || '', passageLabel: t.passageLabel || 'Passage 1',
-      cardTypes: t.cardTypes || [], passage: String(t.passage || '').trim(), questions }
+      cardTypes: t.cardTypes || [], passage: t.text ? FULL.passageText(t) : String(t.passage || '').trim(),
+      vocabText: t.vocab ? FULL.vocabText(t.vocab, t, miss) : '', questions }
   };
 }
 
