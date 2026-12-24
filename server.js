@@ -169,6 +169,31 @@ function memoGet(key, load, ms) {
 const memoClear = (prefix) => { for (const k of [...memo.keys()]) if (k.startsWith(prefix)) memo.delete(k); };
 const MEMO_SETTINGS = new Set(['branding', 'design', 'pricing-config', 'admin-packs', 'builtin-tests', 'access-rules', 'mock-tests', 'predictions', 'sidebar', 'site-watch-config', 'panel-videos', 'panel-books', 'panel-grammar', 'panel-music', 'link-rules']);
 
+/* The tests with all their questions are ~8 MB, and every list of cards used to download the whole table again. Now a list
+   first asks only for the short columns (id, title, updatedAt …), and only the tests that are new or were changed since are
+   read in full; the rest stay in this server's memory. Supabase gives at most 1000 rows at once, so both reads go in pages. */
+const MAT_SHORT = 'id,type,title,pack,description,premium,published,createdAt,updatedAt';
+const matRows = new Map(); const MAT_PAGE = 1000, MAT_FULL_PAGE = 150;
+async function supabaseMaterials(type) {
+  const where = type ? `&type=eq.${eq(type)}` : ''; const order = '&order=createdAt.desc,id.asc';
+  const heads = [];
+  for (let off = 0; ; off += MAT_PAGE) {
+    const rows = (await sb(`ieltsx_materials?select=${MAT_SHORT}${where}${order}&limit=${MAT_PAGE}&offset=${off}`)) || [];
+    heads.push(...rows); if (rows.length < MAT_PAGE) break;
+  }
+  const full = new Map(); const need = [];
+  for (const h of heads) { const r = matRows.get(h.id); if (r && h.updatedAt && r.updatedAt === h.updatedAt) full.set(h.id, r); else need.push(h.id); }
+  const keep = (rows) => (rows || []).forEach((r) => { matRows.set(r.id, r); full.set(r.id, r); });
+  if (need.length > 60) {   // a server that has just started: the whole list, a few pages at a time
+    const offs = []; for (let off = 0; off < heads.length; off += MAT_FULL_PAGE) offs.push(off);
+    for (let i = 0; i < offs.length; i += 4) (await Promise.all(offs.slice(i, i + 4).map((off) => sb(`ieltsx_materials?select=*${where}${order}&limit=${MAT_FULL_PAGE}&offset=${off}`)))).forEach(keep);
+  }
+  const rest = need.filter((id) => !full.has(id));   // changed ones, or rows that moved to another page while it was read
+  for (let i = 0; i < rest.length; i += 60) keep(await sb(`ieltsx_materials?select=*&id=in.(${rest.slice(i, i + 60).map(eq).join(',')})`));
+  if (!type) { const ids = new Set(heads.map((h) => h.id)); for (const id of [...matRows.keys()]) if (!ids.has(id)) matRows.delete(id); }
+  return heads.filter((h) => full.has(h.id)).map((h) => ({ ...full.get(h.id), ...h }));
+}
+
 const store = {
   async listUsers() { return USE_SUPABASE ? ((await sb('ieltsx_users?select=*&order=createdAt.desc')) || []) : loadDb().users; },
   async findUserByEmail(email) {
@@ -227,7 +252,7 @@ const store = {
     return store.listMaterialsRaw(type);
   },
   async listMaterialsRaw(type) {
-    if (USE_SUPABASE) return memoGet('mat:' + (type || ''), async () => (await sb(`ieltsx_materials?select=*${type ? `&type=eq.${eq(type)}` : ''}&order=createdAt.desc`)) || []);
+    if (USE_SUPABASE) return memoGet('mat:' + (type || ''), () => supabaseMaterials(type));
     return loadDb().materials.filter((m) => !type || m.type === type);
   },
   async getMaterial(id) {
@@ -241,13 +266,13 @@ const store = {
     const db = loadDb(); db.materials.unshift(m); saveDb(db); return m;
   },
   async updateMaterial(id, patch) {
-    memoClear('mat:');
+    memoClear('mat:'); matRows.delete(id);
     if (USE_SUPABASE && !isUuid(id)) return null;
-    if (USE_SUPABASE) { const row = ((await sb(`ieltsx_materials?id=eq.${eq(id)}`, { method: 'PATCH', headers: jsonHeaders, body: JSON.stringify(patch) })) || [])[0] || null; memoClear('mat:'); return row; }
+    if (USE_SUPABASE) { const row = ((await sb(`ieltsx_materials?id=eq.${eq(id)}`, { method: 'PATCH', headers: jsonHeaders, body: JSON.stringify(patch) })) || [])[0] || null; memoClear('mat:'); matRows.delete(id); return row; }
     const db = loadDb(); const m = db.materials.find((x) => x.id === id); if (!m) return null; Object.assign(m, patch); saveDb(db); return m;
   },
   async deleteMaterial(id) {
-    memoClear('mat:');
+    memoClear('mat:'); matRows.delete(id);
     if (USE_SUPABASE) { if (!isUuid(id)) return false; await sb(`ieltsx_materials?id=eq.${eq(id)}`, { method: 'DELETE' }); memoClear('mat:'); return true; }
     const db = loadDb(); const n = db.materials.length; db.materials = db.materials.filter((m) => m.id !== id); saveDb(db); return db.materials.length < n;
   },
