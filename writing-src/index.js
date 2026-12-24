@@ -3,14 +3,14 @@
  * Built-in Writing tests: 20 Part cards with a Task 1, 20 Part cards with a Task 2, and 10 Full tests (Task 1 + Task 2 of
  * their own) in the pack "Writing Pack 1" of the Full Tests page. The tasks are in task1.js and task2.js.
  * The tasks reported from the real exam (reports.js) are Full tests, one per report, in a pack for every month ("Writing December 2026" …), with the
- * day and the place in the title. They have no model answer.
+ * day and the place in the title. They have no model answer. 100 more reported tasks are Part cards (tasks.js).
  *
  * They are not pages. The server adds each of them ONCE to the admin panel as an ordinary test (seedBuiltinTests() in
  * server.js). From then on the copy in the admin panel IS the test: edit, lock, hide or remove it there. Changing these
  * files later does not change that copy, and a test removed in the panel is not added again.
  *   key   never change it (it is how the server knows the test was added)
  */
-const TASK1 = require('./task1'), TASK2 = require('./task2'), { MONTHS } = require('./reports');
+const TASK1 = require('./task1'), TASK2 = require('./task2'), { MONTHS } = require('./reports'), { TASKS } = require('./tasks');
 const PACK = 'Writing Pack 1';
 const FREE_PARTS = 5, FREE_FULL = 1;   // the first 5 cards of each task and the first Full test are open to everybody; the others need the Standard plan
 
@@ -45,6 +45,11 @@ MONTHS.forEach((m) => m.reports.forEach((r, i) => {   // the newest one of every
   LIST.push({ key: 'report-' + r.no, mode: 'full', title: name + (n > 1 ? ' (' + n + ')' : ''), pack: m.pack, tags: [r.type, r.type2], free: i === 0, report: true,
     tasks: [t1, { kind: 'task2', title: 'Task 2', minWords: 250, minutes: 40, imageUrl: '', sample: '', prompt: r.q2 + '\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.' }] });
 }));
+
+/* the reported tasks of the Writing Tasks page, newest first */
+TASKS.forEach((t) => LIST.push({ key: `report-${t.no}-${t.kind}`, mode: 'part', title: t.title, pack: t.pack, tags: [t.type], free: false, report: true,
+  tasks: [t.kind === 'task1' ? { kind: 'task1', title: 'Task 1', minWords: 150, minutes: 20, imageUrl: t.image, sample: '', prompt: t.q + SUM }
+    : { kind: 'task2', title: 'Task 2', minWords: 250, minutes: 40, imageUrl: '', sample: '', prompt: t.q + '\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.' }] }));
 
 /* one entry -> the test as the admin panel saves it (POST /api/admin/materials) */
 function toMaterial(x) {

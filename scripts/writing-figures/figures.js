@@ -173,4 +173,4 @@ F['beachfront'] = G.svg(640, 860, (() => {
     + '<g transform="translate(0 435)">' + G.frame(20, 40, 600, 370, 'Now') + G.road('M20 80H420Q590 90 590 240V398', 24) + G.arrow('M75 112H34') + text(52, 132, 'City', { size: 13 }) + G.road('M130 80V120', 14) + G.box(92, 115, 78, 36, 'Car park') + tables(205, 125) + pav(330, 155) + G.road('M430 80V110', 14) + G.box(385, 108, 120, 54, 'Car park') + beach + pool(98, 262, 28, 84, '50 m pool', 125, 252) + pool(468, 262, 22, 40, '25 m pool', 480, 252) + G.box(28, 196, 82, 30, 'Restaurant', { size: 13, f: '#fdeede' }) + G.box(28, 300, 62, 40, 'Surf\nclub', { size: 13, f: '#fdeede' }) + G.box(500, 270, 64, 40, 'Surf\nclub', { size: 13, f: '#fdeede' }) + lh(484, 392) + '</g>'; })());
 
 /* the months before December 2026 have their own files */
-Object.assign(F, require('./figures-2026-11'), require('./figures-2026-10'), require('./figures-2026-08'));
+Object.assign(F, require('./figures-2026-11'), require('./figures-2026-10'), require('./figures-2026-08'), require('./figures-2026-06'));
