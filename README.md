@@ -287,6 +287,11 @@ of restarting the test, and the Writing exam screen uses medium sizes (52 px arr
   (`site-access.js`, flag `ix-first-visit-done` in localStorage); later visits and search-engine robots are not redirected.
 * **Writing start screen**: the card no longer gets squeezed to the window height (it hid the Start button); the screen scrolls.
 
+## Writing tasks from exam reports
+
+* `writing-src/reports/<year>-<month>.js`: the tasks candidates reported, one row per report (number, day, place, Task 1, Task 2); `writing-src/reports.js` lists the months. Every month becomes a pack of Full tests (**Writing December 2026** back to **Writing July 2026**; added once to the admin panel, like the other built-in tests) and the Predictions collection of the same name (every task once, with its last day, place and how many times it came up).
+* **Pictures**: `scripts/writing-figures/figures.js` (and `figures-<year>-<month>.js`) holds the numbers; `node scripts/writing-figures/build.js [key …]` draws them with the installed Chrome into `assets/img/writing/r-<key>.png`.
+
 ## AI check of Writing and Speaking
 
 Students get, for every Writing task and Speaking attempt: a band on each of the **four IELTS criteria** with comments, **grammar corrections**
