@@ -52,7 +52,7 @@
             { title: 'Practice', packs: ['pack-1', 'pack-2', 'pack-3'] }
         ],
         listening: [
-            { title: 'Recent Exams', packs: ['pack-5', 'pack-6', 'volume-9'] },
+            { title: 'Recent Exams', packs: ['pack-5', 'pack-6', 'volume-7', 'volume-9'] },
             { title: 'Practice', packs: ['pack-1', 'pack-2', 'pack-3'] }
         ],
         writing: [
@@ -105,6 +105,7 @@
         listening: [
             { slug: 'pack-5', title: 'Pack 5', tier: 'Tier 3', premium: true, tests: [] },
             { slug: 'pack-6', title: 'Pack 6', tier: 'Tier 3', premium: true, tests: [] },
+            { slug: 'volume-7', title: 'Volume 7', tier: 'Tier 2', premium: true, tests: [ /* Volume 7 Listening Full Tests 1–8 are tests of the admin panel: listening-src/full.js */ ] },
             { slug: 'volume-9', title: 'Volume 9', tier: 'Tier 2', premium: true, tests: [ /* Volume 9 Listening Full Tests 1–8 are tests of the admin panel: listening-src/full.js */ ] },
             { slug: 'pack-1', title: 'Pack 1', tier: 'Tier 1', premium: true, tests: [] },
             { slug: 'pack-2', title: 'Pack 2', tier: 'Tier 1', premium: true, tests: [] },
