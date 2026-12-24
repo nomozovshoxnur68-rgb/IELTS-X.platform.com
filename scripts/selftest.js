@@ -168,7 +168,7 @@ server.listen(0, async () => {
       // the built-in Full Listening tests (listening-src/full.js): 40 questions in four parts, an answer to every question
       const LF = require('../listening-src/full'); const lfull = lall.filter((m) => m.data.mode === 'full'); assert.equal(lfull.length, LF.LIST.length);
       for (const m of lfull) {
-        const { cfg } = require('../listening-exam').buildConfig(m); assert.equal(m.pack, 'Volume 9'); assert.equal(m.published, !!m.data.audioUrl);
+        const { cfg } = require('../listening-exam').buildConfig(m); assert.ok(['Volume 7', 'Volume 9'].includes(m.pack)); assert.equal(m.published, !!m.data.audioUrl);
         assert.deepEqual(cfg.parts.map((p) => [p.from, p.to]), [[1, 10], [11, 20], [21, 30], [31, 40]], m.title);
         for (let n = 1; n <= 40; n++) assert.ok(cfg.answers[n], m.title + ' Q' + n);
         (m.data.images || []).forEach((im) => assert.ok(fs.existsSync(path.join(__dirname, '..', im.url)), im.url));

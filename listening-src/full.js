@@ -16,12 +16,20 @@
  *   table: rows of cells, the headings first, a: the answers · mcq / mcq-multi: items [question, answer, options]
  *   matching / map: options, items [question, letter]; the picture of the map is `image` of the test
  */
+const VOL7 = { code: 'v7', pack: 'Volume 7', title: 'Volume 7 Listening Full Test ', audio: require('./volume-7/audio.json') };
 const VOL9 = { code: 'v9', pack: 'Volume 9', title: 'Volume 9 Listening Full Test ', audio: require('./volume-9/audio.json') };
 /* literal require()s, so Vercel bundles the files with the function */
+const of = (vol, specs) => specs.map((spec) => ({ key: `${vol.code}-${spec.no}`, vol, spec }));
 const LIST = [
-  require('./volume-9/test-1'), require('./volume-9/test-2'), require('./volume-9/test-3'), require('./volume-9/test-4'),
-  require('./volume-9/test-5'), require('./volume-9/test-6'), require('./volume-9/test-7'), require('./volume-9/test-8')
-].map((spec) => ({ key: `${VOL9.code}-${spec.no}`, vol: VOL9, spec }));
+  ...of(VOL7, [
+    require('./volume-7/test-1'), require('./volume-7/test-2'), require('./volume-7/test-3'), require('./volume-7/test-4'),
+    require('./volume-7/test-5'), require('./volume-7/test-6'), require('./volume-7/test-7'), require('./volume-7/test-8')
+  ]),
+  ...of(VOL9, [
+    require('./volume-9/test-1'), require('./volume-9/test-2'), require('./volume-9/test-3'), require('./volume-9/test-4'),
+    require('./volume-9/test-5'), require('./volume-9/test-6'), require('./volume-9/test-7'), require('./volume-9/test-8')
+  ])
+];
 
 const LIMIT = { 1: 'ONE WORD ONLY', '1n': 'ONE WORD AND/OR A NUMBER', 2: 'NO MORE THAN TWO WORDS', '2n': 'NO MORE THAN TWO WORDS AND/OR A NUMBER', 3: 'NO MORE THAN THREE WORDS', '3n': 'NO MORE THAN THREE WORDS AND/OR A NUMBER' };
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
