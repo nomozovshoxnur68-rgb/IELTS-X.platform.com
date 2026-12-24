@@ -23,8 +23,8 @@ module.exports = {
     { p: 2, type: 'mcq', items: [
       ['What does Sam say about the festival tickets?', 'B', ['They allow you to get into all the festival events.', 'They are more expensive to buy on the day.', 'They have nearly all been sold.']],
       ['On the last night of the festival, visitors will be able to', 'A', ['take part in a dance.', 'go to a theatre performance.', 'watch some fireworks.']],
-      ['What will be provided for international visitors?', 'C', ['discounts on accommodation', 'tours of the local area', 'a guide written in different languages']],
-      ['What information is given about car park A?', 'B', ['It is bigger than car park B.', 'It is closer to town than car park B.', 'It will close earlier than car park B.']],
+      ['What will be provided for international visitors?', 'B', ['discounts on accommodation', 'tours of the local area', 'a guide written in different languages']],
+      ['What information is given about car park A?', 'A', ['It is bigger than car park B.', 'It is closer to town than car park B.', 'It will close earlier than car park B.']],
       ['What change have the organisers made to the programme this year?', 'B', ['replacing the programme with an app', 'reducing the number of programmes printed', 'introducing a charge for the programmes']]
     ] },
     { p: 3, type: 'notes', title: 'Action Research Course for Practising Teachers', limit: '2',
