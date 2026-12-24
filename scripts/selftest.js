@@ -1081,14 +1081,22 @@ server.listen(0, async () => {
       assert.ok(sp.find((x) => /^Topic 24 - P1/.test(x.title)).locked, 'the others need a plan');
       const steps = require('../ai-examiner').questionsOf((await call('GET', '/api/materials/' + free.id)).json.item); assert.equal(steps.length, 5);
       // the built-in writing tests: 20 Task 1 cards, 20 Task 2 cards and a pack of 10 Full tests, every one with a model answer and every Task 1 with its picture
-      const W = require('../writing-src'); const titles = new Set(W.LIST.map((x) => x.title)); assert.equal(titles.size, 50, 'no title twice');
+      const W = require('../writing-src'); assert.equal(new Set(W.LIST.map((x) => x.title)).size, W.LIST.length, 'no title twice'); const own = W.LIST.filter((x) => !x.report); const titles = new Set(own.map((x) => x.title)); assert.equal(titles.size, 50);
       const wp = (await call('GET', '/api/materials?type=writing&mode=part')).json.items.filter((x) => titles.has(x.title)); const wf = (await call('GET', '/api/materials?type=writing&mode=full')).json.items.filter((x) => x.pack === W.PACK);
       assert.deepEqual([wp.filter((x) => x.taskLabel === 'Task 1').length, wp.filter((x) => x.taskLabel === 'Task 2').length, wf.length], [20, 20, 10]);
       assert.deepEqual([wp.filter((x) => !x.locked).length, wf.filter((x) => !x.locked).length], [10, 1], 'the free ones');
-      for (const x of W.LIST) for (const t of x.tasks) {
+      for (const x of own) for (const t of x.tasks) {
         const words = t.sample.split(/\s+/).length; assert.ok(words >= t.minWords && words <= t.minWords + 90, x.title + ': the model answer has ' + words + ' words');
         assert.ok(t.kind === 'task2' ? !t.imageUrl : fs.existsSync(path.join(__dirname, '..', t.imageUrl)), x.title + ': the picture');
       }
+      // the exam reports: a pack of Full tests for every month with the day in the title, newest first, one of them free; every Task 1 with its own picture
+      const reports = W.LIST.filter((x) => x.report); const allFull = (await call('GET', '/api/materials?type=writing&mode=full')).json.items; const SIZE = { 'Writing December 2026': 77, 'Writing November 2026': 101, 'Writing October 2026': 62, 'Writing September 2026': 13, 'Writing August 2026': 21, 'Writing July 2026': 39 }; assert.deepEqual(W.REPORT_PACKS, Object.keys(SIZE));
+      for (const p of W.REPORT_PACKS) {
+        const rf = allFull.filter((x) => x.pack === p); assert.equal(rf.length, SIZE[p], p); assert.equal(rf.filter((x) => !x.locked).length, 1, p);
+        assert.deepEqual(rf.map((x) => x.title), reports.filter((x) => x.pack === p).map((x) => x.title), p + ': newest first');
+        assert.ok(fs.readFileSync(path.join(__dirname, '..', 'assets/js/full-tests-data.js'), 'utf8').includes("title: '" + p + "'"), p + ': its card on the Full Tests page');
+      }
+      for (const x of reports) { assert.ok(fs.existsSync(path.join(__dirname, '..', x.tasks[0].imageUrl)), x.title + ': the picture'); assert.ok(x.mode === 'part' || /^(\d+ )?(July|August|September|October|November|December) 2026 · /.test(x.title), x.title); }
       const w1 = (await call('GET', '/api/materials/' + wf.find((x) => !x.locked).id)).json.item.data.tasks; assert.ok(w1.length === 2 && w1.every((t) => t.hasSample && t.sample === undefined), 'the model answer is not sent with the test');
       ok('Pre-test (49 questions from 1), the official band tables and one answer rule in every engine, built-in speaking topics and writing tests');
     }
@@ -1759,7 +1767,13 @@ server.listen(0, async () => {
     {
       assert.ok([403, 404].includes((await call('GET', '/predictions.js')).status), 'the server module is private');
       assert.equal((await call('GET', '/assets/js/predictions-page.js')).status, 200, 'the page script is public');
-      let r = await call('GET', '/api/predictions'); assert.equal(r.status, 200); assert.ok(r.json.collections.length >= 4, 'the four collections of the old page');
+      let r = await call('GET', '/api/predictions'); assert.equal(r.status, 200); assert.ok(r.json.collections.length >= 10, 'the four collections of the old page and the exam reports of six months');
+      const rep = r.json.collections.find((c) => c.id === 'pred-writing-dec-2026'); assert.ok(rep && rep.locked && rep.items === undefined && rep.count > 100 && rep.lastSeen === '2026-12-22', 'the writing reports: size and last day only');
+      r = await call('GET', '/api/admin/predictions', { jar: boss }); const repItems = r.json.collections.find((c) => c.id === rep.id).items;
+      for (const [id, least] of [['pred-writing-nov-2026', 130], ['pred-writing-oct-2026', 90], ['pred-writing-sep-2026', 26], ['pred-writing-aug-2026', 40], ['pred-writing-jul-2026', 65]]) { const its = r.json.collections.find((c) => c.id === id).items; assert.ok(its.length > least && its.every((i) => i.date && i.text && (i.part === 'Task 2' || fs.existsSync(path.join(__dirname, '..', i.image)))), id + ' ' + its.length); }
+      assert.ok(repItems.every((i) => i.date && (i.part === 'Task 2' || fs.existsSync(path.join(__dirname, '..', i.image)))), 'every task has its day, every Task 1 its picture'); assert.equal(new Set(repItems.map((i) => i.id)).size, repItems.length);
+      const saved = await call('POST', '/api/admin/predictions', { jar: boss, body: { collection: { id: rep.id, title: 'Writing Dec', skill: 'writing', plan: 'max', items: repItems } } }); assert.equal(saved.json.collection.items.length, repItems.length, 'an admin can edit it');
+      assert.equal((await call('DELETE', '/api/admin/predictions/' + rep.id, { jar: boss })).status, 200); assert.ok(!(await call('GET', '/api/predictions')).json.collections.some((c) => c.id === rep.id), 'a deleted one does not come back'); r = await call('GET', '/api/predictions');
       assert.ok(r.json.collections.every((c) => !c.items), 'the list never carries questions or links');
       assert.equal((await call('GET', '/api/admin/predictions')).status, 401);
       assert.equal((await call('GET', '/api/admin/predictions', { jar: user })).status, 403);

@@ -111,15 +111,20 @@ function cleanCollection(b, old, HttpError) {
   };
 }
 
+/* collections that come with the website (writing-src/reports.js). They are shown until an admin changes something here; that
+   change saves them with the others and keeps their ids in "builtin", so an edited one keeps the edits and a deleted one stays deleted */
+const builtin = () => require('./writing-src/reports').collections();
+const withBuiltin = (list, saved) => { const have = new Set([...(Array.isArray(saved) ? saved : []), ...list.map((c) => c.id)]); return [...builtin().filter((c) => !have.has(c.id)), ...list]; };
+
 async function load(ctx, strict) {   // strict = a change is coming: a failed read stops it (an empty list would be saved over the real one)
   let v = null;
   try { v = await ctx.store.getSetting(KEY, strict ? { fresh: true } : undefined); } catch (e) { if (strict) throw e; v = null; }
-  if (!v || typeof v !== 'object' || !Array.isArray(v.collections)) return defaults();
-  return { collections: v.collections.filter((c) => c && idOk(c.id) && SKILLS.includes(c.skill)), updatedAt: v.updatedAt || null };
+  if (!v || typeof v !== 'object' || !Array.isArray(v.collections)) { const d = defaults(); return { ...d, collections: withBuiltin(d.collections), builtin: [] }; }
+  return { collections: withBuiltin(v.collections.filter((c) => c && idOk(c.id) && SKILLS.includes(c.skill)), v.builtin), updatedAt: v.updatedAt || null, builtin: v.builtin || [] };
 }
 async function save(ctx, data) {
   data.updatedAt = new Date().toISOString();
-  await ctx.store.setSetting(KEY, { collections: data.collections, updatedAt: data.updatedAt });
+  await ctx.store.setSetting(KEY, { collections: data.collections, updatedAt: data.updatedAt, builtin: [...new Set([...(data.builtin || []), ...builtin().map((c) => c.id)])] });
   return data;
 }
 

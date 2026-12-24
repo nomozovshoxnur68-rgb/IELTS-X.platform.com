@@ -56,6 +56,7 @@
             { title: 'Practice', packs: ['pack-1', 'pack-2', 'pack-3'] }
         ],
         writing: [
+            { title: 'Recent Exams', packs: ['writing-december-2026', 'writing-november-2026', 'writing-october-2026', 'writing-september-2026', 'writing-august-2026', 'writing-july-2026'] },
             { title: 'Full Writing', packs: ['writing-pack-1'] },
             { title: 'Focus Writing', packs: ['09_02-16_02'] }
         ],
@@ -109,7 +110,13 @@
             { slug: 'pack-3', title: 'Pack 3', tier: 'Tier 1', premium: true, tests: [] }
         ],
         writing: [
-            /* the tests of this pack are real tests in the admin panel (built in: writing-src) */
+            /* the tests of these packs are real tests in the admin panel (built in: writing-src) */
+            { slug: 'writing-december-2026', title: 'Writing December 2026', tier: 'Tier 1', plan: 'STANDARD', premium: true, description: 'Writing tasks reported from real exams, 29 November – 22 December 2026', tests: [] },
+            { slug: 'writing-november-2026', title: 'Writing November 2026', tier: 'Tier 1', plan: 'STANDARD', premium: true, description: 'Writing tasks reported from real exams, 30 October – 28 November 2026', tests: [] },
+            { slug: 'writing-october-2026', title: 'Writing October 2026', tier: 'Tier 1', plan: 'STANDARD', premium: true, description: 'Writing tasks reported from real exams, 1 – 31 October 2026', tests: [] },
+            { slug: 'writing-september-2026', title: 'Writing September 2026', tier: 'Tier 1', plan: 'STANDARD', premium: true, description: 'Writing tasks reported from real exams, 4 – 30 September 2026', tests: [] },
+            { slug: 'writing-august-2026', title: 'Writing August 2026', tier: 'Tier 1', plan: 'STANDARD', premium: true, description: 'Writing tasks reported from real exams, 1 – 30 August 2026', tests: [] },
+            { slug: 'writing-july-2026', title: 'Writing July 2026', tier: 'Tier 1', plan: 'STANDARD', premium: true, description: 'Writing tasks reported from real exams, 2 – 30 July 2026', tests: [] },
             { slug: 'writing-pack-1', title: 'Writing Pack 1', tier: 'Tier 1', plan: 'STANDARD', premium: true, tests: [] },
             { slug: '09_02-16_02', title: '09_02-16_02', tier: 'Tier 1', plan: 'MAX', premium: true, tests: [
                 { number: 9, source: 'Focus Writing 09.02 - 16.02', tags: ['Agree Disagree', 'Line Graph'], href: '/part/practice/writing', premium: true },
