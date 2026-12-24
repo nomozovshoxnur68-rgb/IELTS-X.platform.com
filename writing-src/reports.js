@@ -47,4 +47,4 @@ function collection(m) {
     plan: 'max', status: 'updating', published: true, createdAt: at, updatedAt: at,
     items: [...items.values()].map(({ also, ...x }) => ({ ...x, title: x.title || x.text.split('\n')[0].slice(0, 120), note: also.length ? ('Also: ' + also.join('; ')).slice(0, 160) : x.note })) };
 }
-module.exports = { MONTHS, T1, collections: () => MONTHS.map(collection) };
+module.exports = { MONTHS, T1, type2, collections: () => MONTHS.map(collection) };

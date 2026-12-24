@@ -61,6 +61,7 @@
             { title: 'Focus Writing', packs: ['09_02-16_02'] }
         ],
         speaking: [
+            { title: 'Recent Exams', packs: ['speaking-december-2026', 'speaking-november-2026', 'speaking-october-2026', 'speaking-june-august-2026', 'speaking-may-2026', 'speaking-january-april-2026'] },
             { title: 'Speaking Topics', packs: ['jan-august', 'sep-dec'] }
         ]
     };
@@ -128,7 +129,13 @@
             ] }
         ],
         speaking: [
-            /* the tests of these packs are real tests in the admin panel (built in: speaking-src/topics.js) */
+            /* the tests of these packs are real tests in the admin panel (built in: speaking-src/reports.js and topics.js) */
+            { slug: 'speaking-december-2026', title: 'Speaking December 2026', tier: 'Tier 2', plan: 'MAX', premium: true, description: 'Speaking questions reported from real exams, December 2026', tests: [] },
+            { slug: 'speaking-november-2026', title: 'Speaking November 2026', tier: 'Tier 2', plan: 'MAX', premium: true, description: 'Speaking questions reported from real exams, November 2026', tests: [] },
+            { slug: 'speaking-october-2026', title: 'Speaking October 2026', tier: 'Tier 2', plan: 'MAX', premium: true, description: 'Speaking questions reported from real exams, October 2026', tests: [] },
+            { slug: 'speaking-june-august-2026', title: 'Speaking June–August 2026', tier: 'Tier 2', plan: 'MAX', premium: true, description: 'Speaking questions reported from real exams, June–August 2026', tests: [] },
+            { slug: 'speaking-may-2026', title: 'Speaking May 2026', tier: 'Tier 2', plan: 'MAX', premium: true, description: 'Speaking questions reported from real exams, May 2026', tests: [] },
+            { slug: 'speaking-january-april-2026', title: 'Speaking January–April 2026', tier: 'Tier 2', plan: 'MAX', premium: true, description: 'Speaking questions reported from real exams, January–April 2026', tests: [] },
             { slug: 'jan-august', title: 'Jan-August', tier: 'Tier 3', plan: 'MAX', premium: true, tests: [] },
             { slug: 'sep-dec', title: 'Sep-Dec', tier: 'Tier 2', plan: 'MAX', premium: true, tests: [] }
         ]

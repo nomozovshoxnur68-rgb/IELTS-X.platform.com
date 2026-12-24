@@ -111,9 +111,9 @@ function cleanCollection(b, old, HttpError) {
   };
 }
 
-/* collections that come with the website (writing-src/reports.js). They are shown until an admin changes something here; that
+/* collections that come with the website (writing-src/reports.js, writing-src/tasks.js, speaking-src/reports.js). They are shown until an admin changes something here; that
    change saves them with the others and keeps their ids in "builtin", so an edited one keeps the edits and a deleted one stays deleted */
-const builtin = () => require('./writing-src/reports').collections();
+const builtin = () => [...require('./writing-src/reports').collections(), ...require('./writing-src/tasks').collections(), ...require('./speaking-src/reports').collections()];
 const withBuiltin = (list, saved) => { const have = new Set([...(Array.isArray(saved) ? saved : []), ...list.map((c) => c.id)]); return [...builtin().filter((c) => !have.has(c.id)), ...list]; };
 
 async function load(ctx, strict) {   // strict = a change is coming: a failed read stops it (an empty list would be saved over the real one)

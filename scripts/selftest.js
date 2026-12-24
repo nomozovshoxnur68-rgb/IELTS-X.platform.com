@@ -33,7 +33,7 @@ server.listen(0, async () => {
   try {
     // --- files that must never be downloadable
     for (const p of ['/data/db.json', '/data/.session-secret', '/server.js', '/package.json', '/.env.example', '/ADMIN_ACCESS.md', '/supabase-schema.sql', '/vercel.json', '/scripts/make-admin.js', '/api/../server.js', '/%2e%2e/server.js', '/..%2fserver.js', '/node_modules/x.js',
-      '/ai-provider.js', '/ai-generator.js', '/ai-examiner.js', '/ai-store.js', '/mock-tests.js', '/full-mock/js/tests.js', '/data/ai-reports/x.json', '/speaking-src/topics.js', '/writing-src/index.js', '/writing-src/task2.js', '/reading-router.js', '/listening-router.js', '/reading-exam.js', '/listening-exam.js', '/middleware.js', '/site-check.js']) {
+      '/ai-provider.js', '/ai-generator.js', '/ai-examiner.js', '/ai-store.js', '/mock-tests.js', '/full-mock/js/tests.js', '/data/ai-reports/x.json', '/speaking-src/topics.js', '/speaking-src/reports.js', '/writing-src/index.js', '/writing-src/tasks.js', '/writing-src/task2.js', '/reading-router.js', '/listening-router.js', '/reading-exam.js', '/listening-exam.js', '/middleware.js', '/site-check.js']) {
       const r = await call('GET', p); assert.ok([403, 404].includes(r.status), p + ' -> ' + r.status);
     }
     ok('server code, database and docs are not downloadable');
@@ -493,6 +493,7 @@ server.listen(0, async () => {
         const c = code('design-src/' + id + '.js'); assert.ok(c.includes("defineFx('" + id + "'"));
         const fps = (c.match(/fps:\s*(\d+)/) || [])[1]; assert.ok(id === 'cosmic' || (fps && Number(fps) <= 30), id + ': at most 30 frames a second');
       }
+      for (const d of ['reading-src', 'listening-src', 'speaking-src', 'writing-src']) assert.equal(code('middleware.js').split(d).length, 3, d + ': private on Vercel (the matcher and the check)');
       assert.ok(/design-src/.test(code('middleware.js')) && /design-src\/\*\*/.test(code('vercel.json')), 'design-src: private on Vercel, but in the function');
       ok('moving designs: one loop, at most 30 fps, asleep when hidden, no backdrop blur, art and animations outside the public file');
     }
@@ -1096,7 +1097,19 @@ server.listen(0, async () => {
         assert.deepEqual(rf.map((x) => x.title), reports.filter((x) => x.pack === p).map((x) => x.title), p + ': newest first');
         assert.ok(fs.readFileSync(path.join(__dirname, '..', 'assets/js/full-tests-data.js'), 'utf8').includes("title: '" + p + "'"), p + ': its card on the Full Tests page');
       }
-      for (const x of reports) { assert.ok(fs.existsSync(path.join(__dirname, '..', x.tasks[0].imageUrl)), x.title + ': the picture'); assert.ok(x.mode === 'part' || /^(\d+ )?(July|August|September|October|November|December) 2026 · /.test(x.title), x.title); }
+      for (const x of reports) { const t1 = x.tasks.find((t) => t.kind === 'task1'); if (t1) assert.ok(/\.png$/.test(t1.imageUrl) && fs.existsSync(path.join(__dirname, '..', t1.imageUrl)), x.title + ': the picture'); assert.ok(x.mode === 'part' || /^(\d+ )?(July|August|September|October|November|December) 2026 · /.test(x.title), x.title); }
+      // 100 more reported tasks (tasks.js) are cards of the Writing Tasks page, in a pack by month; none of them is a task of a Full test
+      const extra = reports.filter((x) => x.mode === 'part'); const cards = (await call('GET', '/api/materials?type=writing&mode=part')).json.items.filter((x) => /^Real exams, (April|May|June) 2026$/.test(x.pack)); assert.deepEqual([extra.length, cards.length, cards.filter((x) => x.taskLabel === 'Task 1').length], [100, 100, 50]);
+      const promptsOf = (l) => new Set(l.flatMap((x) => x.tasks.map((t) => t.prompt.split('\n')[0]))); const known = promptsOf(W.LIST.filter((x) => !extra.includes(x))); assert.deepEqual([...promptsOf(extra)].filter((p) => known.has(p)), []); assert.ok(cards.every((x) => x.types.length === 1 && x.locked));
+      // the speaking questions of the exam reports: packs of Full tests (one free in each) and Part cards
+      const SR = require('../speaking-src/reports'); const SIZES = { 'Speaking December 2026': [9, 42], 'Speaking November 2026': [8, 20], 'Speaking October 2026': [8, 4], 'Speaking June–August 2026': [13, 8], 'Speaking May 2026': [5, 13], 'Speaking January–April 2026': [23, 10] };
+      assert.deepEqual(SR.PACKS.map((p) => p.pack), Object.keys(SIZES)); const SL = require('../speaking-src/topics').LIST; assert.equal(new Set(SL.map((x) => x.key)).size, SL.length); assert.equal(new Set(SL.map((x) => x.title)).size, SL.length, 'no title twice');
+      for (const [p, n] of Object.entries(SIZES)) {
+        const f = sf.filter((x) => x.pack === p); assert.deepEqual([f.length, sp.filter((x) => x.pack === p).length], n, p); assert.equal(f.filter((x) => !x.locked).length, 1, p + ': one is free');
+        assert.deepEqual(f.map((x) => x.title), SR.LIST.filter((x) => x.pack === p && x.mode === 'full').map((x) => x.title), p + ': newest first');
+        assert.ok(fs.readFileSync(path.join(__dirname, '..', 'assets/js/full-tests-data.js'), 'utf8').includes("title: '" + p + "'"), p + ': its card on the Full Tests page');
+      }
+      for (const x of SR.LIST) assert.ok(x.parts.length === (x.mode === 'full' ? 3 : 1) && x.parts.every((q) => q.questions.length || /^Describe /.test(q.prompt)), x.title);
       const w1 = (await call('GET', '/api/materials/' + wf.find((x) => !x.locked).id)).json.item.data.tasks; assert.ok(w1.length === 2 && w1.every((t) => t.hasSample && t.sample === undefined), 'the model answer is not sent with the test');
       ok('Pre-test (49 questions from 1), the official band tables and one answer rule in every engine, built-in speaking topics and writing tests');
     }
@@ -1767,10 +1780,11 @@ server.listen(0, async () => {
     {
       assert.ok([403, 404].includes((await call('GET', '/predictions.js')).status), 'the server module is private');
       assert.equal((await call('GET', '/assets/js/predictions-page.js')).status, 200, 'the page script is public');
-      let r = await call('GET', '/api/predictions'); assert.equal(r.status, 200); assert.ok(r.json.collections.length >= 10, 'the four collections of the old page and the exam reports of six months');
+      let r = await call('GET', '/api/predictions'); assert.equal(r.status, 200); assert.ok(r.json.collections.length >= 17, 'the four collections of the old page and the exam reports: seven of writing, six of speaking');
       const rep = r.json.collections.find((c) => c.id === 'pred-writing-dec-2026'); assert.ok(rep && rep.locked && rep.items === undefined && rep.count > 100 && rep.lastSeen === '2026-12-22', 'the writing reports: size and last day only');
       r = await call('GET', '/api/admin/predictions', { jar: boss }); const repItems = r.json.collections.find((c) => c.id === rep.id).items;
       for (const [id, least] of [['pred-writing-nov-2026', 130], ['pred-writing-oct-2026', 90], ['pred-writing-sep-2026', 26], ['pred-writing-aug-2026', 40], ['pred-writing-jul-2026', 65]]) { const its = r.json.collections.find((c) => c.id === id).items; assert.ok(its.length > least && its.every((i) => i.date && i.text && (i.part === 'Task 2' || fs.existsSync(path.join(__dirname, '..', i.image)))), id + ' ' + its.length); }
+      for (const [id, n] of [['pred-writing-apr-jun-2026', 100], ['pred-speaking-dec-2026', 98], ['pred-speaking-nov-2026', 68], ['pred-speaking-oct-2026', 39], ['pred-speaking-jun-aug-2026', 59], ['pred-speaking-may-2026', 57], ['pred-speaking-jan-apr-2026', 101]]) { const c = r.json.collections.find((x) => x.id === id); assert.equal(c.items.length, n, id); assert.ok(c.items.every((i) => i.date && i.text && i.title && (i.part !== 'Task 1' || fs.existsSync(path.join(__dirname, '..', i.image)))), id); }
       assert.ok(repItems.every((i) => i.date && (i.part === 'Task 2' || fs.existsSync(path.join(__dirname, '..', i.image)))), 'every task has its day, every Task 1 its picture'); assert.equal(new Set(repItems.map((i) => i.id)).size, repItems.length);
       const saved = await call('POST', '/api/admin/predictions', { jar: boss, body: { collection: { id: rep.id, title: 'Writing Dec', skill: 'writing', plan: 'max', items: repItems } } }); assert.equal(saved.json.collection.items.length, repItems.length, 'an admin can edit it');
       assert.equal((await call('DELETE', '/api/admin/predictions/' + rep.id, { jar: boss })).status, 200); assert.ok(!(await call('GET', '/api/predictions')).json.collections.some((c) => c.id === rep.id), 'a deleted one does not come back'); r = await call('GET', '/api/predictions');

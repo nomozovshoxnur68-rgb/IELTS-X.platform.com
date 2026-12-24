@@ -290,6 +290,7 @@ of restarting the test, and the Writing exam screen uses medium sizes (52 px arr
 ## Writing tasks from exam reports
 
 * `writing-src/reports/<year>-<month>.js`: the tasks candidates reported, one row per report (number, day, place, Task 1, Task 2); `writing-src/reports.js` lists the months. Every month becomes a pack of Full tests (**Writing December 2026** back to **Writing July 2026**; added once to the admin panel, like the other built-in tests) and the Predictions collection of the same name (every task once, with its last day, place and how many times it came up).
+* `writing-src/tasks.js`: 100 more reported tasks (12 April - 22 June 2026; 50 Task 1, 50 Task 2) that no Full test has. They are cards of the **Writing Tasks** page (packs *Real exams, April / May / June 2026*) and the Predictions collection **Writing April–June 2026**.
 * **Pictures**: `scripts/writing-figures/figures.js` (and `figures-<year>-<month>.js`) holds the numbers; `node scripts/writing-figures/build.js [key …]` draws them with the installed Chrome into `assets/img/writing/r-<key>.png`.
 
 ## AI check of Writing and Speaking
@@ -312,6 +313,7 @@ feedback comes in English, O'zbekcha or Русский, as the student chooses. 
 
 * **Practice page** (`/part/practice/speaking`): the same cards, filters and pagination as the other skills; every card is a test of **Admin -> Speaking · Part practice**.
 * **Built-in topics**: `speaking-src/topics.js` has six topics, added once as 18 Part cards and 6 Full tests (packs Jan-August, Sep-Dec). Topic 19 is free, the others need a plan. Edit, lock or remove them in the panel, like the built-in Reading passages.
+* **Questions from exam reports**: `speaking-src/reports/2026-a.js` and `2026-b.js` hold what candidates reported (one block per report: number, day, place, then the topics of Parts 1, 2 and 3); `speaking-src/reports.js` makes from them six packs of Full tests (**Speaking December 2026** back to **Speaking January–April 2026**), Part cards for the incomplete reports, and six Predictions collections with the days.
 * **The test** (`/test?id=...`, `assets/js/speaking-exam.js` + `assets/css/speaking-exam.css`): Parts 1-3 with progress, the question read aloud on request, recording with a level meter and a time limit, the Part 2 preparation countdown and notes, typed answers, the AI feedback, and the last feedback kept on the device.
 
 ## Pre-test

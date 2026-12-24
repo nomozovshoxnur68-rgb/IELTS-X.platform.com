@@ -1,7 +1,7 @@
 'use strict';
 /*
  * Built-in Speaking tests: six topics, each as three Part practice cards (one part each) and one Full test (Parts 1-3).
- * The questions were written for IELTSX in the style of the exam.
+ * The questions were written for IELTSX in the style of the exam. The questions reported from the real exam are in reports.js.
  *
  * They are not pages. The server adds each of them ONCE to the admin panel as an ordinary test (seedBuiltinTests() in
  * server.js). From then on the copy in the admin panel IS the test: edit, lock, hide or remove it there. Changing this
@@ -60,4 +60,8 @@ function toMaterial(x) {
   return { type: 'speaking', title: x.title, pack: x.pack, description: '', premium: !x.free, published: true, data: { mode: x.mode, cardTypes: x.tags, parts: x.parts } };
 }
 
-module.exports = { LIST, toMaterial, TOPICS };
+/* the questions reported from the real exam (reports.js): Full tests in packs by month, and cards */
+const REPORTS = require('./reports');
+LIST.push(...REPORTS.LIST);
+
+module.exports = { LIST, toMaterial, TOPICS, REPORT_PACKS: REPORTS.PACKS.map((p) => p.pack) };
