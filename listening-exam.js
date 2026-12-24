@@ -141,7 +141,7 @@ function buildTranscript(text, part, from, to, answers, full) {
   let cursor = full ? 0 : 1
   Object.keys(answers).map(Number).sort((a, b) => a - b).forEach((id) => {
     const a = String(answers[id] || '').split('|')[0].trim()
-    if (!a || /^[A-H]$/.test(a)) return
+    if (!a || /^[A-Z]$/.test(a)) return
     const re = new RegExp('(^|[^\\w])' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\w])', 'i')
     for (let i = cursor; i < out.length; i++) {
       if (out[i].tx && !out[i].aw && re.test(out[i].tx)) { out[i].aw = a; out[i].answers = [id]; cursor = i; break }

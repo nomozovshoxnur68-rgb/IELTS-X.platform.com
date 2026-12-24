@@ -1130,6 +1130,7 @@ function cleanMaterialData(type, d) {
      reading-src/part    Reading Part passages written from the PDFs: Published, Free, /pessages/test-N after the tests already there
      reading-src/full.js Full Reading tests (Pack 3, Volume 7, 8, 9, 10): Published, locked, each at its own address /full-tests/reading/test-v7-1
      listening-src/part  Listening sections written from the PDFs: Hidden (the audio is added in the panel), /sections/test-N
+     listening-src/full.js Full Listening tests (Volume 9): Published, locked, /exam/listening/<id>
      writing-src         Task 1 / Task 2 cards and Full tests: Published, some of them Free
    The keys that were added are kept in the setting "builtin-tests", so a test an admin edited keeps the edits and one an admin
    removed is not added again. The id comes from the key, so two servers starting at the same moment cannot add a test twice. */
@@ -1140,6 +1141,7 @@ const BUILTIN_SETS = [   // literal require()s, so Vercel bundles the source fil
   { prefix: 'reading-part:', type: 'reading', name: 'Reading Part', src: () => require('./reading-src/part'), no: (all) => require('./reading-router').nextNumber(ROOT, 'part', all) },
   { prefix: 'reading-full:', type: 'reading', name: 'Full Reading', src: () => require('./reading-src/full'), no: (all) => require('./reading-router').nextNumber(ROOT, 'full', all) },
   { prefix: 'listening-part:', type: 'listening', name: 'Listening Part', src: () => require('./listening-src/part'), no: (all) => require('./listening-router').nextNumber(ROOT, all) },
+  { prefix: 'listening-full:', type: 'listening', name: 'Full Listening', src: () => require('./listening-src/full'), no: () => 0 },   // a full paper opens at /exam/listening/<id>
   { prefix: 'speaking:', type: 'speaking', name: 'Speaking', src: () => require('./speaking-src/topics'), no: () => 0 },
   { prefix: 'writing:', type: 'writing', name: 'Writing', src: () => require('./writing-src'), no: () => 0 }
 ];

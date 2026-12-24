@@ -149,7 +149,8 @@ server.listen(0, async () => {
       ok('built-in Reading Part tests: added once, numbered 22+, Passage 2 = Q14–26, removable');
       // the built-in Listening sections (listening-src/part): Hidden until an admin adds the audio, numbered after sections/test-5
       const LL = require('../listening-src/part').LIST;
-      const ls = (await call('GET', '/api/admin/materials?type=listening', { jar: boss })).json.items;
+      const lall = (await call('GET', '/api/admin/materials?type=listening', { jar: boss })).json.items;
+      const ls = lall.filter((m) => m.data.mode === 'part');
       assert.equal(ls.length, LL.length); assert.ok(ls.every((m) => m.published === !!m.data.audioUrl && m.data.no >= 6 && m.data.mode === 'part'));
       assert.deepEqual(ls.map((m) => m.data.no).sort((a, b) => a - b), LL.map((_, i) => 6 + i));
       assert.ok(!(await call('GET', '/api/materials?type=listening')).json.items.some((m) => ls.some((x) => x.id === m.id && !x.data.audioUrl)), 'without a recording: hidden from students');
@@ -164,6 +165,16 @@ server.listen(0, async () => {
       assert.ok(pg.text.includes('Fly Glow Worms') && pg.text.includes('"from":31') && pg.text.includes('"to":40'), 'Section 4 = Questions 31–40');
       assert.equal((await call('GET', '/listening-src/part/01-tinned-food.js')).status, 404, 'listening sources are not downloadable');
       ok('built-in Listening sections: added once as Hidden, numbered after sections/test-5, Section 4 = Q31–40');
+      // the built-in Full Listening tests (listening-src/full.js): 40 questions in four parts, an answer to every question
+      const LF = require('../listening-src/full'); const lfull = lall.filter((m) => m.data.mode === 'full'); assert.equal(lfull.length, LF.LIST.length);
+      for (const m of lfull) {
+        const { cfg } = require('../listening-exam').buildConfig(m); assert.equal(m.pack, 'Volume 9'); assert.equal(m.published, !!m.data.audioUrl);
+        assert.deepEqual(cfg.parts.map((p) => [p.from, p.to]), [[1, 10], [11, 20], [21, 30], [31, 40]], m.title);
+        for (let n = 1; n <= 40; n++) assert.ok(cfg.answers[n], m.title + ' Q' + n);
+        (m.data.images || []).forEach((im) => assert.ok(fs.existsSync(path.join(__dirname, '..', im.url)), im.url));
+        assert.equal((await call('GET', '/exam/listening/' + m.id)).status, m.published ? 302 : 404, 'locked, or hidden without a recording');
+      }
+      ok('built-in Full Listening tests: 40 questions in four parts, each with an answer');
     }
     const bd = '----x'; const mp = (name, data, type) => Buffer.from(`--${bd}\r\nContent-Disposition: form-data; name="type"\r\n\r\n${type}\r\n--${bd}\r\nContent-Disposition: form-data; name="file"; filename="${name}"\r\nContent-Type: application/octet-stream\r\n\r\n${data}\r\n--${bd}--\r\n`);
     r = await call('POST', '/api/admin/uploads', { raw: mp('Read ../me.html', '<h1>hi</h1>', 'reading'), headers: { 'content-type': 'multipart/form-data; boundary=' + bd }, jar: boss });
