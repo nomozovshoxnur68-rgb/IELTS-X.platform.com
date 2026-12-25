@@ -1173,6 +1173,13 @@ const BUILTIN_SETS = [   // literal require()s, so Vercel bundles the source fil
   { prefix: 'vocab:', type: 'vocab', name: 'Vocabulary', src: () => require('./reading-src/study/vocab'), no: () => 0 },   // the most useful words of the Full Reading tests
   { prefix: 'article:', type: 'article', name: 'Article', src: () => require('./reading-src/study/articles'), no: () => 0 }   // on the subjects of the Reading passages
 ];
+/* the plans of new built-in tests are saved before the tests themselves, so a locked test is never open for a moment; a rule an admin made stays */
+async function planBuiltins(list) {
+  if (!list.length) return;
+  const saved = (await store.getSetting('access-rules', { fresh: true })) || {}; const rules = { ...(saved.rules || {}) };
+  for (const [id, plan] of list) if (!rules['mat:' + id]) rules['mat:' + id] = { locked: true, plan };
+  await store.setSetting('access-rules', { ...saved, rules, updatedAt: new Date().toISOString() }); rulesCache = { t: 0, v: {} };
+}
 function seedBuiltinTests() {
   if (builtinRun) return builtinRun;
   if (Date.now() - builtinFailedAt < 5 * 60000) return Promise.resolve();   // the database was not ready: try again in a few minutes
@@ -1185,6 +1192,7 @@ function seedBuiltinTests() {
       const todo = LIST.filter((t) => !keys.has(set.prefix + t.key));
       if (!todo.length) continue;
       const all = await store.listMaterialsRaw(set.type);
+      await planBuiltins(todo.filter((t) => t.plan && !all.some((m) => m.id === builtinId(set.prefix + t.key))).map((t) => [builtinId(set.prefix + t.key), t.plan]));
       const t0 = Date.now(); let added = 0;
       for (const [i, t] of todo.entries()) {
         const id = builtinId(set.prefix + t.key);

@@ -133,9 +133,11 @@ server.listen(0, async () => {
       const bi = left.filter((m) => m.type === 'reading' && m.data.mode === 'part');
       // a "choose TWO / THREE" entry is two / three numbered questions: every passage has 13 (Passage 3: 14)
       // … except the papers that have fewer questions in the source PDF itself
-      const fewer = { 'Musical Maladies': 10, 'Elephant Communication': 13, 'Quantitative Research in Education': 13, 'Company Innovation': 13, 'The Concept of Childhood in the Western Countries': 13, 'Texting the Television': 13, 'Is Graffiti Art or Crime?': 14 };
+      const fewer = { 'Musical Maladies': 10, 'Elephant Communication': 13, 'Quantitative Research in Education': 13, 'Company Innovation': 13, 'The Concept of Childhood in the Western Countries': 13, 'Texting the Television': 13, 'Is Graffiti Art or Crime?': 14,
+        'Understanding the Lessons of the Past': 17, 'Marketing and Mind Control': 14, 'Why Do Singers Lose Their Voices?': 16, 'Are We Born Able to Imitate?': 16, 'Coinage in Ancient Greece': 12, 'The Strange World of Sight': 14, 'The Placebo Effect: The Power of Nothing': 14 };
       const numbered = (m) => m.data.questions.reduce((n, q) => n + (q.type === 'mcq-multi' ? q.answer.split(',').length : 1), 0);
-      assert.equal(bi.length, LIST.length); assert.ok(bi.every((m) => m.published && !m.premium && m.data.no >= 22 && numbered(m) === (fewer[m.title] || (m.data.passageLabel === 'Passage 3' ? 14 : 13))));
+      assert.equal(bi.length, LIST.length); const withPlan = new Set(LIST.filter((t) => t.plan).map((t) => t.title)); assert.ok(withPlan.size >= 75);
+      assert.ok(bi.every((m) => m.published && m.premium === withPlan.has(m.title) && m.data.no >= 22 && numbered(m) === (fewer[m.title] || (m.data.passageLabel === 'Passage 3' ? 14 : 13))));
       assert.deepEqual(bi.map((m) => m.data.no).sort((a, b) => a - b), LIST.map((_, i) => 22 + i));
       const amb = bi.find((m) => /^Ambergris/.test(m.title)); assert.equal(amb.data.no, 22, 'the first file is test-22');
       let pg = await call('GET', '/pessages/test-22'); assert.equal(pg.status, 200); assert.ok(pg.text.includes('Ambergris') && pg.text.includes('const PONLY = 1') && pg.text.includes('"noteTitle": "How ambergris is formed"'));

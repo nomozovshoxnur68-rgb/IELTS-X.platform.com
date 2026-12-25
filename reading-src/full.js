@@ -17,6 +17,7 @@ const set = (code, pack, vocab, tests) => tests.map(([spec, cardTypes], i) => ({
 }));
 const TF = 'True False Not Given', YN = 'Yes No Not Given', MH = 'Matching Headings', MI = 'Matching Information', MF = 'Matching Features';
 const NC = 'Notes Completion', SC = 'Summary Completion', SE = 'Sentence Endings', SN = 'Sentence Completion', TC = 'Table Completion', MC = 'Multiple Choice', SA = 'Short Answer';
+const DG = require('../assets/js/diagram-core');   // "Label the diagram"
 /* literal require()s, so Vercel bundles the files with the function */
 const LIST = [].concat(
   set('p3', 'Pack 3', require('./vocab/pack-3'), [
@@ -126,6 +127,7 @@ function instructionOf(g) {
     case 'flowchart': return 'Complete the flow-chart below.' + choose;
     case 'table': return 'Complete the table below.' + choose;
     case 'sentence': return 'Complete the sentences below.' + choose;
+    case 'diagram': return 'Label the diagram below.' + choose;
     case 'short': return 'Answer the questions below.' + choose;
     case 'headings': return `${P} has ${count[n] || n} paragraphs. Choose the correct heading for each paragraph from the list of headings below.`;
     case 'matching-info': return `${P} has ${count[g.count || 7]} paragraphs, A–${last(g.count || 7)}. Which paragraph contains the following information?` + (g.nb ? NB : '');
@@ -154,6 +156,7 @@ function questionsOf(spec) {
     else if (g.type === 'endings') base.options = lettered(g.endings);
     else if (g.type === 'wordbank') { base.options = lettered(g.bank); base.text = gaps(g.prose); }
     else if (g.type === 'summary') base.text = gaps(g.prose);
+    else if (g.type === 'diagram') base.diagram = DG.write(g.diagram);
     else if (g.type === 'notes') base.text = g.lines.map((l) => gaps(l).replace(/^--\s*/, '- ')).join('\n');
     else if (g.type === 'sentence') base.text = items.map((it) => it.q).join('\n');
     else if (g.type === 'flowchart') base.text = g.boxes.map((b) => gaps(b).split('\n').map((l) => l.trim()).filter(Boolean).join(' ')).join('\n');
