@@ -250,4 +250,12 @@ async function adminRoute(req, res, p, method, ctx) {
 /* a book, checked (ebooks.js makes and changes books too) */
 const cleanBook = (b, old, HttpError) => CLEAN.books(b, old, HttpError);
 
-module.exports = { route, adminRoute, parseVideo, videoUrl, cleanLinks, cleanBook, KINDS, LINKS_KEY };
+/* the built-in grammar lessons (server.js, seedBuiltinTests): put after the topics that are there already, each with an id of its own */
+async function addGrammar(ctx, topics) {
+  const data = await load(ctx, 'grammar', true); let added = 0;
+  topics.forEach(({ id, topic }) => { if (data.items.length >= KINDS.grammar.max || data.items.some((x) => x.id === id)) return; data.items.push({ ...CLEAN.grammar(topic, null, ctx.HttpError), id }); added++; });
+  if (added) await save(ctx, 'grammar', data);
+  return added;
+}
+
+module.exports = { route, adminRoute, addGrammar, parseVideo, videoUrl, cleanLinks, cleanBook, KINDS, LINKS_KEY };
