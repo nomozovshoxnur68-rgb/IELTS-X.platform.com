@@ -2508,6 +2508,19 @@ server.listen(0, async () => {
     assert.ok(limited); ok('login brute force is rate limited');
 
 
+    {   // Part practice: Free, then 30 Standard, then Max and Ultra in halves, listed in rising order; set once
+      const seen = JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8')).settings['part-plans']; const saved = seen && (seen.value || seen);
+      assert.ok(saved && saved.count && saved.before, 'the plans of Part practice are set once and the old rules are kept');
+      for (const [type, c] of Object.entries(saved.count)) {
+        assert.ok((c.standard || 0) <= 30, type + ': at most 30 Standard tests');
+        if (c.max || c.ultra) { assert.equal(c.standard, 30, type); assert.ok((c.max || 0) - (c.ultra || 0) >= 0 && (c.max || 0) - (c.ultra || 0) <= 1, type + ': Max and Ultra are halves'); }
+        const items = (await call('GET', '/api/materials?type=' + type + '&mode=part')).json.items.map((x) => (x.premium ? { standard: 1, max: 2, ultra: 3 }[x.plan] : 0));
+        assert.deepEqual(items, items.slice().sort((a, b) => a - b), type + ': Free, Standard, Max, Ultra');
+      }
+      assert.ok(saved.count.writing.max > 0, 'more than 30 Writing tasks'); ok('Part practice: 30 Standard tests, then Max and Ultra, in rising order');
+      const page = async (u) => (await call('GET', u)).text;
+      for (const u of ['/sections/test-1', '/writing/', '/test']) assert.ok((await page(u)).includes('test-intro.css'), u + ' has the shared entry screen'); ok('Listening, Writing and Speaking share the entry screen of Reading');
+    }
     realLog('\nALL SERVER TESTS PASSED');
   } catch (e) { realLog('\nFAILED:', e.stack || e); process.exitCode = 1; }
   server.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(process.exitCode || 0);

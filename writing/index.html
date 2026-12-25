@@ -8,6 +8,7 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/writing/css/style.css">
+  <link rel="stylesheet" href="/assets/css/test-intro.css">
     <script src="/assets/js/branding.js" defer></script>
 <script src="/assets/js/no-context-menu.js"></script>
 </head>
@@ -41,40 +42,42 @@
 </svg>
 
 <!-- ============ SCREEN 1: START ============ -->
-<section id="screen-start" class="screen start-screen" hidden>
-  <header class="start-header">
-    <div class="logo-box"><svg viewBox="0 0 100 100" role="img" aria-label="IELTSX" focusable="false"><rect width="100" height="100" fill="#b80000"/><polygon points="16,17.5 71,17.5 16,71" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="miter"/><polygon points="84,29 84,81 30,81" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="miter"/></svg></div>
-    <span class="start-title" id="startTitle"></span>
-  </header>
-  <div class="start-card">
-    <div class="start-body">
-      <h4>INSTRUCTIONS</h4>
-      <ul>
+<section id="screen-start" class="screen ix-intro" hidden>
+  <div class="ei-top"><div class="ei-logo" role="img" aria-label="IELTSX"></div><div class="ei-title" id="startTitle"></div><a class="ei-back" href="/part/practice/writing">&larr; Writing tasks</a></div>
+  <div class="ei-body">
+    <div class="ei-card">
+      <div class="ei-scroll">
+        <h4 class="ei-h">Instructions</h4>
+        <ul class="ei-list">
         <li>Practice first without dictionaries</li>
         <li>After completing exam, review your mistakes</li>
-        <li>You can use answer location and explanations to understand why is this</li>
+        <li>The AI check shows your band and explains your mistakes</li>
         <li>You can use vocabularies section to learn new words</li>
       </ul>
-      <h4>NOTE</h4>
-      <ul>
+        <h4 class="ei-h">Note</h4>
+        <ul class="ei-list">
         <li>We strongly recommend completing the exam without ChatGPT or other third-party tools.</li>
         <li>If you use a study tool, copy only the specific sentence or short excerpt you need.</li>
         <li>Do not copy entire passages or question sets, or take repeated screenshots of test content.</li>
         <li>Normal note-taking and copying a small excerpt for review are allowed.</li>
       </ul>
-      <hr>
-      <h4>EXAM MODE</h4>
-      <div class="exam-preview"><span class="badge-real">&#10003; 100% REAL EXAM INTERFACE</span><div class="exam-preview-inner"></div></div>
-      <p class="start-parts" id="startParts"></p>
-      <div class="start-ai">
-        <label>AI feedback language
-          <select id="aiLang"><option value="en">English</option><option value="uz">O&#699;zbekcha</option><option value="ru">Русский</option></select>
-        </label>
-        <span id="aiStatus"></span>
+        <hr class="ei-rule">
+        <h4 class="ei-h">Exam Mode</h4>
+        <div class="ei-modes"><div class="ei-mode is-on">
+          <div class="ei-shot"><img alt="" src="/assets/writing-ui.png"><span class="ei-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7.5 12.5 3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>100% REAL EXAM INTERFACE</span></div>
+          <div class="ei-mode-name"><span class="ei-radio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 12.5 4 4 7-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Real Exam Mode</div>
+        </div></div>
+        <p class="ei-about" id="startParts"></p>
+        <div class="ei-row">
+          <label>AI feedback language
+            <select id="aiLang"><option value="en">English</option><option value="uz">O&#699;zbekcha</option><option value="ru">Русский</option></select>
+          </label>
+          <span id="aiStatus"></span>
+        </div>
+        <p class="ei-msg" id="startMsg" hidden></p>
       </div>
-      <p class="start-msg" id="startMsg" hidden></p>
+      <div class="ei-foot"><button id="startBtn" class="ei-start" type="button" disabled>Start Test</button></div>
     </div>
-    <div class="start-footer"><a class="btn-back" href="/part/practice/writing">&larr; Writing tasks</a><button id="startBtn" class="btn-start" disabled>Start Test</button></div>
   </div>
 </section>
 

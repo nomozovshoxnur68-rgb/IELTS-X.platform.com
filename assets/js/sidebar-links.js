@@ -173,6 +173,78 @@
         }
     }
 
+    /* ───────── one look on every page: the icons and the highlighted item of the menu, and the top bar ───────── */
+    var BUILTIN_ICONS = { listening: 'headphones', reading: 'book', writing: 'pen', speaking: 'mic', 'listening-sections': 'headphones', 'reading-passages': 'book', 'writing-tasks': 'pen',
+        'speaking-topics': 'message', predictions: 'layers', 'mock-tests': 'timer', game: 'gamepad', performance: 'chart', 'pdf-materials': 'file', articles: 'newspaper', vocabulary: 'languages',
+        videos: 'video', books: 'book', grammar: 'graduation', settings: 'settings' };
+    function sameIcons() {   // the pages were written at different times and carry different drawings of the same item
+        document.querySelectorAll('[data-sidebar="content"] a[data-link]').forEach(function (a) {
+            var name = BUILTIN_ICONS[a.getAttribute('data-link')], old = name && a.querySelector('svg:not(.lucide-crown)');
+            if (old) old.parentNode.replaceChild(node(svg(name, ICONS[name])), old);
+        });
+    }
+    /* the item of the open page (a pack of full tests belongs to its skill, an article to Articles) */
+    function markActive() {
+        var m = /^\/full-tests\/(listening|reading|writing|speaking)(?:\/|$)/.exec(here);
+        var key = m ? m[1] : here.indexOf('/collections/article') === 0 ? 'articles' : '';
+        document.querySelectorAll('[data-sidebar="content"] a[data-link]').forEach(function (a) {
+            var k = a.getAttribute('data-link'), href = LINKS[k] || a.getAttribute('href') || '';
+            var on = key ? k === key : href.charAt(0) === '/' && norm(href) === here;
+            a.setAttribute('data-active', on ? 'true' : 'false');
+            if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
+    }
+    /* the top bar: menu button, "Home › Page", theme switch, account */
+    var THEMES = [['light', 'Light', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'],
+        ['dark', 'Dark', '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'], ['system', 'System', '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>']];
+    function themeSwitch() {
+        var sw = document.createElement('div'); sw.className = 'theme-switch'; sw.setAttribute('role', 'radiogroup'); sw.setAttribute('aria-label', 'Theme');
+        sw.innerHTML = THEMES.map(function (t) { return '<button type="button" role="radio" aria-checked="false" data-theme-mode="' + t[0] + '" aria-label="' + t[1] + '" title="' + t[1] + '">' + svg(t[0], t[2]) + '</button>'; }).join('');
+        if (document.querySelector('script[src*="assets/js/app.js"]') || window.IELTSX) return sw;   // app.js works every switch of its page
+        var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        var mode = function () { var v = null; try { v = localStorage.getItem('theme'); } catch (e) { /* blocked */ } return v === 'light' || v === 'dark' ? v : 'system'; };
+        var paint = function (m) {
+            var html = document.documentElement, dark = m === 'dark' || (m === 'system' && !!(mq && mq.matches)), was = html.classList.contains('dark-mode');
+            html.classList.toggle('dark-mode', dark);
+            sw.querySelectorAll('[data-theme-mode]').forEach(function (b) { var on = b.getAttribute('data-theme-mode') === m; b.setAttribute('aria-checked', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+            if (was !== dark) document.dispatchEvent(new CustomEvent('ieltsx:themechange', { detail: { mode: m, theme: dark ? 'dark' : 'light' } }));
+        };
+        var choose = function (m) { try { localStorage.setItem('theme', m); localStorage.removeItem('cdi_reading_theme'); localStorage.removeItem('cdi_reading_theme_pref'); } catch (e) { /* blocked */ } paint(m); };
+        sw.addEventListener('click', function (e) { var b = e.target.closest('[data-theme-mode]'); if (b) choose(b.getAttribute('data-theme-mode')); });
+        sw.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            var all = [].slice.call(sw.querySelectorAll('[data-theme-mode]')), i = all.indexOf(document.activeElement); if (i < 0) return;
+            e.preventDefault(); var next = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length]; next.focus(); choose(next.getAttribute('data-theme-mode'));
+        });
+        if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (mode() === 'system') paint('system'); });
+        window.addEventListener('storage', function (e) { if (e.key === 'theme') paint(mode()); });
+        paint(mode());
+        return sw;
+    }
+    function sameHeader() {
+        var head = document.querySelector('header.sticky'); if (!head) return;
+        head.classList.add('ix-topbar');
+        var left = head.firstElementChild, right = head.lastElementChild;
+        if (left && !head.querySelector('#ft-crumbs')) {   // the Full Tests pages write their own path (skill › pack)
+            var divider = left.querySelector('[data-orientation="vertical"], .w-px, [class*="w-[1px]"]');
+            var h1 = left.querySelector('h1'), at = here === '/dashboard' || here === '';
+            var words = [].slice.call(left.querySelectorAll('span,a,li,p')).filter(function (x) { return !x.children.length; }).map(function (x) { return x.textContent.trim(); }).filter(function (x) { return x && !/^(toggle sidebar|[›>/])$/i.test(x); });
+            var name = h1 ? h1.textContent.trim() : words[words.length - 1];
+            if (name && divider && divider.parentNode === left) {
+                while (divider.nextSibling) divider.nextSibling.remove();
+                var nav = document.createElement('nav'); nav.className = 'ix-crumbs'; nav.setAttribute('aria-label', 'Breadcrumb');
+                nav.innerHTML = (at ? '' : '<a href="/dashboard">Home</a>' + svg('chevron-right', '<path d="m9 18 6-6-6-6"/>'));
+                var cur = document.createElement(h1 ? 'h1' : 'span'); cur.className = 'ix-crumb-now'; cur.setAttribute('aria-current', 'page'); cur.textContent = name;
+                nav.appendChild(cur); left.appendChild(nav);
+            }
+        }
+        if (right && right !== left && !head.querySelector('.theme-switch')) {
+            var menu = head.querySelector('#avatar-dropdown-trigger');
+            if (menu) { var box = menu; while (box.parentNode !== right && box.parentNode) box = box.parentNode; right.insertBefore(themeSwitch(), box); }
+            else { while (right.firstChild) right.firstChild.remove(); right.appendChild(themeSwitch()); }   // a plain picture of the avatar: site-access.js puts the real account menu here
+        }
+    }
+
     /* ───────── the menu made in Admin → Sidebar ───────── */
     var CACHE = 'ix-sidebar-cfg';
     var drawn = '';
@@ -267,6 +339,7 @@
         for (var i = 0; i < contents.length; i++) { try { buildOne(contents[i], cfg); } catch (e) { /* the menu of the page stays */ } }
         drawn = key;
         api.managed = true;
+        try { markActive(); } catch (e) { /* fine */ }
         try { addTeacher(); } catch (e) { /* fine */ }
     }
     /* a page that a locked item points at: a visitor without the plan goes to the Price page (or signs in first) */
@@ -282,10 +355,13 @@
     window.IELTSXLinks = api;
 
     var hasSidebar = !!document.querySelector('[data-sidebar="content"]');
+    try { sameIcons(); } catch (e) { /* the icons of the page stay */ }
+    try { sameHeader(); } catch (e) { /* the top bar of the page stays */ }
     var cached = hasSidebar ? readCache() : null;
     try { if (cached && cached.managed) build(cached); else { addGame(); addExtras(); } } catch (e) { /* the menu still works without it */ }
     try { if (cached && cached.teacher) addTeacher(true); } catch (e) { /* fine */ }
 
+    try { markActive(); } catch (e) { /* fine */ }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () { apply(); });
     } else {

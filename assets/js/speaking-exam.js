@@ -384,6 +384,10 @@
     window.addEventListener('beforeunload', (e) => { if (!finished && Object.keys(answers).some((k) => answers[k].blob || (answers[k].typed && answers[k].typed.trim()))) { e.preventDefault(); e.returnValue = ''; } });
     paint();
     let last = null; try { last = JSON.parse(localStorage.getItem(lastKey) || 'null'); } catch (e) { last = null; }
+    if (steps.length && window.IXIntro) {   // the same entry screen as on the other tests
+      window.IXIntro.show({ kind: 'speaking', title: item.title, back: item.mode === 'full' ? '/full-tests/speaking/' : '/part/practice/speaking',
+        about: parts.length + (parts.length === 1 ? ' part' : ' parts') + ' · ' + steps.length + (steps.length === 1 ? ' question' : ' questions') });
+    }
     fetch('/api/ai/status', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => { status = d; paintCta(); }).catch(() => { /* the button stays */ });
     if (last && last.res) {
       const bar = document.createElement('div'); bar.className = 'sx-last';

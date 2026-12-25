@@ -229,6 +229,41 @@ main h1.text-2xl, main h1.text-3xl { letter-spacing: -0.01em; color: hsl(var(--f
 .text-foreground { color: hsl(var(--foreground)); }
 .text-muted-foreground { color: hsl(var(--muted-foreground)); }
 
+/* the same top bar on every page (assets/js/sidebar-links.js): menu button, Home › Page, theme switch, account */
+header.ix-topbar { padding: 0 1.5rem 0 0 !important; }
+header.ix-topbar > :first-child { padding-left: 0.5rem !important; min-width: 0; }
+header.ix-topbar > :last-child:not(:first-child) { padding-right: 0 !important; gap: 0.75rem; }
+.ix-topbar :is([data-sidebar="trigger"], #sidebarToggleBtn){border:0!important;background-color:transparent!important}
+.ix-topbar :is([data-sidebar="trigger"], #sidebarToggleBtn):hover{background-color:hsl(var(--accent))!important}
+.ix-crumbs { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: 0.875rem; line-height: 1.25rem; white-space: nowrap; }
+.ix-crumbs a { color: hsl(var(--muted-foreground)); text-decoration: none; }
+.ix-crumbs a:hover { color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 3px; }
+.ix-crumbs svg { flex: none; width: 1rem; height: 1rem; color: hsl(var(--muted-foreground)); }
+.ix-crumb-now { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.875rem !important; line-height: 1.25rem !important; font-weight: 500; letter-spacing: 0; color: hsl(var(--foreground)); }
+@media (max-width: 520px) {
+    header.ix-topbar { padding-right: 0.75rem !important; }
+    header.ix-topbar .theme-switch, .ix-crumbs a, .ix-crumbs svg { display: none; }   /* the theme is in Settings on phones */
+}
+/* the page title: one size, one place, one icon size (Reading Passages is the model) */
+main .ft-title:not(.ft-title-pack), main .pdp-title, main .mt-title-row, main .ix-page-head { align-items: center; gap: 0.75rem; }
+main .ft-title:not(.ft-title-pack) h1, main .pdp-title h1, main .mt-title-row h1, main .ix-page-head h1, main .pf-head h1 { margin: 0; font-size: 1.5rem; line-height: 2rem; font-weight: 700; letter-spacing: -0.01em; }
+@media (max-width: 767px) { main .ft-title:not(.ft-title-pack) h1, main .pdp-title h1, main .mt-title-row h1, main .ix-page-head h1, main .pf-head h1 { font-size: 1.25rem !important; line-height: 1.75rem !important; } main .container.p-6 { padding: 1rem !important; } }
+main .ft-title:not(.ft-title-pack) p, main .pdp-title p, main .mt-title-row p, main .ix-page-head p, main .pf-head p { margin: 0; font-size: 0.875rem; line-height: 1.25rem; }
+main .ft-title:not(.ft-title-pack) .ft-icon { width: 1.25rem; height: 1.25rem; border-radius: 0; background: none; }
+main .pdp-title-ic, main .mt-title-ic { width: 1.25rem; height: 1.25rem; margin: 0; }
+main .ft-title:not(.ft-title-pack) .ft-icon svg, main .pdp-title-ic svg, main .mt-title-ic svg, main .ix-page-head .ix-page-icon svg { width: 1.25rem; height: 1.25rem; }
+main .ft-wrap { max-width: var(--ix-page-max); padding: var(--ix-page-pad); }
+main .pdp-main { max-width: none; }
+main > main:has(> .pdp-main) { padding: 0; }
+main > main > .container { padding-top: 0; }
+main .vx-wrap { max-width: var(--ix-page-max); }
+/* one main button: the site's blue */
+main .pdp-btn.open, main .pdp-btn.primary, main [data-ix-dl][data-locked=""] { background: #2563eb !important; box-shadow: none; }
+main .pdp-btn.open:hover, main .pdp-btn.primary:hover, main [data-ix-dl][data-locked=""]:hover { background: #1d4ed8 !important; filter: none; box-shadow: none; }
+@media (max-width: 768px) {
+    main .ft-title:not(.ft-title-pack) h1, main .pdp-title h1, main .mt-title-row h1, main .pf-head h1 { font-size: 1.25rem; line-height: 1.75rem; }
+}
+
 /* ── 4. SURFACES: cards, search panel, inputs, buttons, badges ─────────── */
 .bg-card, .rounded-xl.border, .rounded-lg.border.bg-card {
     background-color: hsl(var(--card));

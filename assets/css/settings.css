@@ -1,5 +1,5 @@
 /* IELTSX — the Settings page (/settings). Colours come from the tokens of ix-unified.css (and of the chosen design). */
-.ixs { width: 100%; max-width: 60rem; margin: 0 auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.ixs { width: 100%; max-width: 80rem; margin: 0 auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
 .ixs .ix-page-head { margin-bottom: 0.25rem; }
 .ixs-card {
     background: hsl(var(--card)); color: hsl(var(--card-foreground));
