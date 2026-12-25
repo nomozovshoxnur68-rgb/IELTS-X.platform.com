@@ -1157,6 +1157,7 @@ function cleanMaterialData(type, d) {
      listening-src/part  Listening sections written from the PDFs: Hidden (the audio is added in the panel), /sections/test-N
      listening-src/full.js Full Listening tests (Volume 7, 9): Published, locked, /exam/listening/<id>
      writing-src         Task 1 / Task 2 cards and Full tests: Published, some of them Free
+     reading-src/study   vocabulary collections, articles and grammar lessons: Published, some of them Free
    The keys that were added are kept in the setting "builtin-tests", so a test an admin edited keeps the edits and one an admin
    removed is not added again. The id comes from the key, so two servers starting at the same moment cannot add a test twice. */
 let builtinRun = null; let builtinFailedAt = 0;
@@ -1168,7 +1169,9 @@ const BUILTIN_SETS = [   // literal require()s, so Vercel bundles the source fil
   { prefix: 'listening-part:', type: 'listening', name: 'Listening Part', src: () => require('./listening-src/part'), no: (all) => require('./listening-router').nextNumber(ROOT, all) },
   { prefix: 'listening-full:', type: 'listening', name: 'Full Listening', src: () => require('./listening-src/full'), no: () => 0 },   // a full paper opens at /exam/listening/<id>
   { prefix: 'speaking:', type: 'speaking', name: 'Speaking', src: () => require('./speaking-src/topics'), no: () => 0 },
-  { prefix: 'writing:', type: 'writing', name: 'Writing', src: () => require('./writing-src'), no: () => 0 }
+  { prefix: 'writing:', type: 'writing', name: 'Writing', src: () => require('./writing-src'), no: () => 0 },
+  { prefix: 'vocab:', type: 'vocab', name: 'Vocabulary', src: () => require('./reading-src/study/vocab'), no: () => 0 },   // the most useful words of the Full Reading tests
+  { prefix: 'article:', type: 'article', name: 'Article', src: () => require('./reading-src/study/articles'), no: () => 0 }   // on the subjects of the Reading passages
 ];
 function seedBuiltinTests() {
   if (builtinRun) return builtinRun;
@@ -1197,6 +1200,12 @@ function seedBuiltinTests() {
         keys.add(set.prefix + t.key); changed = true;
       }
       if (added) { console.log('Built-in ' + set.name + ' tests added: ' + added); await audit(null, 'material.builtin', added + ' ' + set.name + ' tests', { keys: todo.map((t) => t.key) }); }
+    }
+    const G = require('./reading-src/study/grammar'); const topics = G.LIST.filter((t) => !keys.has('grammar:' + t.key));   // the lessons of the Grammar page live in one setting (panels.js)
+    if (topics.length) {
+      const n = await require('./panels').addGrammar({ store, HttpError }, topics.map((t) => ({ id: 'g-' + builtinId('grammar:' + t.key).slice(0, 8), topic: G.toTopic(t) })));
+      topics.forEach((t) => keys.add('grammar:' + t.key)); changed = true;
+      if (n) await audit(null, 'material.builtin', n + ' Grammar topics', { keys: topics.map((t) => t.key) });
     }
     if (changed) await store.setSetting('builtin-tests', { keys: [...keys], updatedAt: new Date().toISOString() });
   })().catch((e) => { console.error('Built-in tests were not added (will try again):', e.message); builtinRun = null; builtinFailedAt = Date.now(); });
@@ -1473,6 +1482,10 @@ async function panelGate(want, rules) {
   try { const m = (await store.listMaterials('reading')).find((x) => x.published !== false && hrefPath(hrefFor(x)) === want); return m ? materialRule(m, rules) : null; }
   catch (e) { return null; }   // the router checks the test again before it is sent
 }
+/* what reading-pdf.js needs (the PDFs of the Reading tests on the PDF Library page) */
+const pdfCtx = () => ({ root: ROOT, uploads: UPLOAD_DIR, supabase: SUPA_ORIGIN, store, currentUser, userLevel, allowsLevel, materialRule, effectiveRule, accessRules, adminPacks: getAdminPacks, catalog: loadCatalog, hrefPath,
+  hrefFor: require('./reading-router').hrefFor, cardTypes: cardTypesOf, quotaBlocks, rateLimit, clientIp, send, HttpError, headers: SECURITY_HEADERS,
+  media: async (id) => { const r = await store.getSetting('media:' + id); return r && r.b64 ? Buffer.from(r.b64, 'base64') : null; } });
 const priceUrl = (plan, next) => `/Price?premium=required&plan=${plan || 'standard'}` + (next ? `&next=${encodeURIComponent(next)}` : '');
 
 /* ---- packs made in the admin panel (cards of the Full Tests pages), kept in settings ---- */
@@ -1896,9 +1909,13 @@ async function api(req, res, url) {
       const r = materialRule(m, rules);
       return { ...publicMaterial(m, false), premium: r.locked, plan: r.plan, locked: !allowsLevel(r, level) };
     });
+    if (type === 'pdf') items.push(...await require('./reading-pdf').list(pdfCtx(), u).catch((e) => { console.error('reading-pdf:', e); return []; }),   // every Reading test as a PDF
+      ...await require('./study-pdf').list(pdfCtx(), u).catch((e) => { console.error('study-pdf:', e); return []; }));   // vocabulary, grammar and articles
     items.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));   // newest first
     return send(res, 200, { items }, { 'Cache-Control': 'no-store, private' });
   }
+  if (p.startsWith('/api/pdf/reading/')) return require('./reading-pdf').route(req, res, p, pdfCtx(), url);   // the PDF of a Reading test, with the plan of the test
+  if (p.startsWith('/api/pdf/study/')) return require('./study-pdf').route(req, res, p, pdfCtx(), url);   // vocabulary, grammar, article
   let mm = p.match(/^\/api\/materials\/([^/]+)(\/grade|\/sample)?$/);
   if (mm) {
     const m = await store.getMaterial(decodeURIComponent(mm[1]));
@@ -1944,6 +1961,7 @@ async function api(req, res, url) {
   if (p === '/api/predictions' || p.startsWith('/api/predictions/')) return require('./predictions').route(req, res, p, method, predCtx());
   if (p === '/api/sidebar') return require('./sidebar').route(req, res, p, method, predCtx());   // the menu of every page, managed in Admin -> Sidebar
   // Videos, Books, Grammar, Music (panels.js; locked items come without their video / file / text) and the link rules of every page
+  if (p.startsWith('/api/panels/grammar')) await seedBuiltinTests();   // the built-in lessons are added once
   if (p === '/api/links' || p.startsWith('/api/panels/')) return require('./panels').route(req, res, p, method, predCtx());
   if (p === '/api/ebooks' || p.startsWith('/api/ebooks/')) return ebooks().route(req, res, p, method, teachCtx());   // the e-books of the Books page: units, exercises checked here, progress
   if (p.startsWith('/api/teacher/')) return teachers().teacherRoute(req, res, p, method, url, teachCtx());           // the teacher's panel (/teacher)
@@ -2290,7 +2308,7 @@ const MIME = {
 };
 // never served: server code, data, docs, secrets, config
 const BLOCKED_DIRS = new Set(['node_modules', 'data', 'api', 'scripts', 'reading-src', 'listening-src', 'speaking-src', 'writing-src', 'design-src', '.git', '.vscode', '.github']);   // reading-src, listening-src, writing-src: test sources with their answers; design-src: sent by /api/design/fx/ to who may use it
-const BLOCKED_FILES = new Set(['server.js', 'package.json', 'package-lock.json', 'vercel.json', 'supabase-schema.sql', '.env', '.env.example',
+const BLOCKED_FILES = new Set(['server.js', 'reading-pdf.js', 'study-pdf.js', 'package.json', 'package-lock.json', 'vercel.json', 'supabase-schema.sql', '.env', '.env.example',
   // server-only modules (required by server.js, never loaded by a page): the AI prompts and routing stay private
   'ai-provider.js', 'ai-generator.js', 'ai-examiner.js', 'ai-store.js', 'mock-tests.js', 'reading-router.js', 'listening-router.js', 'reading-exam.js', 'listening-exam.js', 'middleware.js', 'site-check.js', 'quiz-game.js', 'predictions.js', 'sidebar.js', 'site-watch.js', 'payme.js', 'panels.js', 'teachers.js', 'ebooks.js', 'ebooks-sample.js', 'ebooks-collocations.js', 'ebooks-course.js', 'ebooks-workbook.js', 'ebook-doc.js']);
 function isBlocked(rel) {

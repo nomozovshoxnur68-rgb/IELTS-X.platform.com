@@ -33,7 +33,7 @@ server.listen(0, async () => {
   try {
     // --- files that must never be downloadable
     for (const p of ['/data/db.json', '/data/.session-secret', '/server.js', '/package.json', '/.env.example', '/ADMIN_ACCESS.md', '/supabase-schema.sql', '/vercel.json', '/scripts/make-admin.js', '/api/../server.js', '/%2e%2e/server.js', '/..%2fserver.js', '/node_modules/x.js',
-      '/ai-provider.js', '/ai-generator.js', '/ai-examiner.js', '/ai-store.js', '/mock-tests.js', '/full-mock/js/tests.js', '/data/ai-reports/x.json', '/speaking-src/topics.js', '/speaking-src/reports.js', '/writing-src/index.js', '/writing-src/tasks.js', '/writing-src/task2.js', '/reading-router.js', '/listening-router.js', '/reading-exam.js', '/listening-exam.js', '/middleware.js', '/site-check.js']) {
+      '/ai-provider.js', '/ai-generator.js', '/ai-examiner.js', '/ai-store.js', '/mock-tests.js', '/full-mock/js/tests.js', '/data/ai-reports/x.json', '/speaking-src/topics.js', '/speaking-src/reports.js', '/writing-src/index.js', '/writing-src/tasks.js', '/writing-src/task2.js', '/reading-router.js', '/listening-router.js', '/reading-exam.js', '/reading-pdf.js', '/study-pdf.js', '/listening-exam.js', '/middleware.js', '/site-check.js']) {
       const r = await call('GET', p); assert.ok([403, 404].includes(r.status), p + ' -> ' + r.status);
     }
     ok('server code, database and docs are not downloadable');
@@ -2156,6 +2156,41 @@ server.listen(0, async () => {
       r = await call('GET', '/api/panels/grammar/' + g2.id, { jar: maxP.j }); assert.equal(r.status, 403); assert.equal(r.json.locked, true); assert.ok(!JSON.stringify(r.json).includes('secret text'));
       assert.equal((await call('GET', '/api/panels/grammar/g-00000000')).status, 404);
       ok('Grammar: lessons and exercises checked, a locked lesson is never sent (403, no text)');
+      {   // every Reading test as a PDF: the plan of the test decides, a hidden test has none, Cambridge books are never files
+        const RP = require('../reading-pdf'); const L = (await call('GET', '/api/materials?type=pdf', { jar: maxP.j })).json.items.filter((x) => x.file); assert.ok(L.length > 100, 'PDF cards: ' + L.length);
+        const tests = (await call('GET', '/api/materials?type=reading', { jar: maxP.j })).json.items; for (const t of tests) { const c = L.find((x) => x.id === t.id); if (c) assert.equal(c.locked + c.plan, t.locked + t.plan, 'same rule: ' + t.title); }
+        assert.ok(L.some((x) => x.id.includes('.')), 'the hand-made Full tests too'); assert.ok(!JSON.stringify(L).includes('explanationUz'), 'no answers in the list');
+        const get = (c, j) => call('GET', c.file, { jar: j }); const free = L.find((x) => !x.premium), max = L.find((x) => x.plan === 'max' && x.premium), ultra = L.find((x) => x.plan === 'ultra' && x.premium);
+        let f = await get(free); assert.equal(f.status, 200); assert.ok(f.text.startsWith('%PDF-1.4')); assert.equal(f.headers.get('content-type'), 'application/pdf'); assert.ok(/^attachment; filename="[^"]+\.pdf"/.test(f.headers.get('content-disposition')));
+        assert.equal((await get(max)).status, 401); assert.equal((await get(max, freeU.j)).status, 403); assert.equal((await get(max, maxP.j)).status, 200); assert.equal((await get(ultra, maxP.j)).status, 403); assert.equal((await get(ultra, boss)).status, 200);
+        assert.deepEqual((await call('GET', max.file + '?check=1', { jar: maxP.j })).json, { ok: true }); assert.equal((await call('GET', max.file + '?check=1', { jar: freeU.j })).status, 403);
+        const page = L.find((x) => x.id.includes('.')); assert.equal((await get(page, boss)).status, 200); assert.equal((await get(page)).status, 401); assert.equal((await call('GET', '/api/pdf/reading/nope')).status, 404); assert.equal((await call('GET', '/api/pdf/reading/pack-1.test-..%2f1')).status, 404);
+        const q = { title: 'PDF check', type: 'reading', data: { mode: 'part', passage: 'One two three.', questions: [{ type: 'tfng', prompt: 'A (tricky) \\ prompt', answer: 'TRUE', explanation: 'why' }] } };
+        const mk = async (b) => (await call('POST', '/api/admin/materials', { jar: boss, body: { ...q, ...b } })).json.item; const a = await mk({}), hid = await mk({ published: false }), cam = await mk({ pack: 'Cambridge 21' });
+        const now = (await call('GET', '/api/materials?type=pdf')).json.items; assert.ok(now.some((x) => x.id === a.id)); assert.ok(!now.some((x) => x.id === hid.id || x.id === cam.id));
+        assert.equal((await call('GET', '/api/pdf/reading/' + a.id)).status, 200); assert.equal((await call('GET', '/api/pdf/reading/' + hid.id, { jar: boss })).status, 404); assert.equal((await call('GET', '/api/pdf/reading/' + cam.id, { jar: boss })).status, 404);
+        for (const x of [a, hid, cam]) await call('DELETE', '/api/admin/materials/' + x.id, { jar: boss });
+        assert.equal(RP.readImage(Buffer.from('not a picture, only some text of forty bytes or more')), null, 'a broken picture is left out');
+        ok('Reading PDFs: a card for every test, Free / Standard / Max / Ultra as the test, hidden and Cambridge tests left out');
+      }
+      {   // the built-in vocabulary, articles and grammar lessons: on their pages, and as PDFs with the plan of the item
+        const S = { vocab: require('../reading-src/study/vocab'), article: require('../reading-src/study/articles'), grammar: require('../reading-src/study/grammar') };
+        for (const t of S.vocab.LIST) for (const w of t.words) { const x = S.vocab.wordOf(w); assert.ok(x && x.definition && x.example, t.key + ': the Full tests have no word "' + w + '"'); }
+        for (const t of S.article.LIST) { const d = S.article.toMaterial(t).data; for (const x of d.vocabulary.concat(d.grammar)) assert.ok(x.example, t.key + ': not in the text: ' + x.match); }
+        const on = async (type) => (await call('GET', '/api/materials?type=' + type)).json.items; const gram = (await call('GET', '/api/panels/grammar')).json.items;
+        for (const [list, src] of [[await on('vocab'), S.vocab], [await on('article'), S.article], [gram, S.grammar]]) for (const t of src.LIST) assert.equal(list.filter((x) => x.title === t.title).length, 1, 'added once: ' + t.title);
+        const L = (await call('GET', '/api/materials?type=pdf')).json.items; const get = (c, j) => call('GET', c.file, { jar: j });
+        for (const k of ['vocab', 'grammar', 'article']) {
+          const own = L.filter((x) => x.group === k); assert.ok(own.length >= 12, k + ' PDFs: ' + own.length); const free = own.find((x) => !x.premium), paid = own.find((x) => x.plan === 'standard' && x.premium);
+          const f = await get(free); assert.equal(f.status, 200); assert.ok(f.text.startsWith('%PDF-1.4')); assert.equal((await get(paid)).status, 401); assert.equal((await get(paid, freeU.j)).status, 403); assert.equal((await get(paid, maxP.j)).status, 200);
+        }
+        assert.equal((await call('GET', '/api/pdf/study/' + g2.id, { jar: maxP.j })).status, 403, 'an Ultra lesson'); assert.equal((await call('GET', '/api/pdf/study/nope')).status, 404);
+        const mk = async (b) => (await call('POST', '/api/admin/materials', { jar: boss, body: { type: 'vocab', data: { words: [{ word: 'tide', definition: 'the sea' }] }, ...b } })).json.item;
+        const hid = await mk({ title: 'Hidden list', published: false }), book = await mk({ title: 'Collocations in Use' }), plainList = await mk({ title: 'My list' }); const now = (await call('GET', '/api/materials?type=pdf')).json.items;
+        assert.ok(now.some((x) => x.id === plainList.id) && !now.some((x) => x.id === hid.id || x.id === book.id), 'no PDF of a hidden list or of a published book');
+        for (const x of [hid, book, plainList]) await call('DELETE', '/api/admin/materials/' + x.id, { jar: boss });
+        ok('Vocabulary, articles and grammar lessons: added once, every word found in a Full test, PDFs with the plan of the item');
+      }
 
       assert.equal((await save('music', { title: 'No file' })).status, 400);
       const m1 = (await save('music', { title: 'Calm piano', artist: 'Studio', url: 'https://example.com/calm.mp3' })).json.item;
