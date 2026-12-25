@@ -47,7 +47,7 @@
     var totalAdded = state.items.reduce(function (s, m) { return s + added(m); }, 0);
     var totalWords = cols.reduce(function (s, m) { return s + m.wordCount; }, 0);
     var shownCols = state.showAllCols ? cols : cols.slice(0, 3), hidden = cols.length - 3;
-    var h = '<div class="vx-wrap"><h1 class="vx-h1">Vocabulary</h1><p class="vx-sub">Study IELTS words as flashcards: flip, then mark each word as “Got it” or “Still learning”.</p>' +
+    var h = '<div class="vx-wrap"><div class="ix-page-head"><span class="ix-page-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></span><div><h1>Vocabulary</h1><p>Study IELTS words as flashcards: flip, then mark each word as “Got it” or “Still learning”.</p></div></div>' +
       '<div class="vx-stats"><div class="vx-stat"><b>' + totalAdded + '</b><span>words added</span></div><div class="vx-stat"><b>' + cols.length + '</b><span>collections</span></div><div class="vx-stat"><b>' + totalWords + '</b><span>words in collections</span></div></div>';
     h += '<section class="vx-sec"><div class="vx-sec-h"><h2>' + I.book + 'Vocabulary collections</h2></div><p class="vx-sec-d">Curated IELTS vocabulary studied as a complete collection.</p>';
     h += cols.length ? '<div class="vx-grid">' + shownCols.map(cardCollection).join('') + '</div>' : '<div class="vx-empty">No collections yet. Please check back soon.</div>';

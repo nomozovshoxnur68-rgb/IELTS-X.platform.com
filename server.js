@@ -1211,6 +1211,40 @@ function seedBuiltinTests() {
   })().catch((e) => { console.error('Built-in tests were not added (will try again):', e.message); builtinRun = null; builtinFailedAt = Date.now(); });
   return builtinRun;
 }
+/* ---- the plans of the Part practice tests, in rising order ----
+   In every skill: the Free tests stay free, the first 30 locked tests are Standard, the rest is halved into Max and Ultra. A test
+   keeps its plan where it can (Standard tests are taken for Standard first, Max tests for Max), and older tests come before newer ones.
+   Done once (setting "part-plans"; the rules that were there before are kept in it): after that the plan of a test is changed in
+   Admin → Access as always. */
+const PART_STANDARD = 30;
+function ladderOf(list) {   // [{ id, plan, createdAt }] of the locked tests -> { id: plan }
+  const by = (order) => (a, b) => order.indexOf(a.plan) - order.indexOf(b.plan) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')) || String(a.id).localeCompare(String(b.id));
+  const first = list.slice().sort(by(['standard', 'max', 'ultra'])); const std = first.slice(0, PART_STANDARD);
+  const rest = first.slice(PART_STANDARD).sort(by(['max', 'standard', 'ultra'])); const half = Math.ceil(rest.length / 2);
+  return Object.fromEntries([...std.map((x) => [x.id, 'standard']), ...rest.map((x, i) => [x.id, i < half ? 'max' : 'ultra'])]);
+}
+let ladderRun = null; let ladderFailedAt = 0;
+function setPartPlans() {
+  if (ladderRun) return ladderRun;
+  if (Date.now() - ladderFailedAt < 5 * 60000) return Promise.resolve();
+  ladderRun = (async () => {
+    const old = await store.getSetting('part-plans', { fresh: true }); if (old && old.done) return;   // not done: a server stopped half way, so start again from the rules it kept
+    const saved = await store.getSetting('access-rules', { fresh: true }); const before = (old && old.before) || (saved && saved.rules) || {}; const rules = { ...before }; const count = {};
+    await accessRules(true);   // the names of the packs, which materialRule() needs
+    for (const type of MODE_TYPES) {
+      const list = (await store.listMaterials(type)).filter((m) => m.published !== false && materialMode(m) === 'part')
+        .map((m) => ({ id: m.id, createdAt: m.createdAt, ...materialRule(m, rules) })).filter((m) => m.locked);
+      const plans = ladderOf(list); count[type] = {};
+      for (const [id, plan] of Object.entries(plans)) { rules['mat:' + id] = { locked: true, plan }; count[type][plan] = (count[type][plan] || 0) + 1; }
+    }
+    if (!Object.values(count).some((c) => c.standard)) return;   // no tests yet
+    const note = { at: new Date().toISOString(), count, before }; await store.setSetting('part-plans', note);
+    await store.setSetting('access-rules', { ...(saved || {}), rules, updatedAt: new Date().toISOString() });
+    await store.setSetting('part-plans', { ...note, done: true }); rulesCache = { t: 0, v: {} };
+    await audit(null, 'access.part-plans', 'Part practice', count);
+  })().catch((e) => { console.error('The plans of Part practice were not set (will try again):', e.message); ladderRun = null; ladderFailedAt = Date.now(); });
+  return ladderRun;
+}
 const READING_BANDS = [[39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], [19, 5.5], [15, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5]];
 const LISTENING_BANDS = [[39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5]];
 function bandFor(type, correct, total) {
@@ -1904,6 +1938,7 @@ async function api(req, res, url) {
   if (method === 'GET' && p === '/api/materials') {
     const type = MATERIAL_TYPES.includes(url.searchParams.get('type')) ? url.searchParams.get('type') : '';
     const mode = ['part', 'full'].includes(url.searchParams.get('mode')) ? url.searchParams.get('mode') : '';   // practice pages ask for "part", the Full Tests pages for "full"
+    await seedBuiltinTests(); await setPartPlans();
     const u = await currentUser(req); const level = userLevel(u); const rules = await accessRules();
     const items = (await store.listMaterials(type)).filter((m) => m.published !== false && (!mode || !MODE_TYPES.includes(m.type) || materialMode(m) === mode)).map((m) => {
       const r = materialRule(m, rules);
@@ -1912,6 +1947,7 @@ async function api(req, res, url) {
     if (type === 'pdf') items.push(...await require('./reading-pdf').list(pdfCtx(), u).catch((e) => { console.error('reading-pdf:', e); return []; }),   // every Reading test as a PDF
       ...await require('./study-pdf').list(pdfCtx(), u).catch((e) => { console.error('study-pdf:', e); return []; }));   // vocabulary, grammar and articles
     items.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));   // newest first
+    if (mode === 'part') { const need = (x) => (x.premium ? PLAN_ORDER[x.plan] || 1 : 0); items.sort((a, b) => need(a) - need(b)); }   // Part practice: Free, Standard, Max, Ultra
     return send(res, 200, { items }, { 'Cache-Control': 'no-store, private' });
   }
   if (p.startsWith('/api/pdf/reading/')) return require('./reading-pdf').route(req, res, p, pdfCtx(), url);   // the PDF of a Reading test, with the plan of the test
