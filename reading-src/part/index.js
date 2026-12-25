@@ -13,6 +13,8 @@
  *   title         the card title and the title above the passage
  *   passageLabel  'Passage 1' | 'Passage 2' | 'Passage 3' — the card tag and the numbering (P2 = Questions 14–26, P3 = 27–40)
  *   cardTypes     question-type chips on the card
+ *   plan          optional: 'standard' | 'max' | 'ultra' — the plan the test is locked for when it is added (files 84 and later); without it
+ *                 the test is Free. Afterwards the plan is changed in Admin → Access
  *   images        optional: site pictures ('/assets/img/reading-part/….jpg'); the first one is also the card cover, all of them are
  *                 shown above the passage; cover: a picture for the card only
  *   passage       first line = the italic line under the title; one paragraph per line, a blank line between;
@@ -113,7 +115,82 @@ const LIST = [
   require('./80-history-of-londons-coffeehouses'),
   require('./81-jellyfish-the-dominant-species'),
   require('./82-lets-all-be-friends'),
-  require('./83-what-is-social-history')
+  require('./83-what-is-social-history'),
+  require('./84-memory-champions-or-just-good-at-tricks'),
+  require('./85-the-geography-of-taste-buds'),
+  require('./86-the-seed-hunters'),
+  require('./87-brains-trust-learning-about-ourselves'),
+  require('./88-mark-strizic-career'),
+  require('./89-the-fashion-industry'),
+  require('./90-the-development-of-the-bicycle'),
+  require('./91-socotra-island'),
+  require('./92-the-burgess-shale-fossils'),
+  require('./93-biological-control-of-pests'),
+  require('./94-a-look-at-the-history-of-poetry'),
+  require('./95-the-dead-sea-scrolls'),
+  require('./96-development-of-libraries-in-australia'),
+  require('./97-a-brief-history-of-tea'),
+  require('./98-fishbourne-roman-palace'),
+  require('./99-life-casting-and-art'),
+  require('./100-science-in-the-kitchen'),
+  require('./101-the-origins-of-weather-forecasting'),
+  require('./102-katherine-mansfield'),
+  require('./103-easter-island-civilisation'),
+  require('./104-when-people-are-deaf-to-music'),
+  require('./105-creative-problem-solving'),
+  require('./106-rebranding-art-museums'),
+  require('./107-preserving-gardens'),
+  require('./108-sweet-trouble'),
+  require('./109-james-hargreaves-and-the-spinning-jenny'),
+  require('./110-understanding-the-lessons-of-the-past'),
+  require('./111-tasmanias-museum-of-old-and-new-art'),
+  require('./112-keystone-species'),
+  require('./113-katsushika-hokusai'),
+  require('./114-architecture-in-the-united-states'),
+  require('./115-back-to-wild'),
+  require('./116-bees-and-pollination'),
+  require('./117-bipedalism'),
+  require('./118-bovids'),
+  require('./119-brassicas'),
+  require('./120-childrens-literature-studies-today'),
+  require('./121-deserts-and-desert-life'),
+  require('./122-education-philosophy'),
+  require('./123-effect-and-cause'),
+  require('./124-the-last-march-of-the-emperor-penguins'),
+  require('./125-flower-power'),
+  require('./126-great-migrations'),
+  require('./127-the-hollywood-film-industry'),
+  require('./128-ice-skating-through-history'),
+  require('./129-insect-inspired-robots'),
+  require('./130-leo-burnett-1891-1971'),
+  require('./131-terraforming-mars'),
+  require('./132-marketing-and-mind-control'),
+  require('./133-mind-music'),
+  require('./134-multi-tasking-and-the-brain'),
+  require('./135-museums-and-family-visitors-in-australia'),
+  require('./136-new-zealand-seaweed'),
+  require('./137-dyes-and-fabric-dyeing'),
+  require('./138-the-tuatara-of-new-zealand'),
+  require('./139-thomas-cole-american-nature-painter'),
+  require('./140-keeping-an-eye-on-shoppers'),
+  require('./141-the-power-of-music'),
+  require('./142-why-do-singers-lose-their-voices'),
+  require('./143-are-we-born-able-to-imitate'),
+  require('./144-coinage-in-ancient-greece'),
+  require('./145-king-croc'),
+  require('./146-stress-less'),
+  require('./147-red-and-brown-seaweed'),
+  require('./148-skyscraper-farming'),
+  require('./149-sorry-who-are-you'),
+  require('./150-the-history-of-pencil'),
+  require('./151-the-impact-of-environment-on-children'),
+  require('./152-the-strange-world-of-sight'),
+  require('./153-the-contradictions-of-tourism'),
+  require('./154-the-origin-of-language'),
+  require('./155-the-placebo-effect-the-power-of-nothing'),
+  require('./156-the-tuatara-past-and-future'),
+  require('./157-the-university-of-life'),
+  require('./158-traditional-maori-fishing-hooks')
 ];
 
 /* one file -> the test as the admin panel saves it (POST /api/admin/materials) */
@@ -127,7 +204,7 @@ function toMaterial(t, miss) {
   })));
   const images = [].concat(t.images || []);
   return {
-    type: 'reading', title: t.title, pack: '', description: '', premium: false, published: true,
+    type: 'reading', title: t.title, pack: '', description: '', premium: !!t.plan, plan: t.plan, published: true,
     data: { mode: 'part', durationMin: 20, instructions: '', images: images.map((url) => ({ url, caption: '', passage: 1 })), coverUrl: t.cover || images[0] || '', passageLabel: t.passageLabel || 'Passage 1',
       cardTypes: t.cardTypes || [], passage: t.text ? FULL.passageText(t) : String(t.passage || '').trim(),
       vocabText: t.vocab ? FULL.vocabText(t.vocab, t, miss) : '', questions }

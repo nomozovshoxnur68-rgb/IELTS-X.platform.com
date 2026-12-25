@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440">
+<rect width="900" height="440" fill="#fff"/>
+<g fill="#c89b6a" stroke="#5b3d20" stroke-width="2.5" stroke-linejoin="round">
+<!-- back and front legs, rails -->
+<rect x="70" y="190" width="26" height="230"/><rect x="600" y="190" width="26" height="230"/>
+<rect x="60" y="180" width="580" height="24"/><rect x="60" y="330" width="580" height="20"/>
+<!-- spindle box -->
+<rect x="84" y="150" width="236" height="30"/>
+<!-- roller -->
+<rect x="336" y="150" width="26" height="30"/>
+<!-- posts of the wheel -->
+<path d="M742 200h22l22 220h-26z"/><path d="M742 200h22l-44 220h-26z"/><rect x="626" y="360" width="130" height="18"/>
+</g>
+<!-- threads -->
+<g stroke="#8a8378" stroke-width="1.6" fill="none">
+<path d="M104 88L446 150M132 88L454 150M160 88L462 150M188 88L470 150M216 88L478 150M244 88L486 150M272 88L494 150M300 88L502 150"/>
+</g>
+<!-- eight spindles -->
+<g fill="#efe3cc" stroke="#5b3d20" stroke-width="2">
+<path d="M102 60h4v90h-4zM130 60h4v90h-4zM158 60h4v90h-4zM186 60h4v90h-4zM214 60h4v90h-4zM242 60h4v90h-4zM270 60h4v90h-4zM298 60h4v90h-4z"/>
+<path d="M97 92h14l-3 46h-8zM125 92h14l-3 46h-8zM153 92h14l-3 46h-8zM181 92h14l-3 46h-8zM209 92h14l-3 46h-8zM237 92h14l-3 46h-8zM265 92h14l-3 46h-8zM293 92h14l-3 46h-8z"/>
+</g>
+<!-- the wire over the threads -->
+<path d="M78 180V78H328V180" fill="none" stroke="#2f3b46" stroke-width="4" stroke-linejoin="round"/>
+<!-- two bars that clasp the threads -->
+<g fill="#a87443" stroke="#5b3d20" stroke-width="2.5"><rect x="424" y="138" width="106" height="14" rx="3"/><rect x="424" y="156" width="106" height="14" rx="3"/><rect x="436" y="170" width="12" height="12"/><rect x="506" y="170" width="12" height="12"/></g>
+<!-- cord from the wheel to the roller -->
+<path d="M349 152L752 72M349 178L752 328" fill="none" stroke="#b3261e" stroke-width="3"/>
+<circle cx="349" cy="165" r="13" fill="#7d5631" stroke="#5b3d20" stroke-width="2.5"/>
+<!-- hand wheel -->
+<g fill="none" stroke="#5b3d20"><circle cx="753" cy="200" r="128" stroke-width="12"/><circle cx="753" cy="200" r="128" stroke="#c89b6a" stroke-width="7"/>
+<path d="M753 78V322M631 200H875M667 114L839 286M839 114L667 286" stroke-width="6"/></g>
+<circle cx="753" cy="200" r="18" fill="#c89b6a" stroke="#5b3d20" stroke-width="3"/>
+<path d="M753 200L800 236" stroke="#2f3b46" stroke-width="7" stroke-linecap="round"/><rect x="794" y="230" width="34" height="12" rx="5" fill="#7d5631" stroke="#5b3d20" stroke-width="2"/>
+</svg>

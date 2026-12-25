@@ -1,0 +1,68 @@
+'use strict';
+/* Leo Burnett (1891–1971) — Reading Passage 3, 14 questions. Format: reading-src/part/index.js ("text" files) */
+module.exports = {
+  key: 'leo-burnett-1891-1971',
+  title: 'Leo Burnett (1891–1971)',
+  passageLabel: 'Passage 3',
+  plan: 'max',
+  cardTypes: ['Multiple Choice', 'Summary Completion', 'Yes No Not Given'],
+  subtitle: 'The advertising man who first exploited the power of the visual image',
+  text: `
+Leo Burnett, founder of the multibillion-dollar advertising agency Leo Burnett Worldwide, had a career spanning nearly six decades, and an aptitude for inventing evocative, easily recognizable corporate identities which spawned many of the iconic images of US commerce. As copywriter Dalton O'Sullivan remembers from his time working under Burnett in the 1960s, 'Unlike many agency heads, Leo wasn't puffed up with his own importance – no fancy suits, or expectancy he should be bowed down to. But heaven help you if you were lazy in your approach to dealing with one of his clients. However, if you had a well-thought-out idea, even if he didn't like it, he would listen – and even change his mind when you clicked off facts and figures to back it up. He lived and breathed advertising and he expected you to do the same.'
+
+Burnett's associates recall various techniques he used with his staff. In one, The Group Think, a team brainstormed a problem, a process whereby even the wildest idea would be considered. In another, The Creative Right Bower, Burnett would turn to his number one man to spark up dull campaigns and be a constant source of grist and material for the creative mill. Occasionally, in a move dubbed The Outside Expert, an outsider was brought in to evaluate a campaign. This did not sit very well with his existing staff, but in Burnett's defense, it must be said that after a consultant's visit, everyone tried a little harder. Then there was The Creative Review Committee, where campaigns were presented, reviewed by all present, then reworked. This was expensive and time-consuming, but Burnett felt it worthwhile if it helped them develop a better campaign.
+
+Burnett's advertising career began when he joined the Homer McGee agency in Indianapolis in 1919. Ad schemes in the early years of the century had been based primarily on a carefully worded argument extolling the purported qualities of the product being sold. Images were mere decoration for the argument. But by 1919 product claims were giving way to imaginary stories of consumers whose acquisitions were rewarded with popularity, success and romance. Burnett moved the image to center stage. Visual eloquence, he was convinced, was far more persuasive and poignant than labored narratives, verbose logic or empty promises.
+
+Creativity, he advised, called for an intuitive ability to identify the 'inherent drama' within a product, through the use of down-to-earth, vernacular imagery. To explain this, Burnett repeatedly cited a 1945 campaign for the American Meat Institute. After careful consideration, he related, 'We convinced ourselves that the image of meat should be a virile one, best expressed in red meat.' At the time it was highly unusual, even distasteful, to portray uncooked meat in advertisements. Enthusiastically breaking the code, Burnett produced full-page ads depicting raw red meat against a bright-red background. 'Red against red was a trick,' he explained, 'but it was a natural thing to do. It just intensified the red concept, the strength, and everything else we were trying to express.'
+
+One of the most enduring icons of advertising history was that devised by Burnett in a campaign for Marlboro cigarettes. Aiming at male audiences in the 1950s, a time when filter cigarettes such as Marlboro were seen as appealing mainly to women, Burnett introduced a tough and rugged cowboy on horseback, 'the most masculine type of man', he explained, to transform the image of the brand. Other abiding Burnett creations are the cartoon characters Tony the Tiger and the Green Giant, icons representing, respectively, breakfast cereal and canned peas for generations of consumers.
+
+Burnett admitted he rarely wrote advertisements. 'My greatest contributions have been in uncovering some basic concepts now and then, and then, editing, and stimulating fine talent to do better than they ever thought they could.' Perhaps the most significant factor contributing to Burnett's success was his total dedication to the creative side of the business. As he noted, 'there's nothing with quite the marketing leverage of the brilliant copy idea.' Like many other persuasion professionals of his generation, Burnett was obsessed with finding visual triggers that could effectively circumvent consumers' critical thought. Though an advertising message might be rejected consciously, he maintained that it was accepted subliminally. Visual images evoked responses from the 'basic emotions and primitive instincts' of consumers, he believed. Burnett did not originate this idea. In his classic 1922 study Public Opinion, journalist Walter Lippmann maintained that pictures are the surest way of conveying a message: 'A leader or an interest that can make itself master of current symbols is master of the current situation.' Burnett was exactly that.
+
+Evaluating Burnett's contribution now, in the 21st century, one is of two minds. Created during the springtime of US consumer culture, when sales pitches were infused with an unfettered sense of optimism, Tony the Tiger and the Green Giant come across today as old-fashioned, quaint throwbacks to the time when sugared breakfast cereal, canned peas and fat-marbled beef represented a healthy diet. Though Burnett's corporate talismans endure, they occupy a world where consumers are increasingly sceptical about the promises made about the products offered to them. On the other hand, the central principles that guided Burnett's practice remain prescient. In advertising copy, the conspicuous triumph of typography over text, of catchphrase over explanation, reflects Burnett's admonition that – to the public mind – visual form is more persuasive than carefully reasoned argument.
+`,
+  groups: [
+    { type: 'mcq', p: 3,
+      items: [
+        { q: 'According to Dalton O\'Sullivan, what did Burnett require of his staff?', opts: ['support for clients\' opinions', 'acceptance of his judgements', 'respect for his authority', 'dedication to the profession'], a: 'D', ev: 'He lived and breathed advertising and he expected you to do the same', en: 'D. Paragraph 1: “He lived and breathed advertising and he expected you to do the same”.', uz: 'D. 1 xatbosh: Burnett reklama bilan yashagan va xodimlaridan ham «shuni kutgan» — kasbga sadoqat.' },
+        { q: 'Which of Burnett\'s managerial techniques motivated his staff to improve?', opts: ['The Group Think', 'The Creative Right Bower', 'The Outside Expert', 'The Creative Review Committee'], a: 'C', ev: 'after a consultant\'s visit, everyone tried a little harder', en: 'C. Paragraph 2: “after a consultant\'s visit, everyone tried a little harder” — this followed The Outside Expert.', uz: 'C. 2 xatbosh: tashqi mutaxassis kelgach, «hamma biroz ko‘proq harakat qilgan».' },
+        { q: 'What was the focus of advertising before Burnett joined the industry?', opts: [
+          'emotional appeals to the consumers most likely to buy the product',
+          'fantasy scenarios associated with the purchase of the product',
+          'graphic depictions suggesting qualities of the product',
+          'language describing positive features of the product'
+        ], a: 'D', ev: 'based primarily on a carefully worded argument extolling the purported qualities of the product being sold', en: 'D. Paragraph 3: “based primarily on a carefully worded argument extolling the purported qualities of the product being sold” — images were mere decoration.', uz: 'D. 3 xatbosh: Burnettdan oldin reklama mahsulotni «maqtaydigan puxta so‘zlar»ga tayangan.' },
+        { q: 'Burnett\'s campaign for the American Meat Institute was innovative because it', opts: [
+          'emphasised a feature of the product seldom seen in advertising.',
+          'used magazines then uncommon in the advertising industry.',
+          'promoted a product which was not widely advertised.',
+          'changed the public\'s perception of the product.'
+        ], a: 'A', ev: 'At the time it was highly unusual, even distasteful, to portray uncooked meat in advertisements', en: 'A. Paragraph 4: “At the time it was highly unusual, even distasteful, to portray uncooked meat in advertisements”.', uz: 'A. 4 xatbosh: o‘sha paytda reklamada «xom go‘sht»ni ko‘rsatish juda g‘ayrioddiy edi.' },
+        { q: 'What does the passage say about the Marlboro campaign?', opts: [
+          'It created a symbol which has been imitated by many other advertisers.',
+          'It exploited a view of the product which was common during that era.',
+          'It targeted a group of consumers not previously attracted to the brand.',
+          'It employed an image not previously associated with cigarette advertising.'
+        ], a: 'C', ev: 'Aiming at male audiences in the 1950s, a time when filter cigarettes such as Marlboro were seen as appealing mainly to women', en: 'C. Paragraph 5: “Aiming at male audiences in the 1950s, a time when filter cigarettes such as Marlboro were seen as appealing mainly to women”.', uz: 'C. 5 xatbosh: asosan ayollarga mos deb hisoblangan sigaret «erkaklar»ga qaratilgan.' }
+      ] },
+    { type: 'wordbank', p: 3, title: 'Leo Burnett\'s approach to advertising', bank: ['symbolism', 'creativity', 'consciousness', 'concepts', 'marketing', 'instincts', 'stimulation', 'images', 'responses'], prose: 'Leo Burnett admitted to occasionally identifying fundamental {{}} on which to base a campaign, but rarely composed advertisements or commercials himself. What he valued most in his field of work was {{}} – the key to the success of his business, in his opinion. Burnett\'s aim was to present striking visual stimuli that bypassed consumers\' {{}} and appealed to their {{}} at a very basic level.',
+      items: [
+        { a: 'D', ev: 'uncovering some basic concepts now and then', en: 'D (concepts). Paragraph 6: “uncovering some basic concepts now and then”.', uz: 'D (concepts). 6 xatbosh: u ba’zan «asosiy g‘oyalar»ni topganini aytgan.' },
+        { a: 'B', ev: 'his total dedication to the creative side of the business', en: 'B (creativity). Paragraph 6: “his total dedication to the creative side of the business”.', uz: 'B (creativity). 6 xatbosh: muvaffaqiyatining asosiy omili — ishning «ijodiy tomoni»ga sodiqlik.' },
+        { a: 'C', ev: [
+          'circumvent consumers\' critical thought',
+          'Though an advertising message might be rejected consciously, he maintained that it was accepted subliminally'
+        ], en: 'C (consciousness). Paragraph 6: “Though an advertising message might be rejected consciously, he maintained that it was accepted subliminally”.', uz: 'C (consciousness). 6 xatbosh: xabar «ongli» ravishda rad etilsa ham, ongosti qabul qilinadi — tasvirlar ongni chetlab o‘tadi.' },
+        { a: 'F', ev: 'Visual images evoked responses from the \'basic emotions and primitive instincts\' of consumers', en: 'F (instincts). Paragraph 6: “Visual images evoked responses from the \'basic emotions and primitive instincts\' of consumers”.', uz: 'F (instincts). 6 xatbosh: tasvirlar xaridorlarning «oddiy his va ibtidoiy instinktlari»ga ta’sir qiladi.' }
+      ] },
+    { type: 'ynng', p: 3,
+      items: [
+        { q: 'Food advertising is more misleading today than it was in the mid-20th century.', a: 'NOT GIVEN', ev: 'consumers are increasingly sceptical about the promises made about the products offered to them', en: 'NOT GIVEN. Paragraph 7: “consumers are increasingly sceptical about the promises made about the products offered to them” — the writer never compares how misleading ads are.', uz: 'NOT GIVEN. 7 xatbosh: xaridorlar shubhalanishi aytiladi, lekin reklama «ko‘proq aldaydi»mi — aytilmagan.' },
+        { q: 'Some of Burnett\'s advertising images seem outdated nowadays.', a: 'YES', ev: 'Tony the Tiger and the Green Giant come across today as old-fashioned, quaint throwbacks', en: 'YES. Paragraph 7: “Tony the Tiger and the Green Giant come across today as old-fashioned, quaint throwbacks”.', uz: 'YES. 7 xatbosh: Tony the Tiger va Green Giant bugun «eskirgan» ko‘rinadi.' },
+        { q: 'Present-day consumers are less likely to believe advertisers\' messages.', a: 'YES', ev: 'consumers are increasingly sceptical about the promises made about the products offered to them', en: 'YES. Paragraph 7: “consumers are increasingly sceptical about the promises made about the products offered to them”.', uz: 'YES. 7 xatbosh: bugungi xaridorlar va’dalarga «tobora shubha bilan» qaraydi.' },
+        { q: 'The beliefs underlying Burnett\'s work still have relevance today.', a: 'YES', ev: 'the central principles that guided Burnett\'s practice remain prescient', en: 'YES. Paragraph 7: “the central principles that guided Burnett\'s practice remain prescient”.', uz: 'YES. 7 xatbosh: Burnett ishining «asosiy tamoyillari» hali ham dolzarb.' },
+        { q: 'The importance of the visual element of advertising has declined since Burnett\'s time.', a: 'NO', ev: 'the conspicuous triumph of typography over text, of catchphrase over explanation', en: 'NO. Paragraph 7: “the conspicuous triumph of typography over text, of catchphrase over explanation” — visual form still dominates.', uz: 'NO. 7 xatbosh: bugungi reklamada ko‘rinish matndan «ustun» — ahamiyati kamaymagan.' }
+      ] }
+  ]
+};
