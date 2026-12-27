@@ -341,6 +341,7 @@
         api.managed = true;
         try { markActive(); } catch (e) { /* fine */ }
         try { addTeacher(); } catch (e) { /* fine */ }
+        try { restoreScroll(); } catch (e) { /* fine */ }
     }
     /* a page that a locked item points at: a visitor without the plan goes to the Price page (or signs in first) */
     function gate(cfg) {
@@ -351,7 +352,31 @@
         }
     }
 
-    var api = { links: LINKS, icons: ICONS, apply: apply, addGame: addGame, addExtras: addExtras, addTeacher: addTeacher, build: build, managed: false };
+    /* ───────── the menu stays where the visitor scrolled it: every page draws it again, from the top ───────── */
+    var POS = 'ix-sidebar-scroll';
+    function savedPos() { try { return Math.max(0, parseInt(sessionStorage.getItem(POS), 10) || 0); } catch (e) { return 0; } }
+    function folded(el) { return !!el.closest('[data-collapsible="icon"]'); }   // folded to its icons the menu has another height: that place is not kept
+    function scroller(content) { return content.closest('.ix-drawer-body') || content; }   // on a phone the whole slide-in menu scrolls (mobile-nav.js)
+    function restoreScroll(root) {
+        var y = savedPos(), els = (root || document).querySelectorAll('[data-sidebar="content"]');
+        for (var i = 0; i < els.length; i++) {
+            var el = scroller(els[i]); if (!el.clientHeight || folded(el)) continue;
+            el.scrollTop = y;
+            // the item of the open page is always in view (a page opened from another place than the menu)
+            var a = el.querySelector('a[data-active="true"]'); if (!a) continue;
+            var box = el.getBoundingClientRect(), r = a.getBoundingClientRect();
+            if (r.top < box.top) el.scrollTop -= box.top - r.top + 8; else if (r.bottom > box.bottom) el.scrollTop += r.bottom - box.bottom + 8;
+        }
+    }
+    function keepPos(el) {
+        if (!el || !el.clientHeight || folded(el)) return;
+        try { sessionStorage.setItem(POS, String(Math.round(el.scrollTop))); } catch (e) { /* blocked */ }
+    }
+    document.addEventListener('scroll', function (e) { var el = e.target; if (el && el.matches && el.matches('[data-sidebar="content"], .ix-drawer-body')) keepPos(el); }, true);
+    // the scroll event can come late: the place is read once more when an item is pressed
+    document.addEventListener('click', function (e) { var c = e.target && e.target.closest && e.target.closest('[data-sidebar="content"]'); if (c) keepPos(scroller(c)); }, true);
+
+    var api = { restoreScroll: restoreScroll, links: LINKS, icons: ICONS, apply: apply, addGame: addGame, addExtras: addExtras, addTeacher: addTeacher, build: build, managed: false };
     window.IELTSXLinks = api;
 
     var hasSidebar = !!document.querySelector('[data-sidebar="content"]');
@@ -362,6 +387,7 @@
     try { if (cached && cached.teacher) addTeacher(true); } catch (e) { /* fine */ }
 
     try { markActive(); } catch (e) { /* fine */ }
+    try { restoreScroll(); } catch (e) { /* the menu starts at its top */ }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () { apply(); });
     } else {

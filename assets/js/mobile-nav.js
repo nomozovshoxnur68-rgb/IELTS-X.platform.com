@@ -132,6 +132,7 @@ html.ix-sb-instant *, html.ix-sb-instant *::before, html.ix-sb-instant *::after 
         if (!drawer) return;
         lastFocus = document.activeElement;
         document.body.appendChild(drawer);
+        if (window.IELTSXLinks && window.IELTSXLinks.restoreScroll) window.IELTSXLinks.restoreScroll(drawer);   // where it was scrolled on the last page
         document.documentElement.classList.add('ix-drawer-open');
         // next frame, so the slide-in transition runs
         requestAnimationFrame(function () { requestAnimationFrame(function () { if (drawer) drawer.classList.add('show'); }); });
