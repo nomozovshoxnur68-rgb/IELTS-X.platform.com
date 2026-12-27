@@ -20,6 +20,8 @@
     var LINKS = {
         // ── brand (logo, top of the sidebar) ──
         "brand": "/dashboard",
+        "home": "/dashboard",            // Home and News & Updates: the first group of the menu (addMain)
+        "news": "/news",
 
         // ── full tests ──
         "listening": "/full-tests/listening/",
@@ -81,7 +83,9 @@
         bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
         folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
         globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
-        lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+        lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+        home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+        megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'
     };
     var CROWN = '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>';
     function svg(name, inner, cls) {
@@ -145,6 +149,27 @@
         }
     }
 
+    /* Home and News & Updates: a group of their own at the top of the menu, made from a copy of the first group */
+    function addMain(root) {
+        var contents = (root || document).querySelectorAll('[data-sidebar="content"]');
+        for (var i = 0; i < contents.length; i++) {
+            var first = contents[i].querySelector('[data-sidebar="group"]');
+            if (!first || !first.querySelector('[data-sidebar="group-label"]') || contents[i].querySelector('a[data-link="news"]')) continue;
+            var g = first.cloneNode(true), ul = g.querySelector('ul'), tpl = ul && ul.querySelector('li'); if (!tpl) continue;
+            g.querySelector('[data-sidebar="group-label"]').textContent = 'Main';
+            while (ul.firstChild) ul.removeChild(ul.firstChild);
+            [['home', 'Home', 'home'], ['news', 'News & Updates', 'megaphone']].forEach(function (x) {
+                var li = tpl.cloneNode(true), a = li.querySelector('a');
+                a.setAttribute('data-link', x[0]); a.setAttribute('href', LINKS[x[0]]); a.removeAttribute('id'); a.removeAttribute('target');
+                var svgs = a.querySelectorAll('svg'); for (var k = svgs.length - 1; k > 0; k--) svgs[k].remove();
+                if (svgs[0]) svgs[0].parentNode.replaceChild(node(svg(x[2], ICONS[x[2]])), svgs[0]);
+                var label = a.querySelector('span.flex-1') || a.querySelector('span:last-of-type'); if (label) label.textContent = x[1];
+                ul.appendChild(li);
+            });
+            first.parentNode.insertBefore(g, first);
+        }
+    }
+
     /* "Teacher panel" (/teacher) for a teacher: /api/sidebar says teacher: true (teachers.js on the server). It goes on top
        of the last group of the menu (Pricing …), made from a copy of an item there, and goes away when the role does. */
     var teacherOn = false;
@@ -174,7 +199,7 @@
     }
 
     /* ───────── one look on every page: the icons and the highlighted item of the menu, and the top bar ───────── */
-    var BUILTIN_ICONS = { listening: 'headphones', reading: 'book', writing: 'pen', speaking: 'mic', 'listening-sections': 'headphones', 'reading-passages': 'book', 'writing-tasks': 'pen',
+    var BUILTIN_ICONS = { home: 'home', news: 'megaphone', listening: 'headphones', reading: 'book', writing: 'pen', speaking: 'mic', 'listening-sections': 'headphones', 'reading-passages': 'book', 'writing-tasks': 'pen',
         'speaking-topics': 'message', predictions: 'layers', 'mock-tests': 'timer', game: 'gamepad', performance: 'chart', 'pdf-materials': 'file', articles: 'newspaper', vocabulary: 'languages',
         videos: 'video', books: 'book', grammar: 'graduation', settings: 'settings' };
     function sameIcons() {   // the pages were written at different times and carry different drawings of the same item
@@ -376,14 +401,14 @@
     // the scroll event can come late: the place is read once more when an item is pressed
     document.addEventListener('click', function (e) { var c = e.target && e.target.closest && e.target.closest('[data-sidebar="content"]'); if (c) keepPos(scroller(c)); }, true);
 
-    var api = { restoreScroll: restoreScroll, links: LINKS, icons: ICONS, apply: apply, addGame: addGame, addExtras: addExtras, addTeacher: addTeacher, build: build, managed: false };
+    var api = { restoreScroll: restoreScroll, links: LINKS, icons: ICONS, apply: apply, addGame: addGame, addExtras: addExtras, addMain: addMain, addTeacher: addTeacher, build: build, managed: false };
     window.IELTSXLinks = api;
 
     var hasSidebar = !!document.querySelector('[data-sidebar="content"]');
     try { sameIcons(); } catch (e) { /* the icons of the page stay */ }
     try { sameHeader(); } catch (e) { /* the top bar of the page stays */ }
     var cached = hasSidebar ? readCache() : null;
-    try { if (cached && cached.managed) build(cached); else { addGame(); addExtras(); } } catch (e) { /* the menu still works without it */ }
+    try { if (cached && cached.managed) build(cached); else { addMain(); addGame(); addExtras(); } } catch (e) { /* the menu still works without it */ }
     try { if (cached && cached.teacher) addTeacher(true); } catch (e) { /* fine */ }
 
     try { markActive(); } catch (e) { /* fine */ }

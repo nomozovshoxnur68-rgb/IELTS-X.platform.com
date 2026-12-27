@@ -217,4 +217,4 @@ async function adminRoute(req, res, p, method, ctx) {
   throw new HttpError(404, 'API endpoint not found.');
 }
 
-module.exports = { route, adminRoute, defaults, cleanCollection, SKILLS, PLANS };
+module.exports = { route, adminRoute, load, defaults, cleanCollection, SKILLS, PLANS };

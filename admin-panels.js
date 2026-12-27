@@ -19,12 +19,14 @@
     videos: ['Listening', 'Reading', 'Writing', 'Speaking', 'Vocabulary', 'Grammar', 'Exam tips', 'General'],
     books: ['Cambridge IELTS', 'Listening', 'Reading', 'Writing', 'Speaking', 'Vocabulary', 'Grammar', 'General'],
     grammar: ['Tenses', 'Articles', 'Conditionals', 'Passive voice', 'Modal verbs', 'Clauses', 'Linking words', 'Sentence structure', 'Punctuation'],
-    music: ['Lo-fi', 'Piano', 'Nature', 'Classical', 'Focus']
+    music: ['Lo-fi', 'Piano', 'Nature', 'Classical', 'Focus'],
+    news: ['Exam news', 'Speaking', 'Writing', 'Reading', 'Listening', 'Tips', 'Platform news']
   };
   const K = {
     videos: { name: 'Videos', one: 'video', page: '/videos', icon: 'video', hero: 'Video lessons on the Videos page', help: 'Paste a YouTube or Vimeo link. Students watch it inside the website. A locked video shows only its title (and your own cover picture, if you add one) until the student has the plan. Note: anybody who has the YouTube link itself can watch it on YouTube, so use “Unlisted” videos for paid lessons.' },
     books: { name: 'Books', one: 'book', page: '/books', icon: 'book', hero: 'Books and study guides on the Books page', help: 'Upload a PDF (or paste a link to it) and a cover picture. A locked book shows its cover and title only; the file is given to students with the plan. Press “Units” to make it an interactive e-book (texts, recordings, exercises checked for the student, progress for the student and the teacher).' },
     grammar: { name: 'Grammar', one: 'topic', page: '/grammar', icon: 'graduation', hero: 'Grammar lessons on the Grammar page', help: 'Write the explanation with simple formatting and add short exercises; students check their answers on the page. A locked topic shows its title and summary only.' },
+    news: { name: 'News & Updates', one: 'post', page: '/news', icon: 'megaphone', hero: 'Daily news on the News & Updates page', help: 'Write a post: students read it in a window over the page. The new Reading passages, the list of what was added each day and the most asked Speaking / Writing questions (from Predictions) appear on the page by themselves. A locked post shows its title and summary only.' },
     music: { name: 'Music', one: 'track', page: '/settings', icon: 'music', hero: 'Study music in Settings', help: 'Upload music files (MP3, M4A, OGG, WAV) or paste links. Students choose a track on the Settings page; it plays on the ordinary pages of the website and stops by itself in tests and exams. Use only music you have the right to share.' }
   };
   const icon = (n) => (window.IXAdminIcon ? window.IXAdminIcon(n) : '');
@@ -65,6 +67,7 @@
     if (kind === 'books') { if (it.author) p.push(esc(it.author)); p.push(it.file ? 'file ✓' : '<span class="pn-warn">no file yet</span>'); if (it.pages) p.push(it.pages + ' pages'); }
     if (kind === 'grammar') p.push((it.exercises || []).length + ' exercises');
     if (kind === 'music' && it.artist) p.push(esc(it.artist));
+    if (kind === 'news' && it.passage) p.push('Reading ' + esc(it.passage));
     p.push('updated ' + esc(ago(it.updatedAt)));
     return p.join(' · ');
   }
@@ -97,7 +100,7 @@
   }
 
   /* ───────── the editor ───────── */
-  const blank = (kind) => ({ id: '', title: '', plan: 'free', published: true, category: '', level: '', description: '', url: '', duration: '', cover: '', author: '', file: '', pages: 0, summary: '', content: '', exercises: [], artist: '' });
+  const blank = (kind) => ({ id: '', title: '', plan: 'free', published: true, category: '', level: '', description: '', url: '', duration: '', cover: '', author: '', file: '', pages: 0, summary: '', content: '', exercises: [], artist: '', passage: '', vocab: '', source: '' });
   const field = (label, html, hint) => `<label class="lbl">${label}${html}${hint ? `<span class="muted sm" style="font-weight:400">${hint}</span>` : ''}</label>`;
   const input = (kind, k, v, ph, type) => `<input class="field" data-f="${k}" type="${type || 'text'}" value="${esc(v)}" placeholder="${esc(ph || '')}">`;
   function upload(k, accept, label, v) { return `<div class="pn-upload"><input class="field" data-f="${k}" value="${esc(v)}" placeholder="https://… or upload"><button class="btn btn-sm" type="button" data-pn="upload" data-f2="${k}" data-accept="${accept}">${label}</button></div>`; }
@@ -105,7 +108,7 @@
     const cats = `<datalist id="pn-cats-${kind}">${CATS[kind].map((c) => `<option value="${esc(c)}">`).join('')}</datalist>`;
     const common = `<div class="pn-grid3">
       ${field('Category', `<input class="field" data-f="category" list="pn-cats-${kind}" value="${esc(d.category)}" placeholder="e.g. ${esc(CATS[kind][0])}">${cats}`)}
-      ${kind !== 'music' ? field('Level (CEFR)', `<select class="field" data-f="level">${LEVELS.map((l) => `<option value="${l}"${d.level === l ? ' selected' : ''}>${l || 'Any level'}</option>`).join('')}</select>`) : '<div></div>'}
+      ${kind !== 'music' && kind !== 'news' ? field('Level (CEFR)', `<select class="field" data-f="level">${LEVELS.map((l) => `<option value="${l}"${d.level === l ? ' selected' : ''}>${l || 'Any level'}</option>`).join('')}</select>`) : '<div></div>'}
       ${field('Who may open it', `<select class="field" data-f="plan">${Object.entries(PLANS).map(([v, n]) => `<option value="${v}"${d.plan === v ? ' selected' : ''}>${v === 'free' ? 'Free — everybody' : n + ' and higher'}</option>`).join('')}</select>`)}
     </div>
     <label class="pn-check"><input type="checkbox" data-f="published"${d.published !== false ? ' checked' : ''}> Shown on the website</label>`;
@@ -123,6 +126,13 @@
         ${field('Description', `<textarea class="field" data-f="description" rows="3" placeholder="What is inside the book">${esc(d.description)}</textarea>`)}
         <div class="pn-grid2">${field('The book (PDF)', upload('file', '.pdf,application/pdf', 'Upload PDF', d.file), 'Or a link to the book on another site (https://…).')}${field('Cover picture', upload('cover', 'image/*', 'Upload', d.cover))}</div>
         ${d.cover ? `<img class="pn-cover-prev" src="${esc(d.cover)}" alt="">` : ''}`;
+    } else if (kind === 'news') {
+      body = `${field('Title *', input(kind, 'title', d.title, 'e.g. New Speaking topics for January'))}
+        <div class="pn-grid2">${field('Summary', `<textarea class="field" data-f="summary" rows="3" placeholder="One or two sentences shown on the card">${esc(d.summary)}</textarea>`)}${field('Cover picture (optional)', upload('cover', 'image/*', 'Upload', d.cover))}</div>
+        <div class="pn-grid2">${field('What it is', `<select class="field" data-f="passage">${['', 'Passage 1', 'Passage 2', 'Passage 3'].map((x) => `<option value="${x}"${d.passage === x ? ' selected' : ''}>${x ? 'Reading ' + x : 'News (a post)'}</option>`).join('')}</select>`, 'A Reading passage appears under “New Passages”.')}${field('Source (optional)', input(kind, 'source', d.source, 'e.g. @ieltsxuz'))}</div>
+        ${field('Text *', `<textarea class="field pn-mono" data-f="content" rows="14" placeholder="## What is new&#10;Write the news here …">${esc(d.content)}</textarea>`,
+          'Formatting: <code>## Heading</code> · <code>- bullet</code> · <code>1. numbered</code> · <code>&gt; quote</code> · <code>**bold**</code> · <code>*italic*</code> · <code>[text](/link)</code> · <code>![](picture address)</code>')}
+        ${field('Vocabulary (optional)', `<textarea class="field pn-mono" data-f="vocab" rows="8" placeholder="thrive (verb) | grow or develop well | gullab-yashnamoq | creatures that **thrive** in cities">${esc(d.vocab)}</textarea>`, 'One word per line: <code>word (part of speech) | meaning | Uzbek | example</code>')}`;
     } else if (kind === 'grammar') {
       body = `${field('Title *', input(kind, 'title', d.title, 'e.g. Present Perfect vs Past Simple'))}
         ${field('Summary', `<textarea class="field" data-f="summary" rows="2" placeholder="One or two sentences shown on the card">${esc(d.summary)}</textarea>`)}

@@ -495,7 +495,7 @@ server.listen(0, async () => {
         const c = code('design-src/' + id + '.js'); assert.ok(c.includes("defineFx('" + id + "'"));
         const fps = (c.match(/fps:\s*(\d+)/) || [])[1]; assert.ok(id === 'cosmic' || (fps && Number(fps) <= 30), id + ': at most 30 frames a second');
       }
-      for (const d of ['reading-src', 'listening-src', 'speaking-src', 'writing-src']) assert.equal(code('middleware.js').split(d).length, 3, d + ': private on Vercel (the matcher and the check)');
+      for (const d of ['reading-src', 'listening-src', 'speaking-src', 'writing-src', 'news-src']) assert.equal(code('middleware.js').split(d).length, 3, d + ': private on Vercel (the matcher and the check)');
       assert.ok(/design-src/.test(code('middleware.js')) && /design-src\/\*\*/.test(code('vercel.json')), 'design-src: private on Vercel, but in the function');
       ok('moving designs: one loop, at most 30 fps, asleep when hidden, no backdrop blur, art and animations outside the public file');
     }
@@ -1834,7 +1834,7 @@ server.listen(0, async () => {
     {
       assert.ok([403, 404].includes((await call('GET', '/sidebar.js')).status), 'the server module is private');
       let r = await call('GET', '/api/sidebar'); assert.equal(r.status, 200); assert.equal(r.json.managed, false, 'nothing saved: the pages keep their own menu');
-      assert.ok(r.json.items.some((i) => i.key === 'predictions') && r.json.items.length === 19, 'the built-in items, with Videos, Books, Grammar');
+      assert.ok(r.json.items.some((i) => i.key === 'predictions') && r.json.items.length === 21, 'the built-in items, with Home, News & Updates, Videos, Books, Grammar');
       assert.equal((await call('GET', '/api/admin/sidebar')).status, 401); assert.equal((await call('GET', '/api/admin/sidebar', { jar: user })).status, 403);
       const sb = (await call('GET', '/api/admin/sidebar', { jar: boss })).json.sidebar;
       sb.groups.push({ id: 'g-0a1b2c3d', title: 'Courses' });
@@ -2230,6 +2230,38 @@ server.listen(0, async () => {
       const side = (await call('GET', '/api/sidebar')).json.items.map((x) => x.key);
       assert.ok(['videos', 'books', 'grammar'].every((k) => side.includes(k)), 'the menu has Videos, Books, Grammar');
       ok('Videos / Books / Grammar pages, Settings music, sidebar items; panels.js is not downloadable');
+
+      // News & Updates (news-feed.js): posts of the admin, new passages without questions, the plan is checked for every text
+      {
+        assert.equal((await call('GET', '/news-feed.js')).status, 404); assert.ok((await call('GET', '/news')).text.includes('id="news-root"'));
+        assert.equal((await save('news', { title: 'Empty' })).status, 400, 'a post needs its text');
+        const n1 = (await save('news', { title: 'January topics', summary: 'Soon', content: '## New\n- one\n[bad](javascript:alert(1)) <script>x</script> [ok](/news)' })).json.item;
+        const n2 = (await save('news', { title: 'For Max', summary: 'Short', content: 'the secret text', plan: 'max' })).json.item;
+        const list = (await call('GET', '/api/news')).json; const raw = JSON.stringify(list);
+        assert.ok(list.news.some((x) => x.id === n1.id) && list.news.find((x) => x.id === n2.id).locked && !raw.includes('secret text'));
+        assert.ok(list.passages.length > 5 && list.passages.length <= 60 + require('../news-src').LIST.length + 2 && !raw.includes('"questions"') && list.news.some((x) => x.kind === 'day') && list.topics.some((x) => x.skill === 'speaking') && list.topics.some((x) => x.skill === 'writing'));
+        const h = (await call('GET', '/api/news/' + n1.id)).json.item.html; assert.ok(h.includes('<h2>New</h2>') && h.includes('href="/news"') && !h.includes('<script') && !h.includes('javascript:'), h);
+        let x = await call('GET', '/api/news/' + n2.id, { jar: freeU.j }); assert.equal(x.status, 403); assert.ok(!x.text.includes('secret text')); assert.equal((await call('GET', '/api/news/' + n2.id)).status, 401);
+        assert.ok((await call('GET', '/api/news/' + n2.id, { jar: maxP.j })).json.item.html.includes('the secret text'));
+        const shut = (await call('GET', '/api/materials?type=reading&mode=part')).json.items.find((m) => m.locked && !/^pre/i.test(m.pack)); assert.ok(shut, 'a locked Reading passage'); x = await call('GET', '/api/news/p-' + shut.id); assert.equal(x.status, 401); assert.ok(!x.json.item.text && !x.json.item.html, 'a locked passage: only its name');
+        const all = (await call('GET', '/api/news', { jar: maxP.j })).json, free = all.passages.find((p) => !p.locked && p.id.startsWith('p-')); x = await call('GET', '/api/news/' + free.id, { jar: maxP.j });
+        assert.ok(x.status === 200 && x.json.item.html.length > 800 && !/"answer"|"questions"|"explanation/i.test(x.text), 'the text of the passage, no questions and no answers');
+        const top = all.topics.find((t) => !t.locked); assert.ok((await call('GET', '/api/news/' + top.id, { jar: maxP.j })).json.item.html.includes('times</span>'));
+        // the built-in passages (news-src): added once, open to everybody, each with its picture, 10 words or more and an example for every word
+        const NS = require('../news-src'); const inPanel = (await call('GET', '/api/admin/panels/news', { jar: boss })).json.items.filter((i) => i.passage);
+        assert.equal((await call('GET', '/news-src/own.js')).status, 404); assert.equal(inPanel.length, NS.LIST.length); assert.equal(new Set(NS.LIST.map((t) => t.key)).size, NS.LIST.length);
+        for (const i of inPanel) {
+          const rows = i.vocab.split('\n').map((l) => l.split(' | ')); assert.ok(rows.length >= 10 && rows.every((c) => c.length === 4 && c.every(Boolean)), i.title + ': vocabulary');
+          assert.ok(!i.cover || fs.existsSync(path.join(__dirname, '..', i.cover)), i.cover);
+        }
+        const bird = list.passages.find((p) => p.title === 'Birds in the City'); x = await call('GET', '/api/news/' + bird.id);
+        assert.ok(x.json.item.words === 22 && x.json.item.html.includes('Vocabulary &amp; Collocations') && x.json.item.html.includes('Source: @FOZILBEK_IELTS') && bird.chip === 'Q14–26');
+        assert.equal((await call('GET', '/api/news/n-00000000')).status, 404); assert.ok(['home', 'news'].every((k) => side.includes(k)), 'the menu has Home and News & Updates');
+        // a menu saved before these two existed gets them at its top
+        const sbm = require('../sidebar'); const old = sbm.normalize({ groups: [{ id: 'tools', title: 'Tools' }], items: [{ key: 'settings', group: 'tools' }] });
+        assert.equal(old.groups[0].id, 'main'); assert.deepEqual(old.items.filter((i) => i.group === 'main').map((i) => i.key), ['home', 'news']);
+      }
+      ok('News & Updates: posts, new passages without questions, daily list, most asked topics; locked texts stay on the server; Home and News in the menu');
 
       // Reading: paragraph letters, the line under the title, flow-charts typed with arrows or kept as old single questions
       const { buildExamHtml } = require('../reading-exam');
