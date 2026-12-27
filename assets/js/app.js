@@ -1073,7 +1073,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
         let filterBar = null;
         let searchQuery = '';
         let currentPage = 1;
-        const perPage = 6;
+        const perPage = 16;   // 4 rows of 4 cards (the columns: assets/css/ix-unified.css)
 
         // ---------- DOM REFS ----------
         const grid = document.getElementById('card-grid');
@@ -1250,7 +1250,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
         function addAdminCards() {
             // grey placeholder cards until the list is here (a list seen a moment ago is drawn at once: IELTSX.cachedJson)
             var g0 = document.getElementById('card-grid');
-            if (g0 && !g0.children.length) g0.innerHTML = IELTSX.skeletonCards(6);
+            if (g0 && !g0.children.length) g0.innerHTML = IELTSX.skeletonCards(16);
             return new Promise(function (resolve) {
                 IELTSX.cachedJson('/api/materials?type=listening&mode=part', function (d, first) {
                     applyAdminCards(d);
@@ -1579,7 +1579,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
         let filterBar = null;
         let searchQuery = '';
         let currentPage = 1;
-        const perPage = 6;
+        const perPage = 16;   // 4 rows of 4 cards (the columns: assets/css/ix-unified.css)
 
         // ---------- DOM REFS ----------
         const grid = document.getElementById('card-grid');
@@ -1807,7 +1807,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
         var inited = false;
         function addAdminCards() {
             // grey placeholder cards until the list is here (a list seen a moment ago is drawn at once: IELTSX.cachedJson)
-            if (grid && !grid.children.length) grid.innerHTML = IELTSX.skeletonCards(6);
+            if (grid && !grid.children.length) grid.innerHTML = IELTSX.skeletonCards(16);
             return new Promise(function (resolve) {
                 IELTSX.cachedJson('/api/materials?type=reading&mode=part', function (d, first) {
                     applyAdminCards(d);
@@ -1860,7 +1860,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
 
         // ─── Render ───
         let currentPage = 1;
-        const perPage = 6;
+        const perPage = 16;   // 4 rows of 4 cards (the columns: assets/css/ix-unified.css)
 
         let filterBar = null;
 
@@ -1877,7 +1877,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
         }
 
         function renderCards() {
-            if (speakingLoading && !topicsData.length) { document.getElementById('cardsGrid').innerHTML = IELTSX.skeletonCards(6); return; }
+            if (speakingLoading && !topicsData.length) { document.getElementById('cardsGrid').innerHTML = IELTSX.skeletonCards(16); return; }
             const filtered = getFilteredData();
             const total = filtered.length;
             const totalPages = Math.ceil(total / perPage) || 1;
@@ -2022,7 +2022,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
 
         // ─── Render ───
         let currentPage = 1;
-        const perPage = 6;
+        const perPage = 16;   // 4 rows of 4 cards (the columns: assets/css/ix-unified.css)
 
         let filterBar = null;
 
@@ -2040,7 +2040,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
         }
 
         function renderCards() {
-            if (writingLoading && !writingData.length) { document.getElementById('cardsGrid').innerHTML = IELTSX.skeletonCards(6); return; }
+            if (writingLoading && !writingData.length) { document.getElementById('cardsGrid').innerHTML = IELTSX.skeletonCards(16); return; }
             const filtered = getFilteredData();
             const total = filtered.length;
             const totalPages = Math.ceil(total / perPage) || 1;

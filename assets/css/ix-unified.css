@@ -396,6 +396,14 @@ html.dark-mode .react-activity-calendar text { fill: hsl(var(--muted-foreground)
     #passagesPanel > div > div > div:last-child { display: flex; flex-wrap: nowrap; gap: 0.5rem; width: auto; justify-content: flex-end; }
 }
 
+/* ── 7b. PART PRACTICE: 16 cards on a page (perPage in assets/js/app.js), 4 in a row on a computer ── */
+@media (min-width: 1024px) {
+    #card-grid, #cardsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+    #card-grid, #cardsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+}
+
 /* ── 8. RESPONSIVE ──────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
     :root { --ix-page-pad: 1rem; }
