@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 7 · Full Test 6',
   key: 'volume_7_test', no: 6,
-  finish: '/full-tests/reading/volume-7',
+  finish: '/full/reading/volume-7',
   passages: [
     { title: "Reef fish study", subtitle: "Tom Holmes examines the relationship between size and survival in fish on Australia’s Great Barrier Reef", text: `
 It is a widely held belief among those who study animals that larger size conveys some form of advantage throughout life. The idea that certain body characteristics may influence a prey’s ability to survive when being attacked by a predator has received considerable attention in the past, and has been applied to a wide range of both animals and habitats. Body size, weight, growth rate, overall condition, sensory development and escape speed have all been linked to survival. Of these, body size has received the most attention from researchers, which has subsequently led to the development of a number of theories on how this characteristic may influence the predator-prey relationship. One of the most popular of these is known as the ‘bigger is better’ hypothesis. This theory predicts that larger body size should increase an individual’s ability to escape from a predator due to the characteristics associated with this, such as overall strength and visual development. Bigger is thought to be better, but is this always the case?

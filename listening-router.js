@@ -3,7 +3,7 @@
    listening-router.js -- ONE router for every Listening test that is made in the admin panel (same idea as reading-router.js).
    The page is generated on every visit from the saved test, on the new listening engine (listening/js/listening.js + .css).
 
-   Addresses:
+   The student sees /listening/?id=<id> (test-links.js). Inner addresses:
      /exam/listening/<id>     canonical, always works
      /sections/test-<N>       numbered after the hand-made ones (test-1 ... test-4), so the first admin test is test-5
    N is stored in the test (data.no) when it is created and never changes.

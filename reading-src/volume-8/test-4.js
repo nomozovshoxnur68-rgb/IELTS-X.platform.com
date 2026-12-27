@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 8 · Full Test 4',
   key: 'volume_8_test', no: 4,
-  finish: '/full-tests/reading/volume-8',
+  finish: '/full/reading/volume-8',
   passages: [
     { title: "The Pixar Story", subtitle: "The animation studio Pixar has experienced a number of challenges in its short history", lettered: true, text: `
 A Between 2000 and 2005, under former Chief Executive Officer (CEO) Michael D. Eisner, the Walt Disney Company set its shareholder meetings in a series of cold-weather cities during cold-weather months. Many suspected that this had been done to discourage attendance by the company’s increasingly restless shareholders. In 2006, however, there was no need for such measures. In October 2005, Chief Operating Officer Robert Iger had replaced Eisner as CEO. On taking charge, Iger quickly carried out a bold move, negotiating a buyout of Pixar Animation Studios. Although the price was high, the acquisition proved to be overwhelmingly popular.

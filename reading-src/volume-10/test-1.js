@@ -4,7 +4,7 @@ module.exports = {
   title: 'Volume 10 · Full Test 1',
   key: 'volume_10_test',
   no: 1,
-  finish: '/full-tests/reading/volume-10',
+  finish: '/full/reading/volume-10',
   passages: [
     { title: 'The Formation of Continents and the Evolution of Species', lettered: true, text: `
 A The fact that there was once a Pangean supercontinent, a Panthalassa Ocean, and a Tethys Ocean, has profound implications for the evolution of multicellular life on Earth. These considerations were unknown to the scientists of the 19th century - making their scientific deductions even more remarkable. Quite independently of each other, Charles Darwin and his young contemporary Alfred Russel Wallace reached the conclusion that life had evolved by natural selection. Wallace later wrote in My Life of his own inspiration.

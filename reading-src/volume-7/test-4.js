@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 7 · Full Test 4',
   key: 'volume_7_test', no: 4,
-  finish: '/full-tests/reading/volume-7',
+  finish: '/full/reading/volume-7',
   passages: [
     { title: "The development of plastics", text: `
 The first plastics were developed as a substitute for natural rubber. Chemically, rubber is a polymer – a compound containing large molecules that are formed by the bonding of many smaller, simpler units, repeated over and over again. The same bonding principle – polymerization – is the basis of the creation of a huge range of plastics by the chemical industry.

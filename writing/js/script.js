@@ -48,7 +48,7 @@
 
   const CONFIG = {
     exam: null,                       // DEMO_EXAM or the admin test, set by loadExam()
-    testsPage: '/part/practice/writing',
+    testsPage: '/practice/writing',
     supportEmail: 'support@ieltsx.com',
     ai: { endpoint: '/api/ai/writing', timeoutMs: 70000, retries: 1 },
   };
@@ -549,7 +549,7 @@
     html += `<p class="ai-note">This band is an estimate from AI to help you practise, not an official IELTS score.${q && q.limit !== null ? ` AI checks left this month: ${q.remaining} of ${q.limit}.` : ''}</p>`;
     // every check is kept on the account (ai-store.js on the server): it opens again from the Performance page on any device
     const saved = results.map((r, i) => ({ id: r.reportId, i })).filter((x) => x.id);
-    if (saved.length) html += `<p class="ai-note">Saved to your account. Open it again any time in the AI feedback archive: ${saved.map((x) => `<a href="/study/Tools/Performance#ai-report=${encodeURIComponent(x.id)}">${saved.length > 1 ? 'Part ' + (x.i + 1) : 'open the feedback'}</a>`).join(' · ')}.</p>`;
+    if (saved.length) html += `<p class="ai-note">Saved to your account. Open it again any time in the AI feedback archive: ${saved.map((x) => `<a href="/performance#ai-report=${encodeURIComponent(x.id)}">${saved.length > 1 ? 'Part ' + (x.i + 1) : 'open the feedback'}</a>`).join(' · ')}.</p>`;
     html += `<div class="res-actions">
       <button class="btn-outline" id="reportIssueBtn">Report Issue</button>
       <button class="btn-outline" id="reviewBtn">Review Mistakes</button>

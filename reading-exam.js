@@ -378,7 +378,7 @@ function buildExamHtml(material, templates) {
     + 'const PASSAGES = ' + json(b.PASSAGES) + ';\n'
     + 'const VOCABULARY_DATA = ' + json(b.VOCAB) + ';\n'
     + 'const READING_EXPLANATIONS = ' + json(b.expl) + ';\n'
-    + 'return { STORAGE_KEY: STORAGE_KEY, QTOTAL: QTOTAL, PONLY: PONLY, MINUTES: ' + b.minutes + ', FINISH_URL: ' + JSON.stringify(b.full ? tpl.finish || '/full-tests/reading/' : '/part/practice/reading') + ', SECTIONS: SECTIONS, PASSAGES: PASSAGES, VOCABULARY_DATA: VOCABULARY_DATA,\n'
+    + 'return { STORAGE_KEY: STORAGE_KEY, QTOTAL: QTOTAL, PONLY: PONLY, MINUTES: ' + b.minutes + ', FINISH_URL: ' + JSON.stringify(b.full ? tpl.finish || '/full/reading' : '/practice/passages') + ', SECTIONS: SECTIONS, PASSAGES: PASSAGES, VOCABULARY_DATA: VOCABULARY_DATA,\n'
     + '         READING_EXPLANATIONS: READING_EXPLANATIONS };\n})();\n';
   let html = String(template);
   const start = html.indexOf('window.READING_TEST = (function');

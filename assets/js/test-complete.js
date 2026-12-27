@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  var path = decodeURIComponent(location.pathname).replace(/\/index(\.html)?$/, '/');
+  var path = decodeURIComponent(window.IX_PAGE || location.pathname).replace(/\/index(\.html)?$/, '/');
   // tests made in the admin panel can also live at /exam/<skill>/<id> (every Full Listening test does)
   var exam = /^\/exam\/(reading|listening)(?:-part|-full)?\//.exec(path);
   // clean URLs (no .html in the address bar): keep the stored key identical to the real file name

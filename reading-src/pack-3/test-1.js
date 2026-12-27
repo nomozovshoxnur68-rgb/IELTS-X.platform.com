@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Pack 3 · Full Test 1',
   key: 'pack_3_test', no: 1,
-  finish: '/full-tests/reading/pack-3',
+  finish: '/full/reading/pack-3',
   passages: [
     { title: "The Olmec and their great stone heads", text: `
 The Olmec civilisation thrived in what is today eastern Mexico, along the coast of the Gulf of Mexico, from 1200 to 400 BC. The Olmec was the first major culture in Mesoamerica, a geographical area including Mexico and Central America. As in many ancient societies, the majority of the Olmec population laboured in the fields producing crops, while some spent their days fishing in the rivers. But the Olmec also developed cities – powerful population centres with political and cultural significance and influence – as early as 1200 BC. They were great traders who maintained contacts with other societies in the area. They traded their finely made masks and small statues, in return for materials such as semi-precious stones, crocodile skins, sea shells, sharks’ teeth, and brightly coloured feathers, as well as basic necessities like salt. Their skill as traders helped spread their culture to different contemporary civilisations and to several later related civilisations such as the Aztecs and the Maya.

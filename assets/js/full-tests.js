@@ -2,8 +2,8 @@
  * IELTSX — Full Tests pages (assets/js/full-tests.js)
  *
  * One controller for all of:
- *   /full-tests/listening/   /full-tests/reading/   /full-tests/writing/   /full-tests/speaking/     (list of packs)
- *   /full-tests/<skill>/<pack>                                                                        (tests of one pack)
+ *   /full/listening   /full/reading   /full/writing   /full/speaking     (list of packs)
+ *   /full/<skill>/<pack>                                                                        (tests of one pack)
  *
  * The catalog comes from assets/js/full-tests-data.js. Tests added in the Admin panel
  * (GET /api/materials?type=<skill>) are merged in by their "pack" name.
@@ -20,8 +20,8 @@
     var VIEW = root.getAttribute('data-view') || 'list';
     var skills = DATA.skills;
 
-    // pack pages share one HTML file, so the skill/pack come from the address: /full-tests/<skill>/<pack>
-    var pathParts = location.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+    // pack pages share one HTML file, so the skill/pack come from the address: /full/<skill>/<pack>
+    var pathParts = location.pathname.replace(/^\/full\/(reading|listening|writing|speaking)(?=\/|$)/i, '/full-tests/$1').replace(/\/+$/, '').split('/').filter(Boolean);
     // fallback that needs no routing at all:  /full-tests/pack?skill=reading&pack=volume-8
     if (VIEW === 'pack' && pathParts[1] === 'pack' && window.URLSearchParams) {
         var q = new URLSearchParams(location.search);
@@ -249,8 +249,8 @@
             accessBadge(p.rule) + '</div>' +
             '<p class="ft-pack-desc">' + esc(p.description) + '</p>' +
             '<div class="ft-pack-foot"><span class="ft-count">' + ICON.list + plural(n, 'test') + '</span>' +
-            (p.open ? '<a class="ft-btn ft-btn-outline" href="/full-tests/' + esc(SKILL) + '/' + esc(p.slug) + '">View Tests ' + ICON.right + '</a>'
-                : getAccess(A.priceUrl(p.rule, '/full-tests/' + SKILL + '/' + p.slug))) + '</div>' +
+            (p.open ? '<a class="ft-btn ft-btn-outline" href="/full/' + esc(SKILL) + '/' + esc(p.slug) + '">View Tests ' + ICON.right + '</a>'
+                : getAccess(A.priceUrl(p.rule, '/full/' + SKILL + '/' + p.slug))) + '</div>' +
             '</article>';
     }
 
@@ -312,12 +312,12 @@
     function renderPack(packs) {
         var pack = packs.filter(function (p) { return p.slug === packSlug || slugify(p.title) === packSlug; })[0];
         if (!pack) {
-            setCrumbs([{ label: 'Home', href: '/dashboard' }, { label: info.crumb, href: '/full-tests/' + SKILL + '/' }, { label: 'Not found' }]);
-            root.innerHTML = '<div class="ft-wrap">' + notFound('This pack does not exist.', '/full-tests/' + SKILL + '/') + '</div>';
+            setCrumbs([{ label: 'Home', href: '/dashboard' }, { label: info.crumb, href: '/full/' + SKILL }, { label: 'Not found' }]);
+            root.innerHTML = '<div class="ft-wrap">' + notFound('This pack does not exist.', '/full/' + SKILL) + '</div>';
             return;
         }
         document.title = 'IELTSX — ' + pack.title + ' · ' + info.crumb;
-        setCrumbs([{ label: 'Home', href: '/dashboard' }, { label: info.crumb, href: '/full-tests/' + SKILL + '/' }, { label: pack.title }]);
+        setCrumbs([{ label: 'Home', href: '/dashboard' }, { label: info.crumb, href: '/full/' + SKILL }, { label: pack.title }]);
 
         var done = doneSet();
         pack.tests.forEach(function (t) { t.done = isDone(t, done); });

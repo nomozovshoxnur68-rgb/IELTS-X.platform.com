@@ -4,7 +4,7 @@ module.exports = {
   title: 'Volume 10 · Full Test 8',
   key: 'volume_10_test',
   no: 8,
-  finish: '/full-tests/reading/volume-10',
+  finish: '/full/reading/volume-10',
   passages: [
     { title: 'The Life of Louis Braille', subtitle: 'Teacher and advocate for the blind, Louis Braille designed the coding system, based on patterns of raised dots, by which the blind can read through touch', text: `
 Louis Braille was born in Coupvray, France on January 4, 1809, the only child of Louis and Constance Braille. His father made leather saddles and harnesses for farmers in the area. At the age of three, while playing in his father’s shop, young Louis was struck in the eye by a tool. Within weeks of the accident, the infection that had developed in his eyes took away his sight completely. Although there were few options for blind people at that time, Braille’s parents wanted their son to be educated. He attended school in their village with sighted children and followed the lessons through listening alone. He was an excellent student, mostly because of his exceptional memory.

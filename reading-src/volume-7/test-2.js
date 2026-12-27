@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 7 · Full Test 2',
   key: 'volume_7_test', no: 2,
-  finish: '/full-tests/reading/volume-7',
+  finish: '/full/reading/volume-7',
   passages: [
     { title: "Wood: a valuable resource in New Zealand’s economy", text: `
 During the settlement of New Zealand by European immigrants, natural timbers played a major role. Wood was easily accessible and relatively cheap. A tradition of wooden houses arose, supported by the recognition that they were less likely to collapse suddenly during earthquakes, a not infrequent event in this part of the world. But in addition to demand from the domestic market, there was also a demand for forest products from overseas.

@@ -3,7 +3,7 @@
  * Built-in Reading Part practice tests (one passage each), written from the PDFs (October 2026).
  *
  * They are not pages. The server adds each of them ONCE to the admin panel (Admin → Reading · Part practice) as an
- * ordinary test: its card is on /part/practice/reading and it opens at /pessages/test-N like every admin test. From then
+ * ordinary test: its card is on /practice/passages and it opens at /pessages/test-N like every admin test. From then
  * on the copy in the admin panel IS the test – edit, lock, hide or remove it there. Changing a file here later does not
  * change that copy, and a test removed in the panel is not added again (seedReadingParts() in server.js remembers the keys).
  * A new file here (and its line in LIST) is added on the next start.

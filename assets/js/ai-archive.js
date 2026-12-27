@@ -56,7 +56,7 @@
     if (ui.signedOut) body = `<div class="ixa-empty"><a href="/login?next=${encodeURIComponent(location.pathname)}">Sign in</a> to keep every AI feedback on your account.</div>`;
     else if (ui.error && !ui.items.length) body = `<div class="ixa-empty">${esc(ui.error)} <button type="button" class="ixa-btn" data-ixa="retry">Try again</button></div>`;
     else if (ui.loading && !ui.items.length) body = '<div class="ixa-list"><div class="ixa-skel"></div><div class="ixa-skel"></div><div class="ixa-skel"></div></div>';
-    else if (!ui.items.length) body = `<div class="ixa-empty">No AI feedback here yet. Finish a <a href="/part/practice/writing">writing</a> or <a href="/part/practice/speaking">speaking</a> test and it is kept here.</div>`;
+    else if (!ui.items.length) body = `<div class="ixa-empty">No AI feedback here yet. Finish a <a href="/practice/writing">writing</a> or <a href="/practice/speaking">speaking</a> test and it is kept here.</div>`;
     else body = `<div class="ixa-list">${ui.items.map(rowHtml).join('')}</div>` + (ui.next ? `<div class="ixa-more"><button type="button" class="ixa-btn" data-ixa="more" ${ui.loading ? 'disabled' : ''}>${ui.loading ? 'Loading…' : 'Load more'}</button></div>` : '');
     mount.innerHTML = `<div class="ixa-head"><div><h2>AI feedback archive</h2><p class="pf-note pf-sub">Every writing and speaking check, with its comments, corrections and model answers.</p></div><div class="pf-seg" role="group" aria-label="Show">${seg}</div></div>${body}`;
   }

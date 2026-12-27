@@ -4,7 +4,7 @@ module.exports = {
   title: 'Volume 10 · Full Test 7',
   key: 'volume_10_test',
   no: 7,
-  finish: '/full-tests/reading/volume-10',
+  finish: '/full/reading/volume-10',
   passages: [
     { title: 'Minds of their own', subtitle: 'Virginia Morell explains why animals are smarter than you think', text: `
 In 1977, Irene Pepperberg, a recent graduate of Harvard University, brought a one-year-old African gray parrot named Alex into her laboratory to start teaching him to reproduce the sounds of the English language. ‘I thought if he eventually learned to communicate, I could ask him questions about how he sees the world.’

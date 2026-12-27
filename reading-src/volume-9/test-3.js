@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 9 · Full Test 3',
   key: 'volume_9_test', no: 3,
-  finish: '/full-tests/reading/volume-9',
+  finish: '/full/reading/volume-9',
   passages: [
     {
       title: "New Understanding of Giraffes in the Wild",

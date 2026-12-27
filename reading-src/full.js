@@ -3,7 +3,7 @@
  * Built-in FULL Reading tests (three passages, 40 questions), written from the PDFs.
  *
  * They are not pages. The server adds each of them ONCE to the admin panel (Admin → Reading · Full tests) as an ordinary
- * test: it is listed in its pack on /full-tests/reading and opens at /full-tests/reading/<slug> (test-v7-1, test-p3-2 …).
+ * test: it is listed in its pack on /full/reading and opens at /full/reading<slug> (test-v7-1, test-p3-2 …).
  * From then on the copy in the admin panel IS the test – edit, lock, hide or remove it there. Changing a source file later
  * does not change that copy, and a test removed in the panel is not added again (seedBuiltinTests() in server.js).
  *

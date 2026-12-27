@@ -4,7 +4,7 @@
  *
  *   node scripts/build-packs.js        (also:  npm run build:packs)
  *
- * Why: /full-tests/reading/pack-1 used to exist only as a rewrite rule (server.js / vercel.json). On any host that
+ * Why: /full/reading/pack-1 used to exist only as a rewrite rule (server.js / vercel.json). On any host that
  * does not run that rule (static hosting, Live Server, a rule that did not load) it showed the 404 page. Now every pack
  * in assets/js/full-tests-data.js also has  full-tests/<skill>/<pack>/index.html , so the link works everywhere.
  * Run it again after you add a pack to full-tests-data.js. (Packs created in the Admin panel keep using the rewrite.)

@@ -13,7 +13,7 @@
     style.textContent = 'html.ix-gating body{visibility:hidden!important}';
     document.head.appendChild(style);
     function show() { root.classList.remove('ix-gating'); if (style.parentNode) style.parentNode.removeChild(style); }
-    var path = location.pathname;
+    var path = window.IX_PAGE || location.pathname;
     var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); show(); }, 3000);   // the server and the Vercel middleware refuse the page itself; this is only the friendly redirect
     // ?page=, not ?path=: on Vercel the "/api/:path*" rewrite adds its own "path" to the query string

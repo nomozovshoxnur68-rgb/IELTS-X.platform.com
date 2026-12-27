@@ -4,7 +4,7 @@ module.exports = {
   title: 'Volume 10 · Full Test 3',
   key: 'volume_10_test',
   no: 3,
-  finish: '/full-tests/reading/volume-10',
+  finish: '/full/reading/volume-10',
   passages: [
     { title: 'Sleep Study on Modern-Day Hunter-Gatherers Dispels Popular Notions', lettered: true, text: `
 A The sleep troubles common in modern life have long been blamed on our industrial society, from the city lights, long work hours and commutes, to caffeine and the Internet. Sleep researchers often look back on a time when humans were able to get more rest by sleeping and waking to the rhythms of the sun. It turns out that this may not be quite right. In fact, our ancestors may not have been getting the recommended eight hours of sleep, either.

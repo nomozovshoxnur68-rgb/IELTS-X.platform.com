@@ -189,7 +189,7 @@ function set(id, text) { const el = document.getElementById(id); if (el) el.text
     set('st-time-sub', results[0] ? 'last test ' + ago(results[0].createdAt) : ' ');
     if (!list) return;
     if (!results.length) {
-        list.innerHTML = '<div class="acc-empty">No finished tests yet. <a href="/part/practice/reading">Try a Reading passage</a> or <a href="/part/practice/listening">a Listening section</a>.</div>';
+        list.innerHTML = '<div class="acc-empty">No finished tests yet. <a href="/practice/passages">Try a Reading passage</a> or <a href="/practice/sections">a Listening section</a>.</div>';
         return;
     }
     list.innerHTML = results.slice(0, 5).map((r) => {

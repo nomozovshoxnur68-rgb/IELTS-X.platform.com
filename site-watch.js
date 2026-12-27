@@ -38,8 +38,8 @@ const DEFAULTS = {
 };
 /* the pages and answers opened on every run (path, name, kind) */
 const PROBES = [
-  ['/', 'Home', 'page'], ['/part/practice/reading', 'Reading · Part practice', 'page'], ['/part/practice/listening', 'Listening · Part practice', 'page'],
-  ['/part/practice/writing', 'Writing · Part practice', 'page'], ['/full-tests/reading/', 'Full tests · Reading', 'page'], ['/Predictions', 'Predictions', 'page'],
+  ['/', 'Home', 'page'], ['/practice/passages', 'Reading · Part practice', 'page'], ['/practice/sections', 'Listening · Part practice', 'page'],
+  ['/practice/writing', 'Writing · Part practice', 'page'], ['/full/reading', 'Full tests · Reading', 'page'], ['/Predictions', 'Predictions', 'page'],
   ['/Mock%20tests', 'Mock tests', 'page'], ['/Price', 'Price', 'page'], ['/login', 'Sign in', 'page'],
   ['/api/plans', 'Plans (API)', 'api'], ['/api/materials?type=reading&mode=part', 'Reading cards (API)', 'api'], ['/api/materials?type=listening&mode=part', 'Listening cards (API)', 'api'],
   ['/api/predictions', 'Predictions (API)', 'api'], ['/api/sidebar', 'Menu (API)', 'api'], ['/api/branding', 'Logo (API)', 'api']

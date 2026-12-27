@@ -1320,7 +1320,7 @@ function unlockResults(){goToStage('results');renderResults();}
 /* 'Finish' on the results screen: this attempt is done (the result is already saved), so go back to the list the test came from */
 function finishAndLeave(){
   var url=CFG.finishUrl;
-  if(!url){var p=location.pathname;url=(/^\/(full-tests\/listening|listening)\//i.test(p)||CFG.label)?'/full-tests/listening/':'/part/practice/listening';}
+  if(!url){var p=window.IX_PAGE||location.pathname;url=(/^\/(full-tests\/listening|listening|exam\/listening)\//i.test(p)||CFG.label)?'/full/listening':'/practice/sections';}
   window.__cdiIntentionalReload=true;wipeSession();location.href=url;
 }
 function resetExam(){

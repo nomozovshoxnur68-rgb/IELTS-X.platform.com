@@ -12,7 +12,7 @@
  *   module.exports = {
  *     out: 'full-tests/reading/test-v9-1.html',       // the page that is written
  *     title: 'Volume 9 · Full Test 1', no: 1,          // name on the start card; number on the certificate
- *     finish: '/full-tests/reading/volume-9',          // where "Finish" goes
+ *     finish: '/full/reading/volume-9',          // where "Finish" goes
  *     passages: [ { title: 'The Baobabs of Madagascar', text: `…paragraphs, one per blank line…` }, … ],
  *     groups: [
  *       { p: 1, type: 'tfng', items: [ { q: 'All of the species…', a: 'FALSE', en: 'Explanation "quoted words"', uz: 'Izoh' } ] },
@@ -193,7 +193,7 @@ function build(spec, file) {
     + 'const PASSAGES = ' + json(PASSAGES) + ';\n'
     + 'const VOCABULARY_DATA = ' + json(VOCAB) + ';\n'
     + 'const READING_EXPLANATIONS = ' + json(EXPL) + ';\n'
-    + 'return { STORAGE_KEY: STORAGE_KEY, QTOTAL: ' + n + ', MINUTES: ' + (spec.minutes || 60) + ', FINISH_URL: ' + JSON.stringify(spec.finish || '/full-tests/reading/') + ',\n'
+    + 'return { STORAGE_KEY: STORAGE_KEY, QTOTAL: ' + n + ', MINUTES: ' + (spec.minutes || 60) + ', FINISH_URL: ' + JSON.stringify(spec.finish || '/full/reading') + ',\n'
     + '         SECTIONS: SECTIONS, PASSAGES: PASSAGES, VOCABULARY_DATA: VOCABULARY_DATA, READING_EXPLANATIONS: READING_EXPLANATIONS };\n})();\n';
 
   let html = fs.readFileSync(path.join(ROOT, TEMPLATE), 'utf8');

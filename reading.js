@@ -203,9 +203,9 @@ function exFinish(){
   if((!url||url==='#') && window.READING_TEST && window.READING_TEST.FINISH_URL) url=window.READING_TEST.FINISH_URL;   /* set by the admin-made pages (reading-router.js) */
   if(!url||url==='#'){
     /* default: full reading tests go back to the Full Reading Tests window, practice passages to Reading Passages */
-    var p=location.pathname;
-    if(/\/full-tests\/reading\//i.test(p)) url='/full-tests/reading/';
-    else if(/\/pessages?\//i.test(p)) url='/part/practice/reading';
+    var p=window.IX_PAGE||location.pathname;
+    if(/\/full-tests\/reading\//i.test(p)) url='/full/reading';
+    else if(/\/pessages?\//i.test(p)) url='/practice/passages';
     else url='/';
   }
   location.href=url;

@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Pack 3 · Full Test 5',
   key: 'pack_3_test', no: 5,
-  finish: '/full-tests/reading/pack-3',
+  finish: '/full/reading/pack-3',
   passages: [
     { title: "Antonio Stradivari – violin maker supreme", text: `
 From the 1670s onwards, the violin maker Antonio Stradivari (1644-1737) successfully applied his inspired vision and enormous attention to detail to the artistic and commercial challenges of running an international high-art workshop from his base of operations in Cremona, Italy. The challenges of responding to the demands of the musical elite in Europe at the time would have been substantial, with all of the associated problems of transportation, communication, currency exchange, acquiring materials and sustaining a productive workshop at a high technical level.

@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 8 · Full Test 2',
   key: 'volume_8_test', no: 2,
-  finish: '/full-tests/reading/volume-8',
+  finish: '/full/reading/volume-8',
   passages: [
     { title: "Australia’s Cane Toad Problem", subtitle: "Australia’s attempt to control pests has itself become a pest", lettered: true, text: `
 A In the north of Australia there are many sugar cane plantations, which early in the 20th century were being damaged by a particular pest. This was a species of beetle whose larvae, the infant form of the beetle, live underground in the soil in the sugar cane fields. The sugar cane plants were weakened or died because their roots were eaten by the larvae. This had serious economic consequences for sugar cane farmers. Modern pesticides were not developed until the 1940s, so farmers had to use what was available at the time. Chemicals like arsenic and copper were used, but these were not only expensive but also stayed in the environment and were poisonous to people, plants and animals. It was generally acknowledged by government, farmers and scientists that cheaper and safer methods of pest control had to be found.

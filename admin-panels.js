@@ -219,7 +219,7 @@
             <td><input class="field" data-l="note" value="${esc(r.note)}" placeholder="e.g. new Telegram"></td>
             <td><button class="btn btn-sm btn-danger btn-icon" data-ln="del" data-i="${i}" type="button" title="Remove">✕</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">No links changed yet. Press “Add link”.</td></tr>'}
         </tbody></table></div>
-        <p class="muted sm" style="margin:12px 0 0">Examples: <code>https://t.me/sh7595</code> → <code>https://t.me/ieltsx_support</code> · <code>mailto:support@ieltsx.com</code> → <code>mailto:help@ielts-x.uz</code> · <code>/study/Tools/Articles</code> → <code>/blog</code>. The admin panel and <code>/api</code> addresses cannot be changed. Changes reach every visitor within about a minute.</p>
+        <p class="muted sm" style="margin:12px 0 0">Examples: <code>https://t.me/sh7595</code> → <code>https://t.me/ieltsx_support</code> · <code>mailto:support@ieltsx.com</code> → <code>mailto:help@ielts-x.uz</code> · <code>/articles</code> → <code>/blog</code>. The admin panel and <code>/api</code> addresses cannot be changed. Changes reach every visitor within about a minute.</p>
       </div>`;
   }
   function readLinks() {

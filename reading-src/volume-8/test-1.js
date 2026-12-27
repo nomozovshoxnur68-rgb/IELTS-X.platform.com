@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 8 · Full Test 1',
   key: 'volume_8_test', no: 1,
-  finish: '/full-tests/reading/volume-8',
+  finish: '/full/reading/volume-8',
   passages: [
     { title: "Steam across the water", subtitle: "A look at the early history of boats powered by steam", text: `
 During the 1600s, very early in the development of steam engines, inventive spirits like the Frenchman Denis Papin dreamed of – and experimented with – boats driven by steam, rather than by the wind or human effort, but many decades passed before those visions became reality.

@@ -56,7 +56,7 @@ function makeExists(root, ctx) {
     else if (/^\/(api|exam|test|premium-audio)(\/|$)/i.test(urlPath) || /^\/test(\.html)?$/i.test(urlPath)) ok = true;
     // the logo and the icon chosen in Admin -> Logo, sent by the server (and vercel.json) at fixed addresses
     else if (/^\/(favicon\.ico|favicon\.png|icon\.png|apple-touch-icon(?:-precomposed)?\.png|logo\.png)$/i.test(urlPath)) ok = true;
-    else if (/^\/full-tests\/(listening|reading|writing|speaking)\/(?!test-|index)[a-z0-9][a-z0-9_-]*\/?$/i.test(urlPath)) ok = true;
+    else if (/^\/full\/(listening|reading|writing|speaking)\/[a-z0-9][a-z0-9_-]*\/?$/i.test(urlPath) || /^\/(reading|listening)\/?$/i.test(urlPath)) ok = true;
     else if (/^\/(pessages|sections)\/test-\d+(\.html)?$/i.test(urlPath) || /^\/full-tests\/reading\/test-\d+(\.html)?$/i.test(urlPath)) ok = true;   // tests made in the admin panel
     else if (/^\/uploads\//i.test(urlPath)) ok = isFile(path.join(ctx.uploadDir, urlPath.slice('/uploads/'.length)));
     else {

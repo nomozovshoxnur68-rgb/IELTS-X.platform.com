@@ -1,6 +1,6 @@
 'use strict';
 /*
- * IELTSX — every Reading test as a clean A4 PDF for the PDF Library page (/study/Tools/Pdf materials).
+ * IELTSX — every Reading test as a clean A4 PDF for the PDF Library page (/pdf-materials).
  *
  * No PDF file is stored anywhere: the server draws it from the saved test when a student presses Download, so a test that is
  * edited, hidden or locked in the admin panel changes its PDF at once, and the free 1 GB of storage stays empty.

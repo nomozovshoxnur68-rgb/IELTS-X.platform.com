@@ -517,7 +517,7 @@ server.listen(0, async () => {
       const withDesign = pages.filter((p) => fs.readFileSync(path.join(ROOT, p), 'utf8').includes('site-design.js'));
       const onTests = withDesign.filter((p) => TEST.test(p)); assert.deepEqual(onTests, [], 'no test page loads the design');
       // the dashboard (dashboard.html) carries the design; the landing page (index.html) keeps its own look
-      for (const p of ['dashboard.html', 'settings.html', 'Predictions.html', 'Mock tests.html', 'Price.html', 'account.html', 'vocabulary.html', 'part/practice/reading.html', 'full-tests/reading/index.html', 'study/Tools/Articles.html', 'study/Tools/Performance.html', 'study/Tools/Pdf materials.html'])
+      for (const p of ['dashboard.html', 'settings.html', 'Predictions.html', 'Mock tests.html', 'Price.html', 'account.html', 'vocabulary.html', 'practice/passages.html', 'practice/sections.html', 'full/reading.html', 'articles.html', 'performance.html', 'pdf-materials.html'])
         assert.ok(withDesign.includes(p), p + ' loads the design');
       ok('the design is on ' + withDesign.length + ' ordinary pages and on no test or exam page');
     }
@@ -568,7 +568,7 @@ server.listen(0, async () => {
     ok('promo codes: checked by the server, discount on the order, one code in the strip, plan-only and ended codes');
 
     // --- numbered tests: /pessages/test-N, /sections/test-N, /full-tests/...
-    for (const u of ['/pessages/test-1.html', '/pessages/test-3.html', '/pessages/test-21.html', '/sections/test-1.html', '/sections/test-4.html', '/full-tests/reading/', '/full-tests/listening/', '/pessage6.html', '/free/section-2/library-services', '/full-tests/reading.html']) {
+    for (const u of ['/pessages/test-1.html', '/pessages/test-3.html', '/pessages/test-21.html', '/sections/test-1.html', '/sections/test-4.html', '/full/reading', '/full/listening', '/practice/passages', '/pessage6.html', '/free/section-2/library-services', '/full-tests/reading.html']) {
       const x = await call('GET', u); assert.equal(x.status, 200, u + ' -> ' + x.status);
     }
     assert.ok((await call('GET', '/pessages/test-3.html')).text.includes('being prepared'));
@@ -578,11 +578,46 @@ server.listen(0, async () => {
     assert.equal((await call('GET', '/full-tests/reading/test-1.html', { jar: boss })).status, 200);
     assert.equal((await call('GET', '/full-tests/reading/test-1.html', { jar: user })).status, 200, 'premium member'); ok('numbered test links + premium full tests');
 
+    // --- the addresses the visitor sees: short page names, /reading/?id=… and /listening/?id=… for every test
+    const TL = require('../test-links');
+    {
+      const SITE = path.join(__dirname, '..'), src = (f) => fs.readFileSync(path.join(SITE, f), 'utf8'), nav = { 'sec-fetch-dest': 'document' };
+      for (const f of ['assets/js/loading.js', 'middleware.js']) {   // the browser and Vercel work out the same id
+        const same = new Function(src(f).match(/^( *)function testId\(p\) \{[\s\S]+?\n\1\}/m)[0] + '; return testId;')();
+        for (const p of ['/pessages/test-1', '/sections/test-28', '/full-tests/reading/test-v10-9']) assert.equal(same(p), TL.testId(p), f);
+      }
+      const ids = new Set(); for (const d of ['/pessages/test-', '/sections/test-', '/full-tests/reading/test-']) for (let i = 1; i <= 3000; i++) ids.add(TL.testId(d + i)); assert.equal(ids.size, 9000, 'no two tests share an id');
+      assert.ok(/^\/reading\/\?id=[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-a[0-9a-f]{3}-[0-9a-f]{12}$/.test(TL.publicHref('/pessages/test-1.html'))); assert.equal(TL.publicHref('/practice/passages'), '');
+      // the same page as before, known by its inner address (results, access), nothing relative left
+      let x = await call('GET', TL.publicHref('/pessages/test-19')); assert.equal(x.status, 200);
+      assert.ok(x.text.includes('window.IX_PAGE="/pessages/test-19"') && /src="\/reading\.js\?[^"]*n=2"/.test(x.text) && !/\s(src|href)="\.\.\//.test(x.text), 'test-19 at its new address');
+      x = await call('GET', TL.publicHref('/sections/test-1')); assert.ok(x.status === 200 && x.text.includes('window.IX_PAGE="/sections/test-1"'));
+      // a visitor who opens the inner address goes to the new one (with the rest of the query); a script still reads the page
+      x = await call('GET', '/pessages/test-19?ui=modern', { headers: nav }); assert.equal(x.status, 302); assert.equal(x.headers.get('location'), TL.publicHref('/pessages/test-19') + '&ui=modern');
+      x = await call('GET', '/reading/?id=' + TL.testId('/sections/test-1')); assert.equal(x.headers.get('location'), TL.publicHref('/sections/test-1'), 'the id of a Listening test leads to Listening');
+      assert.equal((await call('GET', '/reading/?id=nope')).status, 404); x = await call('GET', '/listening/'); assert.equal(x.headers.get('location'), '/practice/sections');
+      // the rules stay: a locked full test sends a guest to sign in, a member of the plan opens it
+      const full = TL.publicHref('/full-tests/reading/test-1'); assert.equal((await call('GET', full)).status, 302); assert.equal((await call('GET', full, { jar: guest })).status, 302); assert.equal((await call('GET', full, { jar: user })).status, 200);
+      // a test of the admin panel: by its worked-out id and by its own id
+      const made = (await call('GET', '/api/materials?type=reading&mode=part')).json.items.find((m) => !m.locked && /^\/pessages\//.test(m.href));
+      if (made) for (const u of [TL.publicHref(made.href), '/reading/?id=' + made.id]) { x = await call('GET', u); assert.ok(x.status === 200 && x.text.includes('window.IX_PAGE=' + JSON.stringify(made.href)), u); }
+      // the old addresses of the pages, here and on Vercel
+      const V = JSON.parse(src('vercel.json')); const to = (s) => (V.redirects.find((r) => r.source === s) || {}).destination;
+      for (const [a, b] of [['/part/practice/reading', '/practice/passages'], ['/part/practice/listening', '/practice/sections'], ['/part/practice/writing', '/practice/writing'], ['/study/Tools/Performance', '/performance'], ['/study/Tools/Pdf%20materials', '/pdf-materials'], ['/study/Tools/Articles', '/articles'], ['/full-tests/reading/', '/full/reading'], ['/full-tests/speaking', '/full/speaking']]) {
+        x = await call('GET', a); assert.equal(x.status, 301, a); assert.equal(x.headers.get('location'), b, a); assert.equal(to(a), b, a + ' on Vercel'); assert.equal((await call('GET', b)).status, 200, b);
+      }
+      assert.equal((await call('GET', '/full-tests/reading/pack-5')).headers.get('location'), '/full/reading/pack-5');
+      assert.ok(!V.redirects.some((r) => V.redirects.some((q) => q.source === r.destination)), 'no redirect leads to another one (no loops)');
+      for (const s of ['/reading/', '/listening/']) assert.equal(V.rewrites.find((r) => r.source === s).destination, '/api'); assert.ok(!fs.existsSync(path.join(SITE, 'listening/index.html')), 'a file there would hide the tests on Vercel');
+      for (const f of ['pessages/test-*.html', 'sections/test-*.html', 'full-tests/listening/test-*.html']) assert.ok(V.functions['api/index.js'].includeFiles.includes(f), f + ' is in the function');
+      ok('short addresses: pages, /reading/?id= and /listening/?id= for every test, same access rules, old links lead to the new ones');
+    }
+
     // --- search engines
     r = await call('GET', '/robots.txt'); assert.ok(r.text.includes('Disallow: /admin') && /Sitemap: http/.test(r.text));
     assert.ok(r.text.includes('Allow: /api/materials') && !/Disallow: \/(login|account)/.test(r.text), 'robots.txt: pages drawn from the API stay readable, noindex pages are not hidden');
-    r = await call('GET', '/sitemap.xml'); assert.ok(r.text.includes('/pessages/test-1') && r.text.includes('/full-tests/reading/') && !r.text.includes('/pessages/test-3') && !r.text.includes('/admin'));
-    assert.ok(!r.text.includes('/sections/test-5') && !r.text.includes('<lastmod>'), 'sitemap: no noindex page, no made-up dates');
+    r = await call('GET', '/sitemap.xml'); assert.ok(r.text.includes(TL.publicHref('/pessages/test-1')) && r.text.includes('/full/reading') && r.text.includes('/practice/passages') && !r.text.includes('/pessages/') && !r.text.includes(TL.publicHref('/pessages/test-3')) && !r.text.includes('/admin'));
+    assert.ok(!r.text.includes(TL.publicHref('/sections/test-5')) && !r.text.includes('<lastmod>'), 'sitemap: no noindex page, no made-up dates');
     assert.ok(/<link rel="canonical" href="https:\/\/ielts-x\.uz\/">/.test((await call('GET', '/')).text) && /name="robots" content="noindex"/.test((await call('GET', '/login')).text), 'home page canonical, sign-in page noindex');
     ok('robots.txt + sitemap.xml (no placeholders, no admin)');
 
@@ -653,7 +688,7 @@ server.listen(0, async () => {
     { // reading router: PART (1 passage) and FULL (3 passages) tests made in the admin panel open in the real-exam pages
       const partNo = rd.json.item.data.no; assert.ok(partNo >= 22, 'part tests continue after pessages/test-21');
       const ex = await call('GET', '/exam/reading/' + rid); assert.equal(ex.status, 200);
-      assert.ok(ex.text.includes('window.READING_TEST') && ex.text.includes('reading.js') && ex.text.includes('reading.css') && ex.text.includes('Bees test') && ex.text.includes('/part/practice/reading'));
+      assert.ok(ex.text.includes('window.READING_TEST') && ex.text.includes('reading.js') && ex.text.includes('reading.css') && ex.text.includes('Bees test') && ex.text.includes('/practice/passages'));
       assert.ok(!/(href|src)="\.\.\//.test(ex.text), 'relative ../ paths are made absolute');
       const viaNo = await call('GET', '/pessages/test-' + partNo); assert.equal(viaNo.status, 200); assert.ok(viaNo.text.includes('Bees test'));
       assert.equal((await call('GET', '/pessages/test-' + (partNo + 50))).status, 404, 'unknown number is a 404');
@@ -664,7 +699,7 @@ server.listen(0, async () => {
       assert.equal(fl.status, 201); const fno = fl.json.item.data.no; assert.ok(fno >= 7, 'full tests continue after full-tests/reading/test-6');
       assert.equal(fl.json.item.data.mode, 'full'); assert.equal(fl.json.item.data.questions[2].passage, 2);
       const fp = await call('GET', '/full-tests/reading/test-' + fno); assert.equal(fp.status, 200);
-      assert.ok(fp.text.includes('QTOTAL = 3') && fp.text.includes('MINUTES: 60') && fp.text.includes('Full demo paper') && fp.text.includes('/full-tests/reading/'));
+      assert.ok(fp.text.includes('QTOTAL = 3') && fp.text.includes('MINUTES: 60') && fp.text.includes('Full demo paper') && fp.text.includes('/full/reading'));
       assert.ok(fp.text.includes('Second text.') && fp.text.includes('"id": 3') && fp.text.includes('y.png'));
       const pl = (await call('GET', '/api/materials?type=reading')).json.items;
       assert.ok(pl.some((x) => x.id === fl.json.item.id && x.mode === 'full' && x.href === '/full-tests/reading/test-' + fno) && pl.some((x) => x.id === rid && x.mode === 'part' && x.href === '/pessages/test-' + partNo));
@@ -816,9 +851,9 @@ server.listen(0, async () => {
       assert.equal((await call('GET', page, { jar: stdU.j })).status, 200);
       // a practice page locked here is left out of the sitemap (Google would only be sent to the Price page)
       await call('POST', '/api/admin/access', { body: { changes: [{ key: 'test:reading/practice-cards/test-20', mode: 'max' }] }, jar: boss });
-      let sm = (await call('GET', '/sitemap.xml')).text; assert.ok(!sm.includes('/pessages/test-20<') && sm.includes('/pessages/test-21<'), 'locked practice page not in the sitemap');
+      let sm = (await call('GET', '/sitemap.xml')).text; assert.ok(!sm.includes(require('../test-links').publicHref('/pessages/test-20') + '<') && sm.includes(require('../test-links').publicHref('/pessages/test-21') + '<'), 'locked practice page not in the sitemap');
       await call('POST', '/api/admin/access', { body: { changes: [{ key: 'test:reading/practice-cards/test-20', mode: 'default' }] }, jar: boss });
-      sm = (await call('GET', '/sitemap.xml')).text; assert.ok(sm.includes('/pessages/test-20<'), 'free again: back in the sitemap');
+      sm = (await call('GET', '/sitemap.xml')).text; assert.ok(sm.includes(require('../test-links').publicHref('/pessages/test-20') + '<'), 'free again: back in the sitemap');
       ok('packs: free / Max / default, inheritance, a test setting beats its pack');
 
       // tests made in the admin panel follow the same rules (and the old premium flag stays in step)
@@ -941,9 +976,9 @@ server.listen(0, async () => {
       assert.equal((await call('GET', page, { jar: stdU.j })).status, 200);
       // a practice page locked here is left out of the sitemap (Google would only be sent to the Price page)
       await call('POST', '/api/admin/access', { body: { changes: [{ key: 'test:reading/practice-cards/test-20', mode: 'max' }] }, jar: boss });
-      let sm = (await call('GET', '/sitemap.xml')).text; assert.ok(!sm.includes('/pessages/test-20<') && sm.includes('/pessages/test-21<'), 'locked practice page not in the sitemap');
+      let sm = (await call('GET', '/sitemap.xml')).text; assert.ok(!sm.includes(require('../test-links').publicHref('/pessages/test-20') + '<') && sm.includes(require('../test-links').publicHref('/pessages/test-21') + '<'), 'locked practice page not in the sitemap');
       await call('POST', '/api/admin/access', { body: { changes: [{ key: 'test:reading/practice-cards/test-20', mode: 'default' }] }, jar: boss });
-      sm = (await call('GET', '/sitemap.xml')).text; assert.ok(sm.includes('/pessages/test-20<'), 'free again: back in the sitemap');
+      sm = (await call('GET', '/sitemap.xml')).text; assert.ok(sm.includes(require('../test-links').publicHref('/pessages/test-20') + '<'), 'free again: back in the sitemap');
       ok('packs: free / Max / default, inheritance, a test setting beats its pack');
 
       // tests made in the admin panel follow the same rules (and the old premium flag stays in step)
@@ -1020,8 +1055,8 @@ server.listen(0, async () => {
       const page = await call('GET', fl.href, { jar: boss }); assert.equal(page.status, 200);
       assert.ok(page.text.includes('"label":"Full test"') && page.text.indexOf('"partHead":"Part 1"') < page.text.indexOf('"partHead":"Part 2"'), 'parts in order, each with its heading');
       assert.ok(/"from":1,"to":2/.test(page.text), 'a full paper is numbered from 1');
-      assert.ok(page.text.includes('"finishUrl":"/full-tests/listening/"'), 'Finish goes back to the Full Listening page');
-      assert.ok((await call('GET', lp.href || '/sections/test-' + lp.data.no, { jar: boss })).text.includes('"finishUrl":"/part/practice/listening"'), 'Finish of a section goes back to the practice page');
+      assert.ok(page.text.includes('"finishUrl":"/full/listening"'), 'Finish goes back to the Full Listening page');
+      assert.ok((await call('GET', lp.href || '/sections/test-' + lp.data.no, { jar: boss })).text.includes('"finishUrl":"/practice/sections"'), 'Finish of a section goes back to the practice page');
       for (const f of ['pdf.min.js', 'pdf.worker.min.js']) { const r = await call('GET', '/assets/js/vendor/pdfjs/' + f); assert.equal(r.status, 200, f); assert.ok(/javascript/.test(r.headers.get('content-type') || ''), f + ' type'); }
       for (const s of ['reading', 'listening', 'writing', 'speaking']) for (const m of ['part', 'full']) { const r = await call('GET', `/assets/samples/${s}-${m}.pdf`); assert.equal(r.status, 200, s + '-' + m); assert.ok(r.text.startsWith('%PDF-'), s + '-' + m + ' is a PDF'); }
       // a locked article names its plan; the old saved article pages are gone
@@ -1567,9 +1602,9 @@ server.listen(0, async () => {
       const c = await call('POST', '/api/admin/packs', { jar: boss, body: { skill: 'reading', title: '★★★' } });
       assert.equal(a.status, 201); assert.equal(b.status, 201); assert.equal(c.status, 201);
       assert.equal(a.json.pack.slug, 'paket-7'); assert.equal(b.json.pack.slug, 'paket-8'); assert.ok(/^p[0-9a-z]+$/.test(c.json.pack.slug));
-      assert.equal((await call('GET', '/full-tests/reading/paket-7')).status, 200);
+      assert.equal((await call('GET', '/full/reading/paket-7')).status, 200);
       const vj = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
-      const rw = vj.rewrites.find((x) => x.source.startsWith('/full-tests/:skill'));
+      const rw = vj.rewrites.find((x) => x.source.startsWith('/full/reading/:pack'));
       assert.equal(rw.destination, '/full-tests/pack', 'with cleanUrls a rewrite to "….html" is a 404 on Vercel');
       assert.ok(!vj.rewrites.some((x) => /\.html$/.test(x.destination)), 'no rewrite points at a .html file');
       // the browser files use the same rule (assets/js/access.js, full-tests.js)
@@ -2264,7 +2299,7 @@ server.listen(0, async () => {
           assert.ok(!i.cover || fs.existsSync(path.join(__dirname, '..', i.cover)), i.cover);
         }
         const bird = list.passages.find((p) => p.title === 'Birds in the City'); x = await call('GET', '/api/news/' + bird.id);
-        assert.ok(x.json.item.words === 22 && x.json.item.html.includes('Vocabulary &amp; Collocations') && x.json.item.html.includes('Source: @FOZILBEK_IELTS') && bird.chip === 'Q14–26');
+        assert.ok(x.json.item.words === 22 && x.json.item.html.includes('Vocabulary &amp; Collocations') && !/fozilbek|Source:/i.test(x.text) && bird.chip === 'Q14–26');
         assert.equal((await call('GET', '/api/news/n-00000000')).status, 404); assert.ok(['home', 'news'].every((k) => side.includes(k)), 'the menu has Home and News & Updates');
         // a menu saved before these two existed gets them at its top
         const sbm = require('../sidebar'); const old = sbm.normalize({ groups: [{ id: 'tools', title: 'Tools' }], items: [{ key: 'settings', group: 'tools' }] });
