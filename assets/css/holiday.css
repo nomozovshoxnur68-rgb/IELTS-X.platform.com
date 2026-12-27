@@ -1,0 +1,62 @@
+/* IELTSX — the holiday look (New Year). Admin → Design switches it on and off for everybody; assets/js/site-design.js loads
+   this file and sets html[data-ix-holiday] only while it is on, so nothing of it stays when it is off. Never on a test page.
+   The pictures (assets/img/holiday/) are cut out of the owner's own picture of the page; the sizes and places below are the
+   ones of that picture. "-dark" = the same picture for dark mode. */
+html[data-ix-holiday]{--h-garland:url(/assets/img/holiday/garland.webp);--h-left:url(/assets/img/holiday/corner-left.webp);--h-right:url(/assets/img/holiday/corner-right.webp);--h-bow:url(/assets/img/holiday/bow.webp);--h-star:url(/assets/img/holiday/star.webp);--h-page:linear-gradient(135deg,#f7f9fc,#eef2f8 38%,#e8edf5)}
+html[data-ix-holiday].dark-mode{--h-garland:url(/assets/img/holiday/garland-dark.webp);--h-left:url(/assets/img/holiday/corner-left-dark.webp);--h-right:url(/assets/img/holiday/corner-right-dark.webp);--h-bow:url(/assets/img/holiday/bow-dark.webp);--h-star:url(/assets/img/holiday/star-dark.webp);--h-page:linear-gradient(135deg,#1a222e,#131a25)}
+
+/* the page: pale blue with white snowflakes, a branch with holly in both corners */
+html[data-ix-holiday] header.sticky+:is(main,div){position:relative}
+html[data-ix-holiday]:not([data-ix-scene]) header.sticky+:is(main,div){background:url(/assets/img/holiday/flakes.svg) 0 0/1030px 667px,var(--h-page)}
+html[data-ix-holiday].dark-mode:not([data-ix-scene]) header.sticky+:is(main,div){background:var(--h-page)}
+html[data-ix-holiday] header.sticky+:is(main,div)::before,html[data-ix-holiday] header.sticky+:is(main,div)::after{content:"";position:absolute;top:0;z-index:1;pointer-events:none;background:0 0/100% 100% no-repeat}
+html[data-ix-holiday] header.sticky+:is(main,div)::before{left:0;width:94px;height:88px;background-image:var(--h-left)}
+html[data-ix-holiday] header.sticky+:is(main,div)::after{right:0;width:110px;height:107px;background-image:var(--h-right)}
+html[data-ix-holiday] :is(.ix-page-head,.nw-head,.pdp-head),html[data-ix-holiday] main .flex.items-center.gap-3:has(>div>h1){position:relative;z-index:2}
+html[data-ix-holiday]:not([data-ix-scene]):not(.dark-mode) [data-sidebar="sidebar"],html[data-ix-holiday]:not([data-ix-scene]):not(.dark-mode) [data-sidebar="sidebar"]>.bg-sidebar{background:#f8fafc}
+
+/* the top bar: the garland between the name of the page and the theme switch */
+@media(min-width:1080px){
+  html[data-ix-holiday]:not([data-ix-fx="garland"]) header.sticky::before{content:"";position:absolute;top:0;left:calc(50% + 43px);z-index:0;width:632px;height:50px;transform:translateX(-50%);background:var(--h-garland) 0 0/100% 100% no-repeat;pointer-events:none}
+  html[data-ix-holiday] header.sticky>*{position:relative;z-index:1}
+}
+html[data-ix-holiday] .ix-crumbs>.ix-crumb-now:last-child::after{content:"";display:inline-block;width:21px;height:22px;margin:-4px 0 -6px 3px;background:var(--h-star) 0 0/100% 100% no-repeat}
+html[data-ix-holiday] :is(.ix-page-head,.nw-head,.pdp-title) h1::after,html[data-ix-holiday] main h1.text-2xl::after{content:"";display:inline-block;width:30px;height:29px;margin:-6px 0 -3px 6px;background:var(--h-bow) 0 0/100% 100% no-repeat}
+
+/* the hat in the corner of the menu */
+html[data-ix-holiday] [data-sidebar="header"]{position:relative}
+html[data-ix-holiday] [data-sidebar="header"]::after{content:"";position:absolute;top:4px;right:8px;width:38px;height:30px;background:url(/assets/img/holiday/hat.webp) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] [data-collapsible="icon"] [data-sidebar="header"]::after{display:none}
+
+/* snow on the search field and on its button */
+html[data-ix-holiday] :is(main .bg-card.border.rounded-lg.p-4,.pdp-filter) .relative:has(>input)::before,html[data-ix-holiday] .pdp-filter .pdp-search::before{content:"";position:absolute;top:-4px;left:-3px;z-index:2;width:66px;height:24px;background:url(/assets/img/holiday/snow-left.svg) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] :is(main .bg-card.border.rounded-lg.p-4,.pdp-filter) .relative:has(>input)::after,html[data-ix-holiday] .pdp-filter .pdp-search::after{content:"";position:absolute;top:-6px;right:-1px;z-index:2;width:86px;height:30px;background:url(/assets/img/holiday/snow-right.svg) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] .pdp-filter .pdp-search{position:relative}
+html[data-ix-holiday] :is(#search-btn,#searchBtn),html[data-ix-holiday] main .bg-card.border.rounded-lg.p-4 button.bg-primary{position:relative;overflow:visible!important}
+html[data-ix-holiday] :is(#search-btn,#searchBtn)::after,html[data-ix-holiday] main .bg-card.border.rounded-lg.p-4 button.bg-primary::after{content:"";position:absolute;top:-7px;right:-4px;width:54px;height:22px;background:url(/assets/img/holiday/snow-button.svg) 0 0/100% 100% no-repeat;pointer-events:none}
+
+/* the cards: snow on the right corner, a ribbon with a bow on the left one, the plan on a gold tag */
+html[data-ix-holiday] :is(#card-grid,#cardsGrid,.nw-grid,main .grid.items-stretch){isolation:isolate}   /* nothing of a card comes over the top bar when the page is scrolled */
+html[data-ix-holiday] :is(#card-grid,#cardsGrid)>*{position:relative}
+html[data-ix-holiday] :is(#card-grid,#cardsGrid)>:not([data-ix-skel]):has(a,button)::after,html[data-ix-holiday] main .grid.items-stretch>[data-ix-pdf]::after{content:"";position:absolute;top:-10px;right:-4px;z-index:11;width:118px;height:36px;background:url(/assets/img/holiday/cap.svg) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] main .grid.items-stretch>[data-ix-pdf]{position:relative}
+html[data-ix-holiday] :is(.nw-card,.ft-card,.mt-card,.test-pack-card,.pdp-card,.ixp-card){position:relative}
+html[data-ix-holiday] :is(.nw-card,.ft-card,.mt-card,.test-pack-card,.pdp-card,.ixp-card)::after{content:"";position:absolute;top:-4px;right:-3px;z-index:4;width:112px;height:34px;background:url(/assets/img/holiday/cap.svg) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] :is(#card-grid,#cardsGrid) .relative.w-full.overflow-hidden::before{content:"";position:absolute;top:0;left:0;z-index:5;width:56px;height:52px;background:url(/assets/img/holiday/ribbon.svg) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] :is(#card-grid,#cardsGrid) .ix-chip{left:13px!important;top:13px!important;padding:1px 8px!important;border:0!important;border-radius:4px!important;background:linear-gradient(100deg,#f6e3a4,#efdc9c 45%,#f8ecbd 70%,#e3c873)!important;color:#26361f!important;font-weight:600!important;box-shadow:0 1px 3px rgba(60,40,0,.35)}
+html[data-ix-holiday] :is(#card-grid,#cardsGrid) .ix-chip::before{content:"";position:absolute;left:-13px;top:-13px;width:42px;height:28px;background:url(/assets/img/holiday/card-bow.webp) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] :is(#card-grid,#cardsGrid) .ix-chip::after{content:"";position:absolute;right:-9px;top:-6px;width:17px;height:17px;background:url(/assets/img/holiday/sparkle.svg) 0 0/100% 100% no-repeat;pointer-events:none}
+
+/* the main buttons: red (every third-column-but-one card green) with a warm gold glow */
+html[data-ix-holiday] :is(#search-btn,#searchBtn,.ix-btn.go,.pdp-btn.primary),html[data-ix-holiday] main .bg-card.border.rounded-lg.p-4 button.bg-primary{background:#c21e38!important;border-color:transparent!important;color:#fff!important;box-shadow:0 0 0 1px #dc6a35,0 0 6px 2px rgba(246,190,96,.85)!important}
+html[data-ix-holiday] :is(#search-btn,#searchBtn),html[data-ix-holiday] main .bg-card.border.rounded-lg.p-4 button.bg-primary{background:url(/assets/img/holiday/dust.svg) 0 0/100% 100% no-repeat,#c21e38!important}
+html[data-ix-holiday] :is(#card-grid,#cardsGrid)>:nth-child(3n+2) .ix-btn.go{background:#0b6623!important;box-shadow:0 0 0 1px #c89a3a,0 0 6px 2px rgba(246,190,96,.85)!important}
+html[data-ix-holiday] .ix-btn.go{position:relative}
+html[data-ix-holiday] .ix-btn.go::after{content:"";position:absolute;right:-8px;top:-9px;width:20px;height:20px;background:radial-gradient(circle at 9px 11px,#fff6c9 0 1.6px,transparent 2.2px),radial-gradient(circle at 14px 5px,#f6c65b 0 1.1px,transparent 1.7px),radial-gradient(circle at 17px 13px,#f6c65b 0 .9px,transparent 1.5px),radial-gradient(circle at 5px 4px,#f3b84a 0 .8px,transparent 1.4px);pointer-events:none}
+html[data-ix-holiday] :is(#search-btn,#searchBtn,.ix-btn.go,.pdp-btn.primary):hover{filter:brightness(1.08)}
+
+@media(max-width:767px){
+  html[data-ix-holiday] header.sticky+:is(main,div)::before{width:64px;height:60px}
+  html[data-ix-holiday] header.sticky+:is(main,div)::after{width:80px;height:78px}
+}
+@media print{html[data-ix-holiday] *::before,html[data-ix-holiday] *::after{background-image:none!important}}

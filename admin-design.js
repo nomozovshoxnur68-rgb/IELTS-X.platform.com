@@ -28,7 +28,7 @@
   }
   function toast(m, bad) { const t = $('#toast'); if (!t) return; t.textContent = m; t.classList.toggle('bad', !!bad); t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), bad ? 4500 : 2600); }
   const fail = (e) => toast((e && e.message) || 'Something went wrong', true);
-  const plain = (d) => JSON.stringify({ default: d.default, defaultEffect: d.defaultEffect, builtins: d.builtins, colors: d.colors, themes: d.themes, accents: d.accents });
+  const plain = (d) => JSON.stringify({ default: d.default, defaultEffect: d.defaultEffect, builtins: d.builtins, colors: d.colors, themes: d.themes, accents: d.accents, holiday: d.holiday });
   const dirty = () => !!cfg && plain(cfg) !== saved;
   const newId = () => 't-' + Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, '').padEnd(6, '0');
   const BUILTINS = [['cosmic', 'Cosmic', 'design', 'The space background: a ringed planet by day, the Earth at night.'],
@@ -37,7 +37,8 @@
     const b = d.builtins || {};
     return { default: d.default || 'classic', defaultEffect: d.defaultEffect || '',
       builtins: Object.fromEntries(BUILTINS.map(([id]) => [id, { access: (b[id] && b[id].access) || 'free', plan: (b[id] && b[id].plan) || 'standard' }])),
-      colors: { ...(d.colors || {}) }, themes: (d.themes || []).map((t) => ({ ...t, access: t.access || 'free', plan: t.plan || 'standard' })), accents: (d.accents || DEFAULT_ACCENTS).map((a) => ({ ...a })) };
+      colors: { ...(d.colors || {}) }, themes: (d.themes || []).map((t) => ({ ...t, access: t.access || 'free', plan: t.plan || 'standard' })), accents: (d.accents || DEFAULT_ACCENTS).map((a) => ({ ...a })),
+      holiday: { on: !d.holiday || d.holiday.on !== false, until: (d.holiday && d.holiday.until) || '' } };
   }
 
   /* ───────── who may use a design or an animation: free / locked for a plan / hidden (the server keeps to it) ───────── */
@@ -128,7 +129,14 @@
     const tag = (r) => (r.access === 'hidden' ? ' — hidden' : r.access === 'locked' ? ' — 🔒 ' + (r.plan || 'standard') : '');
     const opts = [['classic', 'Classic (the plain site)'], ['cosmic', 'Cosmic (space)' + tag(cfg.builtins.cosmic)], ...cfg.themes.map((t) => [t.id, (t.name || 'Custom design') + tag(t)])];
     const fxOpts = [['', 'None'], ['snow', 'Snowfall' + tag(cfg.builtins.snow)], ['garland', 'New Year lights' + tag(cfg.builtins.garland)]];
+    const live = JSON.parse(saved).holiday, today = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10), over = live.on && live.until && live.until < today, on = live.on && !over;
     mount.innerHTML = `
+      <div class="card ds-holiday"><div class="section-head"><div><div class="section-title">🎄 Holiday decoration ${on ? '<span class="ds-badge free">On</span>' : '<span class="ds-badge hidden">Off</span>'}</div>
+        <div class="muted sm">The New Year look for every visitor: fir branches, a garland, snow on the cards, red and green buttons. Test pages stay plain. Turning it off brings the usual look back; visitors see the change within a few minutes.${over ? ' <b>It ended on ' + esc(live.until) + '.</b>' : ''}</div></div>
+        <div class="btn-row"><button class="btn ${on ? 'btn-danger' : 'btn-primary'}" data-ds="holiday" type="button" ${busy ? 'disabled' : ''}>${on ? 'Turn off' : 'Turn on'}</button></div></div>
+        <label class="lbl" style="max-width:320px">Last day (optional: it turns off by itself after it)
+          <input class="field" type="date" data-ds-holiday-until value="${esc(cfg.holiday.until)}"></label></div>
+
       <div class="card"><div class="section-head"><div><div class="section-title">Design</div>
         <div class="muted sm">How the website looks. Every visitor can pick a design, an animation and an accent colour on the <a href="/settings" target="_blank" rel="noopener">Settings</a> page; what you set here is what they can choose from. Tests and exams always keep their plain look. Visitors see a change within a few minutes.</div></div>
         <div class="btn-row"><a class="btn" href="/settings" target="_blank" rel="noopener">Open Settings ↗</a><button class="btn btn-primary" data-ds="save" type="button" ${dirty() && !busy ? '' : 'disabled'}>Save</button></div></div>
@@ -252,6 +260,16 @@
       toast('Saved — the website shows the new design settings');
     } catch (e) { fail(e); } finally { busy--; render(); }
   }
+  /* the holiday switch is saved at once, on its own: other changes on this page wait for Save */
+  async function saveHoliday(h) {
+    busy++; render();
+    try {
+      const d = (await api('/api/admin/design', { method: 'POST', body: JSON.stringify({ ...JSON.parse(saved), holiday: h }) })).design;
+      const now = fromServer(d); saved = plain(now); cfg.holiday = now.holiday;
+      api('/api/design').then((v) => { try { localStorage.setItem('ix-design-site', JSON.stringify({ ...v, t: Date.now() })); } catch (e) { /* blocked */ } }).catch(() => { /* the pages ask again */ });
+      toast(h.on ? 'Saved — the holiday decoration is on' + (h.until ? ' until ' + h.until : '') : 'Saved — the holiday decoration is off');
+    } catch (e) { fail(e); } finally { busy--; render(); }
+  }
   async function load() {
     loading = true; render();
     try { const d = (await api('/api/admin/design')).design; cfg = fromServer(d); saved = plain(cfg); render(); }
@@ -263,6 +281,10 @@
     const t = e.target.closest && e.target.closest('[data-ds]'); if (!t || !cfg || !t.closest('#content-design')) return;
     const a = t.dataset.ds, tid = t.dataset.tid, th = tid && theme(tid);
     if (a === 'save') save();
+    else if (a === 'holiday') {
+      const live = JSON.parse(saved).holiday, today = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10), on = live.on && !(live.until && live.until < today);
+      saveHoliday({ on: !on, until: !on && cfg.holiday.until < today ? '' : cfg.holiday.until });   // turned on again after its last day: without that day
+    }
     else if (a === 'clear-color') {
       if (th) th[t.dataset.key] = ''; else cfg.colors[t.dataset.key] = '';
       render(); syncSave();
@@ -298,6 +320,7 @@
   document.addEventListener('change', (e) => {
     const el = e.target; if (!cfg || !el.closest || !el.closest('#content-design')) return;
     const th = el.dataset.tid && theme(el.dataset.tid);
+    if (el.hasAttribute('data-ds-holiday-until')) { saveHoliday({ on: JSON.parse(saved).holiday.on, until: el.value }); return; }
     if (el.hasAttribute('data-ds-default')) cfg.default = el.value;
     else if (el.hasAttribute('data-ds-default-fx')) cfg.defaultEffect = el.value;
     else if (el.dataset.dsAccess) { const r = cfg.builtins[el.dataset.dsAccess] || th; if (!r) return; setAccess(r, el.value); }
