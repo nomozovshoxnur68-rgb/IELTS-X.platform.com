@@ -87,7 +87,7 @@
         var sb = JSON.parse(localStorage.getItem('ix-sidebar-cfg') || 'null');
         if (sb && sb.managed && sb.items) {
             var keep = {}; for (var si = 0; si < sb.items.length; si++) keep[sb.items[si].key] = 1;
-            var gone = ['listening', 'reading', 'writing', 'speaking', 'listening-sections', 'reading-passages', 'writing-tasks', 'speaking-topics', 'predictions', 'mock-tests', 'game', 'performance', 'pdf-materials', 'articles', 'vocabulary', 'settings']
+            var gone = ['home', 'news', 'listening', 'reading', 'writing', 'speaking', 'listening-sections', 'reading-passages', 'writing-tasks', 'speaking-topics', 'predictions', 'mock-tests', 'game', 'performance', 'pdf-materials', 'articles', 'vocabulary', 'settings']
                 .filter(function (k) { return !keep[k]; });
             if (gone.length) {
                 var pre = document.createElement('style'); pre.id = 'ix-sb-pre';

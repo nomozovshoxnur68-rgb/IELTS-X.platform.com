@@ -167,7 +167,7 @@ function memoGet(key, load, ms) {
   return p;
 }
 const memoClear = (prefix) => { for (const k of [...memo.keys()]) if (k.startsWith(prefix)) memo.delete(k); };
-const MEMO_SETTINGS = new Set(['branding', 'design', 'pricing-config', 'admin-packs', 'builtin-tests', 'access-rules', 'mock-tests', 'predictions', 'sidebar', 'site-watch-config', 'panel-videos', 'panel-books', 'panel-grammar', 'panel-music', 'link-rules']);
+const MEMO_SETTINGS = new Set(['branding', 'design', 'pricing-config', 'admin-packs', 'builtin-tests', 'access-rules', 'mock-tests', 'predictions', 'sidebar', 'site-watch-config', 'panel-videos', 'panel-books', 'panel-grammar', 'panel-music', 'panel-news', 'link-rules']);
 
 /* The tests with all their questions are ~8 MB, and every list of cards used to download the whole table again. Now a list
    first asks only for the short columns (id, title, updatedAt …), and only the tests that are new or were changed since are
@@ -1215,6 +1215,12 @@ function seedBuiltinTests() {
       topics.forEach((t) => keys.add('grammar:' + t.key)); changed = true;
       if (n) await audit(null, 'material.builtin', n + ' Grammar topics', { keys: topics.map((t) => t.key) });
     }
+    const N = require('./news-src'); const reads = N.LIST.filter((t) => !keys.has('news:' + t.key));   // the passages of News & Updates (panels.js, the list "news")
+    if (reads.length) {
+      const n = await require('./panels').addNews({ store, HttpError }, reads.map((t) => ({ id: 'n-' + builtinId('news:' + t.key).slice(0, 8), post: N.toPost(t) })));
+      reads.forEach((t) => keys.add('news:' + t.key)); changed = true;
+      if (n) await audit(null, 'material.builtin', n + ' News passages', { keys: reads.map((t) => t.key) });
+    }
     if (changed) await store.setSetting('builtin-tests', { keys: [...keys], updatedAt: new Date().toISOString() });
   })().catch((e) => { console.error('Built-in tests were not added (will try again):', e.message); builtinRun = null; builtinFailedAt = Date.now(); });
   return builtinRun;
@@ -2006,6 +2012,7 @@ async function api(req, res, url) {
   if (p === '/api/sidebar') return require('./sidebar').route(req, res, p, method, predCtx());   // the menu of every page, managed in Admin -> Sidebar
   // Videos, Books, Grammar, Music (panels.js; locked items come without their video / file / text) and the link rules of every page
   if (p.startsWith('/api/panels/grammar')) await seedBuiltinTests();   // the built-in lessons are added once
+  if (p === '/api/news' || p.startsWith('/api/news/')) { await seedBuiltinTests(); return require('./news-feed').route(req, res, p, method, predCtx({ accessRules, materialRule, allowsLevel })); }   // News & Updates
   if (p === '/api/links' || p.startsWith('/api/panels/')) return require('./panels').route(req, res, p, method, predCtx());
   if (p === '/api/ebooks' || p.startsWith('/api/ebooks/')) return ebooks().route(req, res, p, method, teachCtx());   // the e-books of the Books page: units, exercises checked here, progress
   if (p.startsWith('/api/teacher/')) return teachers().teacherRoute(req, res, p, method, url, teachCtx());           // the teacher's panel (/teacher)
@@ -2351,10 +2358,10 @@ const MIME = {
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8', '.map': 'application/json'
 };
 // never served: server code, data, docs, secrets, config
-const BLOCKED_DIRS = new Set(['node_modules', 'data', 'api', 'scripts', 'reading-src', 'listening-src', 'speaking-src', 'writing-src', 'design-src', '.git', '.vscode', '.github']);   // reading-src, listening-src, writing-src: test sources with their answers; design-src: sent by /api/design/fx/ to who may use it
+const BLOCKED_DIRS = new Set(['node_modules', 'data', 'api', 'scripts', 'reading-src', 'listening-src', 'speaking-src', 'writing-src', 'news-src', 'design-src', '.git', '.vscode', '.github']);   // reading-src, listening-src, writing-src: test sources with their answers; design-src: sent by /api/design/fx/ to who may use it
 const BLOCKED_FILES = new Set(['server.js', 'reading-pdf.js', 'study-pdf.js', 'package.json', 'package-lock.json', 'vercel.json', 'supabase-schema.sql', '.env', '.env.example',
   // server-only modules (required by server.js, never loaded by a page): the AI prompts and routing stay private
-  'ai-provider.js', 'ai-generator.js', 'ai-examiner.js', 'ai-store.js', 'mock-tests.js', 'reading-router.js', 'listening-router.js', 'reading-exam.js', 'listening-exam.js', 'middleware.js', 'site-check.js', 'quiz-game.js', 'predictions.js', 'sidebar.js', 'site-watch.js', 'payme.js', 'panels.js', 'teachers.js', 'ebooks.js', 'ebooks-sample.js', 'ebooks-collocations.js', 'ebooks-course.js', 'ebooks-workbook.js', 'ebook-doc.js']);
+  'ai-provider.js', 'ai-generator.js', 'ai-examiner.js', 'ai-store.js', 'mock-tests.js', 'reading-router.js', 'listening-router.js', 'reading-exam.js', 'listening-exam.js', 'middleware.js', 'site-check.js', 'quiz-game.js', 'predictions.js', 'sidebar.js', 'site-watch.js', 'payme.js', 'panels.js', 'news-feed.js', 'teachers.js', 'ebooks.js', 'ebooks-sample.js', 'ebooks-collocations.js', 'ebooks-course.js', 'ebooks-workbook.js', 'ebook-doc.js']);
 function isBlocked(rel) {
   const parts = rel.split('/').filter(Boolean).map((s) => s.toLowerCase());
   if (!parts.length) return false;
@@ -2654,7 +2661,7 @@ function robotsTxt(req) {
 function publicUrls() {
   const urls = new Set(['/', '/Price', '/Predictions', '/Mock%20tests', '/part/practice/listening', '/part/practice/reading', '/part/practice/writing', '/part/practice/speaking',
     '/study/Tools/Articles', '/study/Tools/Performance', '/study/Tools/Pdf%20materials', '/full-tests/reading/', '/full-tests/listening/', '/full-tests/writing/', '/full-tests/speaking/',
-    '/vocabulary', '/game', '/privacy-policy', '/terms-of-service', '/videos', '/books', '/grammar']);
+    '/vocabulary', '/game', '/privacy-policy', '/terms-of-service', '/videos', '/books', '/grammar', '/news']);
   for (const dir of ['pessages', 'sections']) {
     try {
       for (const f of fs.readdirSync(path.join(ROOT, dir))) {

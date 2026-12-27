@@ -9,6 +9,7 @@
  *   book    { id, title, author, description, category, level, plan, published, cover, file, pages }
  *   grammar { id, title, summary, category, level, plan, published, content, exercises: [{ q, options[], answer, explain }] }
  *   track   { id, title, artist, plan, published, url, cover }
+ *   news    { id, title, summary, category, plan, published, cover, content, passage, vocab, source }      the posts and passages of /news (news-feed.js)
  *   link    { id, from, to, note, active }      from: a page of the site (/Price) or an address (https://t.me/…, mailto:…)
  *
  * The server decides access, as for Predictions: a locked item (its plan is above the visitor's) is listed with its name
@@ -23,11 +24,12 @@ const KINDS = {
   videos: { key: 'panel-videos', max: 500, prefix: 'v', noun: 'video' },
   books: { key: 'panel-books', max: 500, prefix: 'b', noun: 'book' },
   grammar: { key: 'panel-grammar', max: 400, prefix: 'g', noun: 'topic' },
-  music: { key: 'panel-music', max: 100, prefix: 'm', noun: 'track' }
+  music: { key: 'panel-music', max: 100, prefix: 'm', noun: 'track' },
+  news: { key: 'panel-news', max: 300, prefix: 'n', noun: 'post' }   // students read them on /news (news-feed.js)
 };
 const LINKS_KEY = 'link-rules';
 const MAX_LINKS = 200;
-const ID_RE = /^[vbgm]-[a-f0-9]{8}$/;
+const ID_RE = /^[vbgmn]-[a-f0-9]{8}$/;
 const LINK_ID_RE = /^l-[a-f0-9]{8}$/;
 
 const line = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -100,6 +102,12 @@ const CLEAN = {
     const url = okUrl(b.url, 800);
     if (!url) throw new HttpError(400, 'Upload the music file (MP3, M4A, OGG, WAV) or paste an https:// link to it.');
     return { ...base(b, old, 'm', HttpError), artist: line(b.artist, 80), url, cover: okUrl(b.cover) };
+  },
+  news(b, old, HttpError) {
+    const content = text(b.content, 30000);
+    if (!content) throw new HttpError(400, 'Write the text of the post.');
+    return { ...base(b, old, 'n', HttpError), summary: text(b.summary, 300), cover: okUrl(b.cover), content, source: line(b.source, 80),
+      passage: ['Passage 1', 'Passage 2', 'Passage 3'].includes(b.passage) ? b.passage : '', vocab: text(b.vocab, 20000) };
   }
 };
 
@@ -212,7 +220,7 @@ async function adminRoute(req, res, p, method, ctx) {
     await audit(admin, 'links.save', 'links', { rules: rules.length, active: rules.filter((r) => r.active).length });
     return send(res, 200, data, nc);
   }
-  const m = /^\/api\/admin\/panels\/(videos|books|grammar|music)(?:\/(order|[a-z]-[a-f0-9]{8}))?$/.exec(p);
+  const m = /^\/api\/admin\/panels\/(videos|books|grammar|music|news)(?:\/(order|[a-z]-[a-f0-9]{8}))?$/.exec(p);
   if (!m) throw new HttpError(404, 'API endpoint not found.');
   const kind = m[1]; const K = KINDS[kind];
   const data = await load(ctx, kind, method !== 'GET');
@@ -258,4 +266,12 @@ async function addGrammar(ctx, topics) {
   return added;
 }
 
-module.exports = { route, adminRoute, addGrammar, parseVideo, videoUrl, cleanLinks, cleanBook, KINDS, LINKS_KEY };
+/* the built-in passages of News & Updates (news-src), added the same way; the newest list first */
+async function addNews(ctx, posts) {
+  const data = await load(ctx, 'news', true); let added = 0; const fresh = [];
+  posts.forEach(({ id, post }) => { if (data.items.length + fresh.length >= KINDS.news.max || data.items.some((x) => x.id === id)) return; fresh.push({ ...CLEAN.news(post, null, ctx.HttpError), id }); added++; });
+  if (added) { data.items = [...fresh, ...data.items]; await save(ctx, 'news', data); }
+  return added;
+}
+
+module.exports = { route, adminRoute, addGrammar, addNews, parseVideo, videoUrl, cleanLinks, cleanBook, KINDS, LINKS_KEY };

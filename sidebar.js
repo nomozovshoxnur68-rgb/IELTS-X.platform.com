@@ -25,12 +25,13 @@ const ACCESS = ['default', 'free', 'locked'];
 const PLANS = ['standard', 'max', 'ultra'];
 const LEVEL = { free: 0, standard: 1, max: 2, ultra: 3 };
 const ICONS = ['headphones', 'book', 'pen', 'mic', 'layers', 'timer', 'gamepad', 'chart', 'file', 'newspaper', 'languages', 'settings',
-  'star', 'flame', 'calendar', 'video', 'link', 'graduation', 'trophy', 'sparkles', 'message', 'gift', 'bell', 'folder', 'globe', 'lock'];
+  'star', 'flame', 'calendar', 'video', 'link', 'graduation', 'trophy', 'sparkles', 'message', 'gift', 'bell', 'folder', 'globe', 'lock', 'home', 'megaphone'];
 const BADGES = ['', 'new', 'hot', 'free', 'beta', 'soon'];
 const MAX_ITEMS = 60;
 const MAX_GROUPS = 12;
 
 const GROUPS = [
+  { id: 'main', title: 'Main' },
   { id: 'full', title: 'Full Tests' },
   { id: 'practice', title: 'Part Practice' },
   { id: 'collections', title: 'Collections' },
@@ -38,6 +39,8 @@ const GROUPS = [
 ];
 /* what the pages show out of the box (assets/js/sidebar-links.js has the same keys) */
 const BUILTIN = [
+  { key: 'home', label: 'Home', href: '/dashboard', icon: 'home', group: 'main' },
+  { key: 'news', label: 'News & Updates', href: '/news', icon: 'megaphone', group: 'main' },
   { key: 'listening', label: 'Listening', href: '/full-tests/listening/', icon: 'headphones', group: 'full' },
   { key: 'reading', label: 'Reading', href: '/full-tests/reading/', icon: 'book', group: 'full' },
   { key: 'writing', label: 'Writing', href: '/full-tests/writing/', icon: 'pen', group: 'full' },
@@ -81,11 +84,13 @@ function normalize(raw) {
   const groups = []; const gseen = new Set();
   for (const g of Array.isArray(raw.groups) ? raw.groups : []) {
     if (!g || typeof g !== 'object') continue;
-    const id = /^(full|practice|collections|tools|g-[a-f0-9]{8})$/.test(String(g.id)) ? String(g.id) : '';
+    const id = /^(main|full|practice|collections|tools|g-[a-f0-9]{8})$/.test(String(g.id)) ? String(g.id) : '';
     if (!id || gseen.has(id) || groups.length >= MAX_GROUPS) continue;
     gseen.add(id); groups.push({ id, title: oneLine(g.title, 40) || (GROUPS.find((x) => x.id === id) || {}).title || 'Menu' });
   }
   if (!groups.length) groups.push(...def.groups);
+  // a menu saved before "Home" and "News & Updates" existed gets their group at its top; removed in the panel later, it stays away
+  else if (!gseen.has('main') && !raw.items.some((it) => it && (it.key === 'home' || it.key === 'news'))) groups.unshift({ ...GROUPS[0] });
   const gids = new Set(groups.map((g) => g.id));
   const items = []; const seen = new Set();
   for (const it of raw.items) {
@@ -126,7 +131,7 @@ function clean(body, HttpError) {
   if (!groups.length) throw new HttpError(400, 'Keep at least one group in the menu.');
   if (groups.length > MAX_GROUPS) throw new HttpError(400, `Keep at most ${MAX_GROUPS} groups.`);
   const gOut = groups.map((g) => {
-    const id = /^(full|practice|collections|tools|g-[a-f0-9]{8})$/.test(String(g && g.id)) ? String(g.id) : makeId('g');
+    const id = /^(main|full|practice|collections|tools|g-[a-f0-9]{8})$/.test(String(g && g.id)) ? String(g.id) : makeId('g');
     const title = oneLine(g && g.title, 40);
     if (!title) throw new HttpError(400, 'Every group needs a name.');
     return { id, title, _old: g && g.id };
