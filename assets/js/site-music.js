@@ -23,7 +23,7 @@
 (function () {
   'use strict';
   if (window.IXMusic) return;
-  var TEST_PAGE = /^\/(full-tests\/[^/]+\/test-|pessages?\/|sections\/test-|full-mock\/|exam\/|writing\/|listening\/|test(\.html)?(\/|$)|game|admin)/i;
+  var TEST_PAGE = /^\/(full-tests\/[^/]+\/test-|pessages?\/|reading\/|sections\/test-|full-mock\/|exam\/|writing\/|listening\/|test(\.html)?(\/|$)|game|admin)/i;
   if (TEST_PAGE.test(location.pathname)) return;
   var doc = document;
   var KEY = 'ix-music', TRACKS_KEY = 'ix-music-tracks';

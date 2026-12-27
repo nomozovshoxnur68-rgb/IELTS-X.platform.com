@@ -853,7 +853,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
       var card = link.closest('.rounded-xl');
       if (!card) return;
       var pill = card.querySelector('.ix-done');
-      var isDone = !!set[testKeyOf(link.getAttribute('href'))];
+      var isDone = !!set[testKeyOf(link.getAttribute('data-ix-test') || link.getAttribute('href'))];
       if (isDone && !pill) {
         var host = card.querySelector('.relative') || card;   // the picture; card-access.js hides the corner box of the old badge
         var el = document.createElement('span');
@@ -1046,7 +1046,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
 
                 // Link
                 const link = card.querySelector('a[href]');
-                const href = link ? link.getAttribute('href') : '#';
+                const href = link ? link.getAttribute('data-ix-test') || link.getAttribute('href') : '#';
 
                 data.push({
                     id: data.length + 1,

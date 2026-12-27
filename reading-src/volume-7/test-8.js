@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 7 · Full Test 8',
   key: 'volume_7_test', no: 8,
-  finish: '/full-tests/reading/volume-7',
+  finish: '/full/reading/volume-7',
   passages: [
     { title: "The history of the guitar", subtitle: "An overview of the origins of the modern guitar", lettered: true, text: `
 A The earliest stringed instruments currently known to archaeologists are bowl harps. For millennia, people made bowl harps using, for example, tortoise shells as resonators, with a bent stick for a neck and one or more gut or silk strings. The world’s museums contain many such harps from the ancient Sumerian, Babylonian, and Egyptian civilisations. Around 2500-2000 BC more advanced harps, such as the beautifully carved 11-stringed instrument found in the tomb of Queen Shub-Ad in ancient Mesopotamia, now modern day Iraq, started to appear.

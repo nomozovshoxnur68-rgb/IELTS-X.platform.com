@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 7 · Full Test 1',
   key: 'volume_7_test', no: 1,
-  finish: '/full-tests/reading/volume-7',
+  finish: '/full/reading/volume-7',
   passages: [
     { title: "Carnivorous plants", subtitle: "They attract insects and then eat their flesh. Is that any way for a plant to behave?", text: `
 The naturalist and author of Origin of Species, Charles Darwin, was fascinated by carnivorous plants. In 1860, soon after he came across his first carnivorous plant – the sundew, Drosera – he wrote, ‘I care more about Drosera than the origin of all the species in the world.’ He spent months running experiments on the plants. He dropped flies and bits of meat on their leaves and watched them slowly fold their sticky tentacles over their prey. He thought it incredible that brushing a leaf with a single strand of human hair was enough to bring about a response. Yet sundews, he observed, ignored raindrops. To react to such a false alarm, he reasoned, would obviously be a great evil to the plant. This was no accident. This was adaptation.

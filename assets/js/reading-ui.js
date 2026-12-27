@@ -26,7 +26,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const page = location.pathname.toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+  const page = (window.IX_PAGE || location.pathname).toLowerCase().replace(/\.html$/, '').replace(/\/+$/, '') || '/';
   const MOCK = /^\/full-mock\//.test(page) || /[?&]embed=1\b/.test(location.search);
 
   /* ───────── which look ───────── */

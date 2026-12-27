@@ -3,7 +3,7 @@
  * Built-in FULL Listening tests (Parts 1–4, 40 questions), written from the PDFs and their answer keys.
  *
  * Like reading-src/full.js: the server adds each of them ONCE to the admin panel (Admin → Listening · Full tests) as an ordinary
- * test of its pack on /full-tests/listening, opening at /exam/listening/<id>. From then on the copy in the panel IS the test:
+ * test of its pack on /full/listening, opening at /exam/listening/<id>. From then on the copy in the panel IS the test:
  * edit, lock, hide or remove it there. The transcript, the explanations and the words are empty: they are typed in the panel.
  * A test without a recording in audio.json is added Hidden.
  *

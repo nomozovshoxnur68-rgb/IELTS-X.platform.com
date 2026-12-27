@@ -1,4 +1,4 @@
-/* IELTSX — the Performance page (study/Tools/Performance.html). Everything is worked out from the real results of the
+/* IELTSX — the Performance page (performance.html). Everything is worked out from the real results of the
    account (IELTSXData, /api/results) and the AI checks (/api/ai/history); nothing here is made up. */
 (function (window, document) {
   'use strict';
@@ -6,7 +6,7 @@
   if (!api) return;
 
   const SKILLS = ['Listening', 'Reading', 'Writing', 'Speaking'];
-  const SKILL_LINK = { Listening: '/part/practice/listening', Reading: '/part/practice/reading', Writing: '/part/practice/writing', Speaking: '/part/practice/speaking' };
+  const SKILL_LINK = { Listening: '/practice/sections', Reading: '/practice/passages', Writing: '/practice/writing', Speaking: '/practice/speaking' };
   const CRITERIA = {
     Writing: [['taskAchievement', 'Task Response / Achievement'], ['coherenceCohesion', 'Coherence & Cohesion'], ['lexicalResource', 'Lexical Resource'], ['grammarAccuracy', 'Grammatical Range & Accuracy']],
     Speaking: [['fluencyCoherence', 'Fluency & Coherence'], ['lexicalResource', 'Lexical Resource'], ['grammarAccuracy', 'Grammatical Range & Accuracy'], ['pronunciation', 'Pronunciation']]

@@ -4,7 +4,7 @@ module.exports = {
   title: 'Volume 10 · Full Test 2',
   key: 'volume_10_test',
   no: 2,
-  finish: '/full-tests/reading/volume-10',
+  finish: '/full/reading/volume-10',
   passages: [
     { title: 'A Brief History of Glassmaking', text: `
 The first known glass objects can be traced back to the ancient Eastern empires, in about 3500 BC. Building on existing knowledge about glazes, a new material, including sand and metal oxides, was developed. This material – glass – was initially used for small pieces of jewellery and inlays in small statues. Then it was used increasingly for vessels made to hold perfumes, oils, and fragrances. Transparency was not a characteristic of these works. Of greater interest to the early glass artisans was the ability to reproduce the colour and structures of highly valued semi-precious stones.

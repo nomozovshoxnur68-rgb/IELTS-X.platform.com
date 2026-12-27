@@ -150,6 +150,36 @@
             return u;
         } catch (x) { return null; }
     }
+    /* The tests open at /reading/?id=… and /listening/?id=… (test-links.js on the server, the same testId() there). The scripts of the
+       pages know a test by its inner address (/pessages/test-97), so a link gets the new one when it is pointed at, focused or
+       pressed; the inner address stays in data-ix-test. */
+    function testId(p) {
+        var out = '';
+        for (var s = 0; s < 4; s++) {
+            var h = (2166136261 ^ Math.imul(s + 1, 0x9e3779b1)) >>> 0;
+            for (var i = 0; i < p.length; i++) h = Math.imul(h ^ p.charCodeAt(i), 16777619);
+            h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+            out += ('0000000' + (h >>> 0).toString(16)).slice(-8);
+        }
+        return out.slice(0, 8) + '-' + out.slice(8, 12) + '-4' + out.slice(13, 16) + '-a' + out.slice(17, 20) + '-' + out.slice(20);
+    }
+    function testHref(href) {
+        var u; try { u = new URL(href, location.href); } catch (x) { return ''; }
+        if (u.origin !== location.origin) return '';
+        var p = u.pathname.replace(/\/+$/, '').replace(/\.html$/i, '').toLowerCase();
+        var e = /^\/exam\/(reading|listening)(?:-part|-full)?\/([a-z0-9_-]{1,80})$/.exec(p), to = '';
+        if (e) to = '/' + e[1] + '/?id=' + e[2];
+        else if (/^\/(pessages\/test-\d{1,5}|sections\/test-\d{1,5}|full-tests\/(?:reading|listening)\/test-[a-z0-9-]{1,40})$/.test(p)) to = (/^\/(pessages|full-tests\/reading)\//.test(p) ? '/reading/' : '/listening/') + '?id=' + testId(p);
+        return to && to + (u.search ? '&' + u.search.slice(1) : '') + u.hash;
+    }
+    window.IXTestHref = testHref;
+    function newAddress(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (!a) return;
+        var h = a.getAttribute('href'), to = /^\/(pessages|sections|full-tests|exam)\//i.test(h) ? testHref(h) : '';
+        if (to) { a.setAttribute('data-ix-test', h); a.setAttribute('href', to); }
+    }
+    ['pointerover', 'focusin', 'touchstart', 'mousedown', 'click'].forEach(function (t) { document.addEventListener(t, newAddress, { capture: true, passive: true }); });
+
     // a click on a link to another page of the site: the bar starts at once
     document.addEventListener('click', function (e) {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -165,7 +195,7 @@
        ("moderate" = after a short hover, or on touch). Other browsers: a <link rel="prefetch"> after 80 ms of hover.
        Never the API, the admin panel, sign-out links, files, or a test itself (opening a locked test counts towards the
        plan's allowance, so it is only fetched when it is really opened). */
-    var SKIP = /^\/(api|admin|uploads|premium-audio|pessages|sections|exam|full-mock|writing|test)(\/|$|\.html)|^\/full-tests\/[^/]+\/test-|logout|signout|\.(pdf|mp3|mp4|zip|docx?)$/i;
+    var SKIP = /^\/(api|admin|uploads|premium-audio|pessages|sections|exam|full-mock|reading|listening|writing|test)(\/|$|\.html)|^\/full-tests\/[^/]+\/test-|logout|signout|\.(pdf|mp3|mp4|zip|docx?)$/i;
     var conn = navigator.connection || {};
     if (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')) return;   // the visitor saves data: no early fetching
     var supports = window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules');
@@ -177,7 +207,7 @@
                 where: { and: [
                     { href_matches: '/*' },
                     { not: { href_matches: ['/api/*', '/admin', '/admin/*', '/admin.html', '/uploads/*', '/premium-audio/*', '/*logout*', '/*.pdf', '/*.mp3',
-                        '/pessages/*', '/sections/*', '/exam/*', '/full-mock/*', '/writing', '/writing/*', '/test', '/test/*', '/test.html', '/full-tests/*/test-*'] } },
+                        '/pessages/*', '/sections/*', '/exam/*', '/full-mock/*', '/reading/*', '/listening/*', '/writing', '/writing/*', '/test', '/test/*', '/test.html', '/full-tests/*/test-*'] } },
                     { not: { selector_matches: '[target=_blank], [download], [data-no-prefetch]' } }
                 ] }
             }] });

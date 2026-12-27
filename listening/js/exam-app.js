@@ -963,7 +963,7 @@ const UI_ENGINE={
   get state(){return state;},part:()=>state.currentSection||1,
   sheet:p=>BUILDERS[p](),redraw:()=>{renderListening();},grade:()=>gradeListening(),variants:t=>answerVariants(t),
   audio:()=>document.getElementById('exam-audio'),audioStart:0,audioLength:a=>(a&&a.duration)||0,play:(t,o)=>jumpToTime(t,o),
-  submitting:()=>isSubmitting(),finish:()=>{window.__cdiIntentionalReload=true;location.href='/full-tests/listening/';}
+  submitting:()=>isSubmitting(),finish:()=>{window.__cdiIntentionalReload=true;location.href='/full/listening';}
 };
 function renderListening(){renderSection(state.currentSection||1);}
 function renderSection(n){

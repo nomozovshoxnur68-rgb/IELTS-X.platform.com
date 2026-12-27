@@ -14,11 +14,11 @@ npm test             # 52 checks: accounts, premium, orders, results, admin test
 | --- | --- | --- |
 | Reading passages (practice cards) | `/pessages/test-1.html` ... `test-21.html` | same order as the cards; 1, 2, 7, 17-21 have content, the rest show "coming soon" |
 | Listening sections (practice cards) | `/sections/test-1.html` ... `test-4.html` | Volume 10 Test 3, Part 1-4 (new listening engine) |
-| Reading full tests (premium) | `/full-tests/reading/test-1.html` ... `test-4.html` | list: `/full-tests/reading/` |
-| Listening full test | (the old full test was removed with the old listening engine) | list: `/full-tests/listening/` |
+| Reading full tests (premium) | `/full-tests/reading/test-1.html` ... `test-4.html` | list: `/full/reading` |
+| Listening full test | (the old full test was removed with the old listening engine) | list: `/full/listening` |
 
 To add a test: drop the real page over the matching placeholder file (keep the file name), and set the card text
-in `assets/js/app.js` (reading, `cardData`) or `part/practice/listening.html` (listening). Old links such as
+in `assets/js/app.js` (reading, `cardData`) or `practice/sections.html` (listening). Old links such as
 `/pessage6.html` or `/Full_Reading_Test_8.html` still work (`ALIASES` in `server.js`).
 
 ## Full Tests packs (`/full-tests/<skill>/<pack>`)
@@ -26,7 +26,7 @@ in `assets/js/app.js` (reading, `cardData`) or `part/practice/listening.html` (l
 Packs and their tests live in `assets/js/full-tests-data.js`. After adding a pack or a test run **`npm run build:packs`**:
 it writes a real page for every pack (`full-tests/<skill>/<pack>/index.html`, so the link never shows the 404 page, even on
 hosting without rewrite rules) and checks that every test link points at an existing file. Reading Pack 1 = `test-5`, `test-6`.
-The **Finish** button on the reading results screen returns to `/full-tests/reading/`.
+The **Finish** button on the reading results screen returns to `/full/reading`.
 
 ## Accounts, e-mail, admin
 
@@ -94,7 +94,7 @@ Scoring is the AI check on the server (see **AI check of Writing and Speaking** 
 needs `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` and the **v4 part of `supabase-schema.sql`** (run once). On a normal server
 they are saved in `uploads/`.
 
-## Articles (`/study/Tools/Articles`)
+## Articles (`/articles`)
 
 Every article page uses the same files: the site shell (sidebar, header, light/dark) like the Articles list,
 `assets/css/article.css` for the reading area and `assets/js/article.js` for Read / Review tabs, text size, font and the word pop-up.
@@ -201,7 +201,7 @@ waiting for an email.
 * **Google**: if `GOOGLE_CLIENT_ID` is missing, or Google's script cannot load, the button explains why (see `GOOGLE_SETUP.md`).
 * **JS**: null-element error on `index.html` fixed; the avatar menu "Log out" no longer shows the "(demo)" alert, it really signs out.
 * Missing image files no longer show broken-image icons (`assets/js/img-fallback.js`).
-* Removed two broken, unlinked pages (`Full Reading Test 13/14.html`); the real tests are in `/full-tests/reading/`.
+* Removed two broken, unlinked pages (`Full Reading Test 13/14.html`); the real tests are in `/full/reading`.
 
 
 
@@ -231,7 +231,7 @@ On Vercel the new paths are rewritten to the API in `vercel.json` (and the two t
 
 The admin menu now has three separate places for Reading:
 
-* **Reading · Part practice** (`/admin#reading`): one passage. Besides the passage and questions you set the **card**: picture, *Passage 1/2/3* tag, question-type chips (empty = taken from the questions) and the pack line. The card appears in the **same grid** of `/part/practice/reading` (same look, filters, search and pagination), and the test opens at `/pessages/test-22`, `test-23` ... like test-19, 20, 21.
+* **Reading · Part practice** (`/admin#reading`): one passage. Besides the passage and questions you set the **card**: picture, *Passage 1/2/3* tag, question-type chips (empty = taken from the questions) and the pack line. The card appears in the **same grid** of `/practice/passages` (same look, filters, search and pagination), and the test opens at `/pessages/test-22`, `test-23` ... like test-19, 20, 21.
 * **Reading · Full tests** (`/admin#readingfull`): three passages, 60 minutes. Choose the **Pack** and the test appears inside that pack card on the Full Reading page, opening at `/full-tests/reading/test-7`, `test-8` ...
 * **Packs (Full Tests cards)** (`/admin#packs`): create the pack cards of the Full Reading / Listening / Writing / Speaking pages: name, tier, plan label, **section** on the page (Recent Exams / Practice / a new name), description, locked by default, visible. A pack with the same name as a built-in one (e.g. *Pack 4*) takes over that card. Lock / unlock a whole pack or one test in **Access** (new packs are listed there too).
 
@@ -242,7 +242,7 @@ Packs are stored in the settings table (`admin-packs`), so no new SQL is needed.
 The admin menu has two groups: **Tests · Part practice** (`#reading`, `#listening`, `#writing`, `#speaking`) and
 **Tests · Full tests** (`#readingfull`, `#listeningfull`, `#writingfull`, `#speakingfull`), plus **Packs**.
 
-* **Part** = one passage / one section / one task / one speaking part: a card on the practice page (`/part/practice/<skill>`).
+* **Part** = one passage / one section / one task / one speaking part: a card on the practice page (`/practice/passages`, `/practice/sections`, `/practice/writing`, `/practice/speaking`).
 * **Full** = a whole paper: Reading 3 passages, Listening Parts 1–4 (40 questions, one recording, 30 min, opens at
   `/exam/listening/<id>`; give each question group its *Part*, or paste the whole paper and the parts are taken from the
   question numbers), Writing Task 1 + Task 2, Speaking Parts 1–3. Listed on `/full-tests/<skill>/` inside its **Pack**.
@@ -311,7 +311,7 @@ feedback comes in English, O'zbekcha or Русский, as the student chooses. 
 
 ## Speaking
 
-* **Practice page** (`/part/practice/speaking`): the same cards, filters and pagination as the other skills; every card is a test of **Admin -> Speaking · Part practice**.
+* **Practice page** (`/practice/speaking`): the same cards, filters and pagination as the other skills; every card is a test of **Admin -> Speaking · Part practice**.
 * **Built-in topics**: `speaking-src/topics.js` has six topics, added once as 18 Part cards and 6 Full tests (packs Jan-August, Sep-Dec). Topic 19 is free, the others need a plan. Edit, lock or remove them in the panel, like the built-in Reading passages.
 * **Questions from exam reports**: `speaking-src/reports/2026-a.js` and `2026-b.js` hold what candidates reported (one block per report: number, day, place, then the topics of Parts 1, 2 and 3); `speaking-src/reports.js` makes from them six packs of Full tests (**Speaking December 2026** back to **Speaking January–April 2026**), Part cards for the incomplete reports, and six Predictions collections with the days.
 * **The test** (`/test?id=...`, `assets/js/speaking-exam.js` + `assets/css/speaking-exam.css`): Parts 1-3 with progress, the question read aloud on request, recording with a level meter and a time limit, the Part 2 preparation countdown and notes, typed answers, the AI feedback, and the last feedback kept on the device.
@@ -325,7 +325,7 @@ feedback comes in English, O'zbekcha or Русский, as the student chooses. 
 * **One table everywhere**: the official IELTS Academic Reading and Listening tables (`reading.js`, `listening/js/listening.js`, `listening/js/exam-app.js`, `full-mock/js/*.js`, `assets/js/test-complete.js`, `server.js`). A paper that is not 40 questions is scaled to 40.
 * **One way to compare answers**: capitals, extra spaces, curly quotes, hyphens and a final full stop do not matter; `a|b` = either; `(the) river` = `river` or `the river`.
 * **Saving**: an attempt is saved once (opening its results again adds nothing); tests at `/exam/...` are saved too; a result that could not be sent is kept and sent again on the next page; a finished Full Mock saves Listening and Reading in the Mock group.
-* **Performance page** (`study/Tools/Performance.html`, `performance-dashboard.js`, `assets/css/performance-2.css`): estimated overall band against a target, the four skills with their trend, band over time, the criteria of the AI checks and the weakest one, averages of the last 10 attempts and last 3 mocks, activity and every attempt.
+* **Performance page** (`performance.html`, `performance-dashboard.js`, `assets/css/performance-2.css`): estimated overall band against a target, the four skills with their trend, band over time, the criteria of the AI checks and the weakest one, averages of the last 10 attempts and last 3 mocks, activity and every attempt.
 
 ## AI Test Generator (`/admin#ai`)
 
@@ -529,7 +529,7 @@ the model answer(s), the task, and the student's own text or the transcripts of 
 
 * **Where**: Performance page → **AI feedback archive** (`assets/js/ai-archive.js`, `assets/css/ai-archive.css`): All / Writing / Speaking,
   10 at a time with **Load more**, **Open** shows the whole check (Print / PDF), **✕** deletes it. The Writing and Speaking results
-  link straight to the check they just saved (`/study/Tools/Performance#ai-report=<id>`). The admin user drawer lists the bands and
+  link straight to the check they just saved (`/performance#ai-report=<id>`). The admin user drawer lists the bands and
   criteria of a student's checks, never the texts.
 * **Server**: `ai-store.js` (server only, refused as a file by `server.js` and `middleware.js`). `ai-examiner.js` saves a check at the
   same time as it counts it (one round trip). Routes: `GET /api/ai/reports?section=&testKey=&limit=&before=` → `{ items, next }` (light

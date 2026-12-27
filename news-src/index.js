@@ -9,7 +9,7 @@
  * The pictures are assets/img/news/<key>.webp (noPicture: the page had none), cut out of the original pages without any change.
  */
 const OWN = require('./own'), SHARED = require('./shared');
-const LIST = [...OWN, ...SHARED.map((t) => ({ ...t, source: '@FOZILBEK_IELTS' }))];
+const LIST = [...OWN, ...SHARED];
 
 /* the sentence with the word, the word in bold; a long sentence is cut on both sides */
 function exampleOf(text, form) {
@@ -32,7 +32,7 @@ function vocabLines(t) {
   }).join('\n');
 }
 /* one passage -> the post as the admin form sends it */
-const toPost = (t) => ({ title: t.title, summary: t.sub || '', category: 'Reading', passage: 'Passage ' + t.part, plan: 'free', published: true, content: t.text.trim(), vocab: vocabLines(t), source: t.source || '',
+const toPost = (t) => ({ title: t.title, summary: t.sub || '', category: 'Reading', passage: 'Passage ' + t.part, plan: 'free', published: true, content: t.text.trim(), vocab: vocabLines(t), source: '',
   cover: t.noPicture ? '' : `/assets/img/news/${t.key}.webp` });
 
 module.exports = { LIST, toPost };

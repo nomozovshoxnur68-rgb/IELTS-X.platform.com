@@ -67,7 +67,7 @@
     if (!state.signedIn) return '<a class="mt-btn mt-btn-main" href="/login?next=' + encodeURIComponent(open) + '">Sign in to start</a>';
     if (m.locked) return '<a class="mt-btn mt-btn-access" href="/Price?premium=required&plan=' + encodeURIComponent(m.plan) + '&next=' + next + '" data-get-access>' + ICON.crown + ' Get Access · ' + esc(PLAN[m.plan] || '') + '</a>';
     var label = m.inProgress ? 'Continue' : m.attempts ? 'Take again' : 'Start mock';
-    return '<a class="mt-btn mt-btn-main" href="' + open + '">' + ICON.play + ' ' + label + '</a>' + (m.attempts ? '<a class="mt-btn mt-btn-ghost" href="/study/Tools/Performance" title="Your bands on the Performance page">Results</a>' : '');
+    return '<a class="mt-btn mt-btn-main" href="' + open + '">' + ICON.play + ' ' + label + '</a>' + (m.attempts ? '<a class="mt-btn mt-btn-ghost" href="/performance" title="Your bands on the Performance page">Results</a>' : '');
   }
   function card(m, i) {
     var fresh = (m.fresh || []).length === 3 ? 'New papers every attempt' : (m.fresh || []).length ? 'Some papers change every attempt' : 'The same papers every time';

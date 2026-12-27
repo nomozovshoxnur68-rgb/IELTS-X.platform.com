@@ -21,8 +21,8 @@
 
   /* ───────── speed (measured in this browser) ───────── */
   const PAGES = [
-    ['Home', '/'], ['Reading · Part practice', '/part/practice/reading'], ['Listening · Part practice', '/part/practice/listening'],
-    ['Writing · Part practice', '/part/practice/writing'], ['Articles', '/study/Tools/Articles'], ['Full tests · Reading', '/full-tests/reading/'],
+    ['Home', '/'], ['Reading · Part practice', '/practice/passages'], ['Listening · Part practice', '/practice/sections'],
+    ['Writing · Part practice', '/practice/writing'], ['Articles', '/articles'], ['Full tests · Reading', '/full/reading'],
     ['Price', '/Price'], ['Account', '/account']
   ];
   const APIS = [

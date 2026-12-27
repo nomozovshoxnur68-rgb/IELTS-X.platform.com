@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Pack 3 · Full Test 2',
   key: 'pack_3_test', no: 2,
-  finish: '/full-tests/reading/pack-3',
+  finish: '/full/reading/pack-3',
   passages: [
     { title: "The Importance of Business Cards", subtitle: "The exchanging of business cards is as close to a universal ritual as you can find in the business world", text: `
 The ritual may be universal, but the details of business cards and how they are swapped vary across countries. Americans throw their cards casually across a table; the Japanese make the exchange of cards a formal ceremony. While there are cards that are discreet and understated, others are crammed full of details and titles. Some businesspeople hand out 24-carat gold cards, and there are kindergarten children who have cards with not only their own contact details, but also with the job descriptions of their parents and even grandparents. This practice has become so common in parts of New York, for example, that the use of such cards is now prohibited by some of these institutions.

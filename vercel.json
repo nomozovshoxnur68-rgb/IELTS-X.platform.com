@@ -42,162 +42,82 @@
     },
     {
       "source": "/listening.html",
-      "destination": "/part/practice/listening",
+      "destination": "/practice/sections",
       "permanent": false
     },
     {
       "source": "/reading.html",
-      "destination": "/part/practice/reading",
+      "destination": "/practice/passages",
       "permanent": false
     },
     {
       "source": "/writing.html",
-      "destination": "/part/practice/writing",
+      "destination": "/practice/writing",
       "permanent": false
     },
     {
       "source": "/speaking.html",
-      "destination": "/part/practice/speaking",
-      "permanent": false
-    },
-    {
-      "source": "/full-tests/reading.html",
-      "destination": "/full-tests/reading/",
-      "permanent": false
-    },
-    {
-      "source": "/full-tests/listening.html",
-      "destination": "/full-tests/listening/",
-      "permanent": false
-    },
-    {
-      "source": "/full-tests/writing.html",
-      "destination": "/full-tests/writing/",
-      "permanent": false
-    },
-    {
-      "source": "/full-tests/writing",
-      "destination": "/full-tests/writing/",
-      "permanent": false
-    },
-    {
-      "source": "/full-tests/speaking.html",
-      "destination": "/full-tests/speaking/",
-      "permanent": false
-    },
-    {
-      "source": "/full-tests/speaking",
-      "destination": "/full-tests/speaking/",
+      "destination": "/practice/speaking",
       "permanent": false
     },
     {
       "source": "/full%20reading.html",
-      "destination": "/full-tests/reading/",
+      "destination": "/full/reading",
       "permanent": false
     },
     {
       "source": "/full%20reading",
-      "destination": "/full-tests/reading/",
+      "destination": "/full/reading",
       "permanent": false
     },
     {
       "source": "/full%20listening.html",
-      "destination": "/full-tests/listening/",
+      "destination": "/full/listening",
       "permanent": false
     },
     {
       "source": "/full%20listening",
-      "destination": "/full-tests/listening/",
+      "destination": "/full/listening",
       "permanent": false
     },
     {
       "source": "/full%20writing.html",
-      "destination": "/full-tests/writing/",
+      "destination": "/full/writing",
       "permanent": false
     },
     {
       "source": "/full%20writing",
-      "destination": "/full-tests/writing/",
+      "destination": "/full/writing",
       "permanent": false
     },
     {
       "source": "/full%20speaking.html",
-      "destination": "/full-tests/speaking/",
+      "destination": "/full/speaking",
       "permanent": false
     },
     {
       "source": "/full%20speaking",
-      "destination": "/full-tests/speaking/",
-      "permanent": false
-    },
-    {
-      "source": "/performance.html",
-      "destination": "/study/Tools/Performance",
-      "permanent": false
-    },
-    {
-      "source": "/performance",
-      "destination": "/study/Tools/Performance",
+      "destination": "/full/speaking",
       "permanent": false
     },
     {
       "source": "/pdf%20materials.html",
-      "destination": "/study/Tools/Pdf%20materials",
+      "destination": "/pdf-materials",
       "permanent": false
     },
     {
       "source": "/pdf%20materials",
-      "destination": "/study/Tools/Pdf%20materials",
+      "destination": "/pdf-materials",
       "permanent": false
     },
     {
       "source": "/materials.html",
-      "destination": "/study/Tools/Pdf%20materials",
+      "destination": "/pdf-materials",
       "permanent": false
     },
     {
       "source": "/materials",
-      "destination": "/study/Tools/Pdf%20materials",
-      "permanent": false
-    },
-    {
-      "source": "/articles.html",
-      "destination": "/study/Tools/Articles",
-      "permanent": false
-    },
-    {
-      "source": "/articles",
-      "destination": "/study/Tools/Articles",
-      "permanent": false
-    },
-    {
-      "source": "/study/tools/articles.html",
-      "destination": "/study/Tools/Articles",
-      "permanent": false
-    },
-    {
-      "source": "/study/tools/articles",
-      "destination": "/study/Tools/Articles",
-      "permanent": false
-    },
-    {
-      "source": "/study/tools/performance.html",
-      "destination": "/study/Tools/Performance",
-      "permanent": false
-    },
-    {
-      "source": "/study/tools/performance",
-      "destination": "/study/Tools/Performance",
-      "permanent": false
-    },
-    {
-      "source": "/study/tools/pdf%20materials.html",
-      "destination": "/study/Tools/Pdf%20materials",
-      "permanent": false
-    },
-    {
-      "source": "/study/tools/pdf%20materials",
-      "destination": "/study/Tools/Pdf%20materials",
+      "destination": "/pdf-materials",
       "permanent": false
     },
     {
@@ -456,22 +376,278 @@
       "permanent": false
     },
     {
-      "source": "/pdf-materials",
-      "destination": "/study/Tools/Pdf%20materials",
+      "source": "/part/practice/reading",
+      "destination": "/practice/passages",
+      "permanent": false
+    },
+    {
+      "source": "/part/practice/reading.html",
+      "destination": "/practice/passages",
+      "permanent": false
+    },
+    {
+      "source": "/practice/reading",
+      "destination": "/practice/passages",
+      "permanent": false
+    },
+    {
+      "source": "/part/practice/listening",
+      "destination": "/practice/sections",
+      "permanent": false
+    },
+    {
+      "source": "/part/practice/listening.html",
+      "destination": "/practice/sections",
+      "permanent": false
+    },
+    {
+      "source": "/practice/listening",
+      "destination": "/practice/sections",
+      "permanent": false
+    },
+    {
+      "source": "/part/practice/writing",
+      "destination": "/practice/writing",
+      "permanent": false
+    },
+    {
+      "source": "/part/practice/writing.html",
+      "destination": "/practice/writing",
+      "permanent": false
+    },
+    {
+      "source": "/part/practice/speaking",
+      "destination": "/practice/speaking",
+      "permanent": false
+    },
+    {
+      "source": "/part/practice/speaking.html",
+      "destination": "/practice/speaking",
+      "permanent": false
+    },
+    {
+      "source": "/practice/pessages",
+      "destination": "/practice/passages",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/Performance",
+      "destination": "/performance",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/Performance.html",
+      "destination": "/performance",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/Pdf%20materials",
+      "destination": "/pdf-materials",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/Pdf%20materials.html",
+      "destination": "/pdf-materials",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/Articles",
+      "destination": "/articles",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/Articles.html",
+      "destination": "/articles",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/performance",
+      "destination": "/performance",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/performance.html",
+      "destination": "/performance",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/pdf%20materials",
+      "destination": "/pdf-materials",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/pdf%20materials.html",
+      "destination": "/pdf-materials",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/articles",
+      "destination": "/articles",
+      "permanent": false
+    },
+    {
+      "source": "/study/Tools/articles.html",
+      "destination": "/articles",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/Performance",
+      "destination": "/performance",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/Performance.html",
+      "destination": "/performance",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/Pdf%20materials",
+      "destination": "/pdf-materials",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/Pdf%20materials.html",
+      "destination": "/pdf-materials",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/Articles",
+      "destination": "/articles",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/Articles.html",
+      "destination": "/articles",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/performance",
+      "destination": "/performance",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/performance.html",
+      "destination": "/performance",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/pdf%20materials",
+      "destination": "/pdf-materials",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/pdf%20materials.html",
+      "destination": "/pdf-materials",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/articles",
+      "destination": "/articles",
+      "permanent": false
+    },
+    {
+      "source": "/study/tools/articles.html",
+      "destination": "/articles",
       "permanent": false
     },
     {
       "source": "/full-tests/reading",
-      "destination": "/full-tests/reading/",
+      "destination": "/full/reading",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/reading/",
+      "destination": "/full/reading",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/reading.html",
+      "destination": "/full/reading",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/reading/:pack((?!test-|index)[a-z0-9][a-z0-9_-]*)",
+      "destination": "/full/reading/:pack",
       "permanent": false
     },
     {
       "source": "/full-tests/listening",
-      "destination": "/full-tests/listening/",
+      "destination": "/full/listening",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/listening/",
+      "destination": "/full/listening",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/listening.html",
+      "destination": "/full/listening",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/listening/:pack((?!test-|index)[a-z0-9][a-z0-9_-]*)",
+      "destination": "/full/listening/:pack",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/writing",
+      "destination": "/full/writing",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/writing/",
+      "destination": "/full/writing",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/writing.html",
+      "destination": "/full/writing",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/writing/:pack((?!test-|index)[a-z0-9][a-z0-9_-]*)",
+      "destination": "/full/writing/:pack",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/speaking",
+      "destination": "/full/speaking",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/speaking/",
+      "destination": "/full/speaking",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/speaking.html",
+      "destination": "/full/speaking",
+      "permanent": false
+    },
+    {
+      "source": "/full-tests/speaking/:pack((?!test-|index)[a-z0-9][a-z0-9_-]*)",
+      "destination": "/full/speaking/:pack",
       "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/reading",
+      "destination": "/api"
+    },
+    {
+      "source": "/reading/",
+      "destination": "/api"
+    },
+    {
+      "source": "/listening",
+      "destination": "/api"
+    },
+    {
+      "source": "/listening/",
+      "destination": "/api"
+    },
     {
       "source": "/full-tests/reading/:t(test-[0-9]+)",
       "destination": "/api"
@@ -503,10 +679,6 @@
     {
       "source": "/exam/listening/:id",
       "destination": "/api"
-    },
-    {
-      "source": "/full-tests/:skill(listening|reading|writing|speaking)/:pack((?!test-|index)[a-z0-9][a-z0-9_-]*|pack-[A-Za-z0-9_-]+|volume-[A-Za-z0-9_-]+|jan-august|sep-dec|09_02-16_02)",
-      "destination": "/full-tests/pack"
     },
     {
       "source": "/test/:id",
@@ -551,6 +723,22 @@
     {
       "source": "/api/:path*",
       "destination": "/api"
+    },
+    {
+      "source": "/full/reading/:pack([a-z0-9][a-z0-9_-]*)",
+      "destination": "/full-tests/pack"
+    },
+    {
+      "source": "/full/listening/:pack([a-z0-9][a-z0-9_-]*)",
+      "destination": "/full-tests/pack"
+    },
+    {
+      "source": "/full/writing/:pack([a-z0-9][a-z0-9_-]*)",
+      "destination": "/full-tests/pack"
+    },
+    {
+      "source": "/full/speaking/:pack([a-z0-9][a-z0-9_-]*)",
+      "destination": "/full-tests/pack"
     }
   ],
   "headers": [
@@ -681,7 +869,7 @@
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": "{server.js,*.html,data/**,supabase-schema.sql,assets/**,reading-src/**,listening-src/part/**,speaking-src/**,design-src/**,full-mock/*.html,full-tests/reading/test-*.html,full-mock/js/tests.js,full-mock/js/listening.js}",
+      "includeFiles": "{server.js,*.html,data/**,supabase-schema.sql,assets/**,reading-src/**,listening-src/part/**,speaking-src/**,design-src/**,full-mock/*.html,full-tests/reading/test-*.html,full-tests/listening/test-*.html,pessages/test-*.html,sections/test-*.html,full-mock/js/tests.js,full-mock/js/listening.js}",
       "maxDuration": 60
     }
   },

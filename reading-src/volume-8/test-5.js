@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 8 · Full Test 5',
   key: 'volume_8_test', no: 5,
-  finish: '/full-tests/reading/volume-8',
+  finish: '/full/reading/volume-8',
   passages: [
     { title: "Western Immigration of Canada", lettered: true, text: `
 A By the mid-1870s Canada wanted an immigrant population of agricultural settlers established in the West. No urban centres existed on the prairies in the 1870s, and rural settlement was the focus of the federal government’s attention. The western rural settlement was desired, as it would provide homesteads for the sons and daughters of eastern farmers, as eastern agricultural land filled to capacity. As well, eastern farmers and politicians viewed western Canada, with its broad expanses of unpopulated land, as a prime location for expanding Canada’s agricultural output, especially in terms of wheat production to serve the markets of eastern Canada.

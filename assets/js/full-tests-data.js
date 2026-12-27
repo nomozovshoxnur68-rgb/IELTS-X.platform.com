@@ -15,7 +15,7 @@
  *                 type the pack name in the admin form ("Pack 5", "Volume 9" …). A pack name that does not
  *                 exist yet gets its own card under "Practice".
  *
- * Pack pages live at  /full-tests/<skill>/<slug>   e.g. /full-tests/reading/pack-5
+ * Pack pages live at  /full-tests/<skill>/<slug>   e.g. /full/reading/pack-5
  */
 (function () {
     'use strict';
@@ -121,12 +121,12 @@
             { slug: 'writing-july-2026', title: 'Writing July 2026', tier: 'Tier 1', plan: 'STANDARD', premium: true, description: 'Writing tasks reported from real exams, 2 – 30 July 2026', tests: [] },
             { slug: 'writing-pack-1', title: 'Writing Pack 1', tier: 'Tier 1', plan: 'STANDARD', premium: true, tests: [] },
             { slug: '09_02-16_02', title: '09_02-16_02', tier: 'Tier 1', plan: 'MAX', premium: true, tests: [
-                { number: 9, source: 'Focus Writing 09.02 - 16.02', tags: ['Agree Disagree', 'Line Graph'], href: '/part/practice/writing', premium: true },
-                { number: 8, source: 'Focus Writing 09.02 - 16.02', tags: ['Agree Disagree', 'Bar Chart'], href: '/part/practice/writing', premium: true },
-                { number: 7, source: 'Focus Writing 09.02 - 16.02', tags: ['Two Part', 'Table'], href: '/part/practice/writing', premium: true },
-                { number: 6, source: 'Focus Writing 09.02 - 16.02', tags: ['Discussion', 'Bar Chart'], href: '/part/practice/writing', premium: true },
-                { number: 5, source: 'Focus Writing 09.02 - 16.02', tags: ['Agree Disagree', 'Pie Chart'], href: '/part/practice/writing', premium: true },
-                { number: 4, source: 'Focus Writing 09.02 - 16.02', tags: ['Agree Disagree', 'Map'], href: '/part/practice/writing', premium: true }
+                { number: 9, source: 'Focus Writing 09.02 - 16.02', tags: ['Agree Disagree', 'Line Graph'], href: '/practice/writing', premium: true },
+                { number: 8, source: 'Focus Writing 09.02 - 16.02', tags: ['Agree Disagree', 'Bar Chart'], href: '/practice/writing', premium: true },
+                { number: 7, source: 'Focus Writing 09.02 - 16.02', tags: ['Two Part', 'Table'], href: '/practice/writing', premium: true },
+                { number: 6, source: 'Focus Writing 09.02 - 16.02', tags: ['Discussion', 'Bar Chart'], href: '/practice/writing', premium: true },
+                { number: 5, source: 'Focus Writing 09.02 - 16.02', tags: ['Agree Disagree', 'Pie Chart'], href: '/practice/writing', premium: true },
+                { number: 4, source: 'Focus Writing 09.02 - 16.02', tags: ['Agree Disagree', 'Map'], href: '/practice/writing', premium: true }
             ] }
         ],
         speaking: [

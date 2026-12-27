@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 7 · Full Test 3',
   key: 'volume_7_test', no: 3,
-  finish: '/full-tests/reading/volume-7',
+  finish: '/full/reading/volume-7',
   passages: [
     { title: "The early history of olive oil", lettered: true, text: `
 A Olive oil is produced from the fruit of the olive tree, which is a member of the Oleaceae plant family. The trees require some cold weather during the year, but also tolerate hot, dry conditions, and do not like moisture when they are flowering. They actually produce better when subjected to these stressful conditions, and as a result, olive trees have traditionally been grown on land where little else will survive.

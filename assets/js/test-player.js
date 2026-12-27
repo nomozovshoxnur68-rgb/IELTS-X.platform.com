@@ -3,6 +3,7 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const LIST = (t) => ({ reading: '/practice/passages', listening: '/practice/sections' }[t] || '/practice/' + t);
   const id = new URLSearchParams(location.search).get('id') || decodeURIComponent((location.pathname.match(/^\/test\/([^/]+)/) || [])[1] || '');
   const main = $('#tp-main'), timerEl = $('#tp-timer');
   let item = null, answers = {}, submitted = false, started = Date.now(), tick = null;
@@ -17,22 +18,22 @@
   const clock = (s) => (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + pad(Math.floor((s % 3600) / 60)) + ':' + pad(s % 60);
 
   async function load() {
-    if (!id) return state('No test selected. <a href="/part/practice/reading">Browse the tests</a>.');
+    if (!id) return state('No test selected. <a href="/practice/passages">Browse the tests</a>.');
     let r, d;
     try { r = await fetch('/api/materials/' + encodeURIComponent(id), { credentials: 'same-origin' }); d = await r.json().catch(() => ({})); }
     catch (e) { return state('Cannot reach the server. Check your connection and <a href="">try again</a>.'); }
     if (r.status === 401) return state(`<h2>Please sign in</h2><p>Sign in to open this test.</p><a class="tp-btn" href="/login?next=${encodeURIComponent(location.pathname + location.search)}">Sign in</a>`);
     if (r.status === 403) return state(`<h2>🔒 Locked</h2><p>${esc(d.error || 'This content is for paid members.')}</p><a class="tp-btn" href="/Price?premium=required&next=${encodeURIComponent(location.pathname + location.search)}">Get Access</a>`);
-    if (!r.ok) return state(`<h2>Test not found</h2><p>${esc(d.error || 'It may have been removed.')}</p><a class="tp-btn" href="/part/practice/reading">Browse tests</a>`);
+    if (!r.ok) return state(`<h2>Test not found</h2><p>${esc(d.error || 'It may have been removed.')}</p><a class="tp-btn" href="/practice/passages">Browse tests</a>`);
     item = d.item;
     // writing sets open in the IELTS writing exam screen, articles in the article reader
     if (item.type === 'writing') return location.replace('/writing/?id=' + encodeURIComponent(id));
     if (item.type === 'article') return location.replace('/collections/article?id=' + encodeURIComponent(id));
     if (item.type === 'reading' && !new URLSearchParams(location.search).has('simple')) { location.replace(item.href || ('/exam/reading/' + encodeURIComponent(item.id))); return; }   // Reading opens in the real-exam player
     document.title = item.title + ' — IELTSX';
-    $('#tp-title').textContent = item.title; $('#tp-back').href = '/part/practice/' + item.type; $('#tp-back').textContent = '← ' + item.type.charAt(0).toUpperCase() + item.type.slice(1) + ' tests';
+    $('#tp-title').textContent = item.title; $('#tp-back').href = LIST(item.type); $('#tp-back').textContent = '← ' + item.type.charAt(0).toUpperCase() + item.type.slice(1) + ' tests';
     if (item.type === 'speaking') {   // assets/js/speaking-exam.js
-      if (item.mode === 'full') { $('#tp-back').href = '/full-tests/speaking/'; $('#tp-back').textContent = '← Speaking full tests'; }
+      if (item.mode === 'full') { $('#tp-back').href = '/full/speaking'; $('#tp-back').textContent = '← Speaking full tests'; }
       window.IXSpeaking.start({ item, id, main });
       return;
     }
@@ -125,7 +126,7 @@
     res.innerHTML = `<div class="tp-score"><div><span class="n">${d.correct}</span><span class="of">/ ${d.total}</span></div><div class="band">Band <b>${d.band.toFixed(1)}</b></div></div>
       <p class="tp-hint">${d.saved ? 'Your result is saved in your account (Performance page).' : 'Sign in next time and your results will be saved.'}</p>
       ${d.transcript ? `<details class="tp-trans"><summary>Show transcript</summary><div>${esc(d.transcript).replace(/\n/g, '<br>')}</div></details>` : ''}
-      <div class="tp-actions"><a class="tp-btn ghost" href="/part/practice/${item.type}">More tests</a><button class="tp-btn ghost" onclick="location.reload()" type="button">Try again</button></div>`;
+      <div class="tp-actions"><a class="tp-btn ghost" href="${LIST(item.type)}">More tests</a><button class="tp-btn ghost" onclick="location.reload()" type="button">Try again</button></div>`;
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('#tp-prog').textContent = `Score ${d.correct} / ${d.total} · Band ${d.band.toFixed(1)}`;
   }

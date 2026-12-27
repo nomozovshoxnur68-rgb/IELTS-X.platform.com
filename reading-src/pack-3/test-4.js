@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Pack 3 · Full Test 4',
   key: 'pack_3_test', no: 4,
-  finish: '/full-tests/reading/pack-3',
+  finish: '/full/reading/pack-3',
   passages: [
     { title: "Searching for sustainable solutions to indoor air pollution", subtitle: "Indoor air pollution is a major problem affecting women and children in developing countries.", text: `
 Indoor air pollution (IAP) kills more than 1.6 million people each year and some two billion more are at risk. The smoke from open cooking fires fills homes with a deadly mixture of particles and chemicals, often 100 times above agreed international exposure standards. This greatly increases the risk of respiratory diseases such as bronchitis and pneumonia, especially for women. Recent research also points to links between pregnant women’s exposure to IAP and low birth weight, increasing the vulnerability of the newborn.

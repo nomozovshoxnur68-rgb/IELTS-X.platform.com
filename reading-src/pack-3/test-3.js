@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Pack 3 · Full Test 3',
   key: 'pack_3_test', no: 3,
-  finish: '/full-tests/reading/pack-3',
+  finish: '/full/reading/pack-3',
   passages: [
     { title: "Fungi: new sustainable alternatives", subtitle: "Innovators are turning to fungi to replace less environmentally friendly materials.", text: `
 Fungi are peculiar organisms. Neither plant nor animal, they have their own kingdom, and play an important role in the decomposition of organic matter. There is a widespread perception that fungi, such as mildews, yeasts and mushrooms, are dangerous but some scientists and innovators are trying to change this perception by using fungi to create everyday objects. Not only are fungi readily available in nature but they’re also sustainable and have the potential to replace less environmentally friendly materials, such as plastic. Is fungus the material of the future?

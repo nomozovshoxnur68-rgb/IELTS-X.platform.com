@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 8 · Full Test 6',
   key: 'volume_8_test', no: 6,
-  finish: '/full-tests/reading/volume-8',
+  finish: '/full/reading/volume-8',
   passages: [
     { title: "Optimism and Health", subtitle: "If you have a positive outlook, the likelihood is that you will lead a longer life. John Nash examines the link between optimism and good health", text: `
 Medical studies are concluding that optimists really do have something to be cheerful about. Coincidental links between optimism and improved general health have been found by researchers. Recently, a Yale University psychologists’ study of 660 volunteers aged 50 and above was published. It found that thinking positively about ageing adds an average of seven years to a person’s life. The team, led by Dr Becca Levy, suggests that having an optimistic attitude can bolster the will to live, though they admit that they cannot explain it fully.

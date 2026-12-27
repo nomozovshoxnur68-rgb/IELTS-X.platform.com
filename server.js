@@ -1459,7 +1459,7 @@ function loadCatalog() {
         return { key: `pack:${skill}/${p.slug}`, slug: p.slug, title: p.title, tier: p.tier || '', plan: String(p.plan || ''), group, description: String(p.description || ''), def, tests };
       });
       const pc = PRACTICE[skill];
-      if (pc) {   // the cards of the practice page (part/practice/<skill>) are managed from the same panel
+      if (pc) {   // the cards of the practice page (practice/…) are managed from the same panel
         const def = { locked: !pc.cards.every((c) => c.free), plan: 'standard' };
         packs.push({ key: `pack:${skill}/practice-cards`, slug: 'practice-cards', title: 'Practice cards - ' + pc.title, tier: '', practice: true, def,
           tests: pc.cards.map((c, n) => ({ key: `test:${skill}/practice-cards/${c.id}`, id: c.id, title: c.title, source: 'Practice page card ' + (n + 1), href: c.href || pc.page, practiceHref: c.href || '', tags: [], def: { locked: !c.free, plan: 'standard' } })) });
@@ -2368,7 +2368,7 @@ const MIME = {
 const BLOCKED_DIRS = new Set(['node_modules', 'data', 'api', 'scripts', 'reading-src', 'listening-src', 'speaking-src', 'writing-src', 'news-src', 'design-src', '.git', '.vscode', '.github']);   // reading-src, listening-src, writing-src: test sources with their answers; design-src: sent by /api/design/fx/ to who may use it
 const BLOCKED_FILES = new Set(['server.js', 'reading-pdf.js', 'study-pdf.js', 'package.json', 'package-lock.json', 'vercel.json', 'supabase-schema.sql', '.env', '.env.example',
   // server-only modules (required by server.js, never loaded by a page): the AI prompts and routing stay private
-  'ai-provider.js', 'ai-generator.js', 'ai-examiner.js', 'ai-store.js', 'mock-tests.js', 'reading-router.js', 'listening-router.js', 'reading-exam.js', 'listening-exam.js', 'middleware.js', 'site-check.js', 'quiz-game.js', 'predictions.js', 'sidebar.js', 'site-watch.js', 'payme.js', 'panels.js', 'news-feed.js', 'teachers.js', 'ebooks.js', 'ebooks-sample.js', 'ebooks-collocations.js', 'ebooks-course.js', 'ebooks-workbook.js', 'ebook-doc.js']);
+  'ai-provider.js', 'ai-generator.js', 'ai-examiner.js', 'ai-store.js', 'mock-tests.js', 'reading-router.js', 'test-links.js', 'listening-router.js', 'reading-exam.js', 'listening-exam.js', 'middleware.js', 'site-check.js', 'quiz-game.js', 'predictions.js', 'sidebar.js', 'site-watch.js', 'payme.js', 'panels.js', 'news-feed.js', 'teachers.js', 'ebooks.js', 'ebooks-sample.js', 'ebooks-collocations.js', 'ebooks-course.js', 'ebooks-workbook.js', 'ebook-doc.js']);
 function isBlocked(rel) {
   const parts = rel.split('/').filter(Boolean).map((s) => s.toLowerCase());
   if (!parts.length) return false;
@@ -2382,13 +2382,12 @@ const ALIASES = {
   '/home': '/index.html', '/features': '/index.html', '/teachers': '/index.html', '/support': '/index.html',
   '/privacy-policy': '/privacy-policy.html', '/terms-of-service': '/terms-of-service.html', '/feedback': '/index.html', '/favicon.ico': '/assets/ieltsx-mark.png',
   '/login': '/login.html', '/account': '/account.html', '/pricing': '/Price.html', '/practice/mock': '/Mock tests.html',
-  '/listening.html': '/part/practice/listening.html', '/reading.html': '/part/practice/reading.html', '/writing.html': '/part/practice/writing.html', '/speaking.html': '/part/practice/speaking.html',
-  '/full-tests/reading.html': '/full-tests/reading/index.html', '/full-tests/listening.html': '/full-tests/listening/index.html',
-  '/full-tests/writing.html': '/full-tests/writing/index.html', '/full-tests/speaking.html': '/full-tests/speaking/index.html',
-  '/full reading.html': '/full-tests/reading/index.html', '/full listening.html': '/full-tests/listening/index.html',
-  '/full writing.html': '/full-tests/writing/index.html', '/full speaking.html': '/full-tests/speaking/index.html',
-  '/performance.html': '/study/Tools/Performance.html', '/pdf materials.html': '/study/Tools/Pdf materials.html', '/materials.html': '/study/Tools/Pdf materials.html', '/articles.html': '/study/Tools/Articles.html',
-  '/study/tools/articles.html': '/study/Tools/Articles.html', '/study/tools/performance.html': '/study/Tools/Performance.html', '/study/tools/pdf materials.html': '/study/Tools/Pdf materials.html',
+  '/listening.html': '/practice/sections.html', '/reading.html': '/practice/passages.html', '/writing.html': '/practice/writing.html', '/speaking.html': '/practice/speaking.html',
+  '/full-tests/reading.html': '/full/reading.html', '/full-tests/listening.html': '/full/listening.html',
+  '/full-tests/writing.html': '/full/writing.html', '/full-tests/speaking.html': '/full/speaking.html',
+  '/full reading.html': '/full/reading.html', '/full listening.html': '/full/listening.html',
+  '/full writing.html': '/full/writing.html', '/full speaking.html': '/full/speaking.html',
+  '/pdf materials.html': '/pdf-materials.html', '/materials.html': '/pdf-materials.html',
   // links that existed before the tests were numbered test-1, test-2, ... in listing order
   '/pessage6.html': '/pessages/test-3.html', '/pessage5.html': '/pessages/test-4.html', '/pessage4.html': '/pessages/test-5.html', '/pessage14.html': '/pessages/test-6.html',
   '/pessage16.html': '/pessages/test-7.html', '/pessage17.html': '/pessages/test-8.html', '/pessage18.html': '/pessages/test-9.html', '/pessage19.html': '/pessages/test-10.html',
@@ -2399,6 +2398,18 @@ const ALIASES = {
   '/dark_chocolate_passage_2.html': '/pessages/test-19.html', '/growing_more_for_less_passsage_2.html': '/pessages/test-20.html', '/in_deep_water_p1_v3.html': '/pessages/test-21.html',
   '/admin': '/admin.html', '/admin-login.html': '/admin.html', '/admin/': '/admin/admin.html'
 };
+/* The addresses of the pages before they got their short names -> the new ones (vercel.json has the same list for the live site).
+   A test page (/full-tests/reading/test-1) is not here: test-links.js sends it to /reading/?id=… */
+function movedPage(pathname) {
+  let p; try { p = decodeURIComponent(pathname); } catch (e) { return ''; }
+  p = p.replace(/\.html$/i, '').replace(/\/index$/i, '').replace(/\/+$/, '').toLowerCase();
+  const LIST = { reading: 'passages', passages: 'passages', pessages: 'passages', listening: 'sections', sections: 'sections', writing: 'writing', speaking: 'speaking' };
+  let m = /^\/part\/practice\/([a-z]+)$/.exec(p); if (m) return LIST[m[1]] ? '/practice/' + LIST[m[1]] : '';
+  m = /^\/practice\/(reading|listening|pessages)$/.exec(p); if (m) return '/practice/' + LIST[m[1]];
+  m = /^\/study\/tools\/(performance|pdf materials|articles)$/.exec(p); if (m) return '/' + m[1].replace(' ', '-');
+  m = /^\/full-tests\/(reading|listening|writing|speaking)(?:\/(?!test-)([a-z0-9][a-z0-9_-]*))?$/.exec(p); if (m) return '/full/' + m[1] + (m[2] ? '/' + m[2] : '');
+  return '';
+}
 const aliasMap = new Map(Object.entries(ALIASES).map(([k, v]) => [k.toLowerCase(), v]));
 for (const [k, v] of Object.entries(ALIASES)) { if (/\.html$/i.test(k)) { const bare = k.toLowerCase().replace(/\.html$/, ''); if (!aliasMap.has(bare) && !['/listening', '/reading', '/writing', '/speaking'].includes(bare)) aliasMap.set(bare, v); } }
 // clean URLs: the address bar never shows ".html" (/Price instead of /Price.html, /study/Tools/Performance ...)
@@ -2490,6 +2501,7 @@ function serveFile(req, res, file, extraHeaders = {}) {
 function servePage(req, res, file, st, extraHeaders) {
   let page;
   try { page = versionedPage(file, st); } catch (e) { page = { body: fs.readFileSync(file), tag: st.size.toString(16) + '-' + Math.floor(st.mtimeMs).toString(16) }; }
+  if (req.ixPage) { const body = Buffer.from(require('./test-links').page(page.body.toString('utf8'), req.ixPage)); page = { body, tag: crypto.createHash('sha1').update(body).digest('base64url').slice(0, 12) }; }
   const etag = `W/"p-${page.tag}"`;
   const headers = { 'Content-Type': MIME['.html'], ETag: etag, 'Last-Modified': st.mtime.toUTCString(), 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding', ...SECURITY_HEADERS, ...extraHeaders };
   if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
@@ -2511,8 +2523,8 @@ function notFound(req, res) {
 
 async function staticFile(req, res, pathname) {
   if (/^\/test\/[^/]+\/?$/.test(pathname)) pathname = '/test.html';
-  // /full-tests/<skill>/<pack> (e.g. /full-tests/reading/pack-5) is one shared page; test-N.html files and index keep their own files
-  if (/^\/full-tests\/(listening|reading|writing|speaking)\/(?!test-|index)[a-z0-9][a-z0-9_-]*\/?$/i.test(pathname)) pathname = '/full-tests/pack.html';   // /test/<id> shows the same player as /test?id=<id>
+  // /full/<skill>/<pack> (e.g. /full/reading/pack-5) is one shared page
+  if (/^\/full\/(listening|reading|writing|speaking)\/[a-z0-9][a-z0-9_-]*\/?$/i.test(pathname)) pathname = '/full-tests/pack.html';   // /test/<id> shows the same player as /test?id=<id>
   let decoded;
   try { decoded = decodeURIComponent(pathname); } catch (e) { return send(res, 400, 'Bad URL'); }
   if (decoded.includes('\0')) return send(res, 400, 'Bad URL');
@@ -2652,7 +2664,7 @@ async function sitemap(origin) {
       const gate = await gateForPath(u + '.html').catch(() => null);
       if (gate && gate.locked) continue;
     }
-    urls.push(u);
+    urls.push(require('./test-links').publicHref(u) || u);
   }
   const body = urls.map((u) => `  <url><loc>${origin}${u}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
@@ -2666,8 +2678,8 @@ function robotsTxt(req) {
 }
 /* the public pages: the sitemap, and the search-engine check of the admin Website check (site-check.js) */
 function publicUrls() {
-  const urls = new Set(['/', '/Price', '/Predictions', '/Mock%20tests', '/part/practice/listening', '/part/practice/reading', '/part/practice/writing', '/part/practice/speaking',
-    '/study/Tools/Articles', '/study/Tools/Performance', '/study/Tools/Pdf%20materials', '/full-tests/reading/', '/full-tests/listening/', '/full-tests/writing/', '/full-tests/speaking/',
+  const urls = new Set(['/', '/Price', '/Predictions', '/Mock%20tests', '/practice/sections', '/practice/passages', '/practice/writing', '/practice/speaking',
+    '/articles', '/performance', '/pdf-materials', '/full/reading', '/full/listening', '/full/writing', '/full/speaking',
     '/vocabulary', '/game', '/privacy-policy', '/terms-of-service', '/videos', '/books', '/grammar', '/news']);
   for (const dir of ['pessages', 'sections']) {
     try {
@@ -2700,8 +2712,16 @@ const requestHandler = async (req, res) => {
       const lm = await store.getMaterial(url.searchParams.get('id')).catch(() => null);
       if (lm && lm.type === 'listening') { res.statusCode = 302; res.setHeader('Location', require('./listening-router').hrefFor(lm)); res.end(); return; }
     }
-    if (await require('./listening-router').route(req, res, url, { root: ROOT, store, currentUser, isAdmin, materialRule, accessRules, allowsLevel, userLevel, send })) return;   // Listening tests made in the admin panel (new listening engine)
-    if (await require('./reading-router').route(req, res, url, { root: ROOT, store, currentUser, isAdmin, materialRule, accessRules, allowsLevel, userLevel, send, builtinId, slugOf, priceUrl })) return;   // Reading tests made in the admin panel (Part = 1 passage, Full = 3 passages)
+    if (req.method === 'GET' || req.method === 'HEAD') {   // the addresses the visitor sees: short page names, /reading/?id=… and /listening/?id=… for the tests
+      const moved = movedPage(url.pathname); if (moved) { res.writeHead(301, { Location: moved + url.search, 'Cache-Control': 'public, max-age=300', ...SECURITY_HEADERS }); return res.end(); }
+      const t = await require('./test-links').route(req, url, { root: ROOT, store });
+      if (t && t.redirect) return redirect(res, t.redirect);
+      if (t && t.missing) return notFound(req, res);
+      if (t) { url.pathname = t.inner; req.ixPage = t.inner; }   // from here on the test is known by its inner address: access, allowance, results
+    }
+    const sendTest = !req.ixPage ? send : (r, status, body, h) => send(r, status, status === 200 && typeof body === 'string' ? require('./test-links').page(body, req.ixPage) : body, h);
+    if (await require('./listening-router').route(req, res, url, { root: ROOT, store, currentUser, isAdmin, materialRule, accessRules, allowsLevel, userLevel, send: sendTest })) return;   // Listening tests made in the admin panel (new listening engine)
+    if (await require('./reading-router').route(req, res, url, { root: ROOT, store, currentUser, isAdmin, materialRule, accessRules, allowsLevel, userLevel, send: sendTest, builtinId, slugOf, priceUrl })) return;   // Reading tests made in the admin panel (Part = 1 passage, Full = 3 passages)
     const mp = /^\/full-mock\/paper\/(reading|listening)\/([0-9a-f-]{36})\/?$/i.exec(url.pathname);
     if (mp && (req.method === 'GET' || req.method === 'HEAD')) return await require('./mock-tests').servePaper(req, res, mockCtx(), mp[1].toLowerCase(), mp[2].toLowerCase());
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);

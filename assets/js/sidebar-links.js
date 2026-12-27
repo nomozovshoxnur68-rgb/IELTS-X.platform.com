@@ -24,16 +24,16 @@
         "news": "/news",
 
         // ── full tests ──
-        "listening": "/full-tests/listening/",
-        "reading": "/full-tests/reading/",
-        "writing": "/full-tests/writing/",
-        "speaking": "/full-tests/speaking/",
+        "listening": "/full/listening",
+        "reading": "/full/reading",
+        "writing": "/full/writing",
+        "speaking": "/full/speaking",
 
         // ── part practice ──
-        "listening-sections": "/part/practice/listening",
-        "reading-passages": "/part/practice/reading",
-        "writing-tasks": "/part/practice/writing",
-        "speaking-topics": "/part/practice/speaking",
+        "listening-sections": "/practice/sections",
+        "reading-passages": "/practice/passages",
+        "writing-tasks": "/practice/writing",
+        "speaking-topics": "/practice/speaking",
 
         // ── more ──
         "predictions": "/Predictions",
@@ -41,9 +41,9 @@
         "game": "/game",
 
         // ── study tools ──
-        "performance": "/study/Tools/Performance",
-        "pdf-materials": "/study/Tools/Pdf%20materials",
-        "articles": "/study/Tools/Articles",
+        "performance": "/performance",
+        "pdf-materials": "/pdf-materials",
+        "articles": "/articles",
         "vocabulary": "/vocabulary",
         "videos": "/videos",             // Videos, Books and Grammar: added under Vocabularies below (addExtras)
         "books": "/books",

@@ -10,9 +10,9 @@
     'use strict';
     var A = window.IELTSXAccess, P = window.IELTSX_PRACTICE;
     if (!A || !P) return;
-    var m = location.pathname.match(/\/part\/practice\/(reading|listening|writing|speaking)/i);
+    var m = location.pathname.match(/\/practice\/(passages|sections|writing|speaking)/i);
     if (!m) return;
-    var SKILL = m[1].toLowerCase();
+    var SKILL = { passages: 'reading', sections: 'listening' }[m[1].toLowerCase()] || m[1].toLowerCase();
     var set = P[SKILL]; if (!set) return;
     var IX = (window.IELTSX = window.IELTSX || {});
     var byHref = {}, byTitle = {};
@@ -41,7 +41,7 @@
         var media = root.querySelector('.relative') || root;
         media.insertAdjacentHTML('afterbegin', chipHtml);
         // button
-        var btn = root.querySelector('[data-ix-btn]') || root.querySelector('a[href^="/pessages"], a[href^="/sections"], [data-get-access], a.inline-flex.bg-primary, a.inline-flex');
+        var btn = root.querySelector('[data-ix-btn]') || root.querySelector('a[data-ix-test], a[href^="/pessages"], a[href^="/sections"], [data-get-access], a.inline-flex.bg-primary, a.inline-flex');
         if (!btn) return;
         var html, dest = info.go;
         if (!info.allowed) html = '<a class="ix-btn get" data-ix-btn href="' + A.priceUrl(r, location.pathname) + '">' + CROWN + 'Get Access</a>';
@@ -51,9 +51,9 @@
     }
 
     function infoFor(root) {
-        var a = root.querySelector('a[href^="/pessages"], a[href^="/sections"]');
+        var a = root.querySelector('a[data-ix-test], a[href^="/pessages"], a[href^="/sections"]');
         var h3 = root.querySelector('h3');
-        var c = (a && byHref[path(a.getAttribute('href'))]) || (h3 && byTitle[norm(h3.textContent)]);
+        var c = (a && byHref[path(a.getAttribute('data-ix-test') || a.getAttribute('href'))]) || (h3 && byTitle[norm(h3.textContent)]);
         return c || null;
     }
     function cardRoots(grid) { return Array.prototype.slice.call(grid.querySelectorAll(':scope > .h-full, :scope > div')); }

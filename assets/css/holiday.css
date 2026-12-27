@@ -2,8 +2,8 @@
    this file and sets html[data-ix-holiday] only while it is on, so nothing of it stays when it is off. Never on a test page.
    The pictures (assets/img/holiday/) are cut out of the owner's own picture of the page; the sizes and places below are the
    ones of that picture. "-dark" = the same picture for dark mode. */
-html[data-ix-holiday]{--h-garland:url(/assets/img/holiday/garland.webp);--h-left:url(/assets/img/holiday/corner-left.webp);--h-right:url(/assets/img/holiday/corner-right.webp);--h-bow:url(/assets/img/holiday/bow.webp);--h-star:url(/assets/img/holiday/star.webp);--h-page:linear-gradient(135deg,#f7f9fc,#eef2f8 38%,#e8edf5)}
-html[data-ix-holiday].dark-mode{--h-garland:url(/assets/img/holiday/garland-dark.webp);--h-left:url(/assets/img/holiday/corner-left-dark.webp);--h-right:url(/assets/img/holiday/corner-right-dark.webp);--h-bow:url(/assets/img/holiday/bow-dark.webp);--h-star:url(/assets/img/holiday/star-dark.webp);--h-page:linear-gradient(135deg,#1a222e,#131a25)}
+html[data-ix-holiday]{--h-cap:url(/assets/img/holiday/cap.svg);--h-sl:url(/assets/img/holiday/snow-left.svg);--h-sr:url(/assets/img/holiday/snow-right.svg);--h-sb:url(/assets/img/holiday/snow-button.svg);--h-garland:url(/assets/img/holiday/garland.webp);--h-left:url(/assets/img/holiday/corner-left.webp);--h-right:url(/assets/img/holiday/corner-right.webp);--h-bow:url(/assets/img/holiday/bow.webp);--h-star:url(/assets/img/holiday/star.webp);--h-page:linear-gradient(135deg,#f7f9fc,#eef2f8 38%,#e8edf5)}
+html[data-ix-holiday].dark-mode{--h-cap:url(/assets/img/holiday/cap-dark.svg);--h-sl:url(/assets/img/holiday/snow-left-dark.svg);--h-sr:url(/assets/img/holiday/snow-right-dark.svg);--h-sb:url(/assets/img/holiday/snow-button-dark.svg);--h-garland:url(/assets/img/holiday/garland-dark.webp);--h-left:url(/assets/img/holiday/corner-left-dark.webp);--h-right:url(/assets/img/holiday/corner-right-dark.webp);--h-bow:url(/assets/img/holiday/bow-dark.webp);--h-star:url(/assets/img/holiday/star-dark.webp);--h-page:linear-gradient(135deg,#1a222e,#131a25)}
 
 /* the page: pale blue with white snowflakes, a branch with holly in both corners */
 html[data-ix-holiday] header.sticky+:is(main,div){position:relative}
@@ -29,19 +29,23 @@ html[data-ix-holiday] [data-sidebar="header"]::after{content:"";position:absolut
 html[data-ix-holiday] [data-collapsible="icon"] [data-sidebar="header"]::after{display:none}
 
 /* snow on the search field and on its button */
-html[data-ix-holiday] :is(main .bg-card.border.rounded-lg.p-4,.pdp-filter) .relative:has(>input)::before,html[data-ix-holiday] .pdp-filter .pdp-search::before{content:"";position:absolute;top:-4px;left:-3px;z-index:2;width:66px;height:24px;background:url(/assets/img/holiday/snow-left.svg) 0 0/100% 100% no-repeat;pointer-events:none}
-html[data-ix-holiday] :is(main .bg-card.border.rounded-lg.p-4,.pdp-filter) .relative:has(>input)::after,html[data-ix-holiday] .pdp-filter .pdp-search::after{content:"";position:absolute;top:-6px;right:-1px;z-index:2;width:86px;height:30px;background:url(/assets/img/holiday/snow-right.svg) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] :is(main .bg-card.border.rounded-lg.p-4,.pdp-filter) .relative:has(>input)::before,html[data-ix-holiday] .pdp-filter .pdp-search::before{content:"";position:absolute;top:-4px;left:-3px;z-index:2;width:66px;height:27px;background:var(--h-sl) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] :is(main .bg-card.border.rounded-lg.p-4,.pdp-filter) .relative:has(>input)::after,html[data-ix-holiday] .pdp-filter .pdp-search::after{content:"";position:absolute;top:-6px;right:-1px;z-index:2;width:86px;height:33px;background:var(--h-sr) 0 0/100% 100% no-repeat;pointer-events:none}
 html[data-ix-holiday] .pdp-filter .pdp-search{position:relative}
 html[data-ix-holiday] :is(#search-btn,#searchBtn),html[data-ix-holiday] main .bg-card.border.rounded-lg.p-4 button.bg-primary{position:relative;overflow:visible!important}
-html[data-ix-holiday] :is(#search-btn,#searchBtn)::after,html[data-ix-holiday] main .bg-card.border.rounded-lg.p-4 button.bg-primary::after{content:"";position:absolute;top:-7px;right:-4px;width:54px;height:22px;background:url(/assets/img/holiday/snow-button.svg) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] :is(#search-btn,#searchBtn)::after,html[data-ix-holiday] main .bg-card.border.rounded-lg.p-4 button.bg-primary::after{content:"";position:absolute;top:-7px;right:-4px;width:54px;height:25px;background:var(--h-sb) 0 0/100% 100% no-repeat;pointer-events:none}
 
 /* the cards: snow on the right corner, a ribbon with a bow on the left one, the plan on a gold tag */
-html[data-ix-holiday] :is(#card-grid,#cardsGrid,.nw-grid,main .grid.items-stretch){isolation:isolate}   /* nothing of a card comes over the top bar when the page is scrolled */
+html[data-ix-holiday] :is(#card-grid,#cardsGrid,.nw-grid,#articlesGrid,main .grid.items-stretch){isolation:isolate}   /* nothing of a card comes over the top bar when the page is scrolled */
 html[data-ix-holiday] :is(#card-grid,#cardsGrid)>*{position:relative}
-html[data-ix-holiday] :is(#card-grid,#cardsGrid)>:not([data-ix-skel]):has(a,button)::after,html[data-ix-holiday] main .grid.items-stretch>[data-ix-pdf]::after{content:"";position:absolute;top:-10px;right:-4px;z-index:11;width:118px;height:36px;background:url(/assets/img/holiday/cap.svg) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] :is(#card-grid,#cardsGrid)>:not([data-ix-skel]):has(a,button)::after,html[data-ix-holiday] main .grid.items-stretch>[data-ix-pdf]::after{content:"";position:absolute;top:-12px;right:-4px;z-index:11;width:116px;height:35px;background:var(--h-cap) 0 0/100% 100% no-repeat;pointer-events:none}
 html[data-ix-holiday] main .grid.items-stretch>[data-ix-pdf]{position:relative}
-html[data-ix-holiday] :is(.nw-card,.ft-card,.mt-card,.test-pack-card,.pdp-card,.ixp-card){position:relative}
-html[data-ix-holiday] :is(.nw-card,.ft-card,.mt-card,.test-pack-card,.pdp-card,.ixp-card)::after{content:"";position:absolute;top:-4px;right:-3px;z-index:4;width:112px;height:34px;background:url(/assets/img/holiday/cap.svg) 0 0/100% 100% no-repeat;pointer-events:none}
+html[data-ix-holiday] :is(.nw-card,.ft-card,.mt-card,.test-pack-card,.pdp-card,.ixp-card,#articlesGrid>a){position:relative}
+html[data-ix-holiday] :is(.nw-card,.mt-card,.pdp-card,#articlesGrid>a){overflow:visible}   /* the snow lies over the edge of the card; its picture keeps the round corners */
+html[data-ix-holiday] #articlesGrid>a>:first-child{overflow:hidden}
+html[data-ix-holiday] :is(.nw-card,.mt-card,.pdp-card,#articlesGrid>a)>:first-child{border-radius:calc(.75rem - 1px) calc(.75rem - 1px) 0 0}
+html[data-ix-holiday] :is(.nw-card,.mt-card,.pdp-card,#articlesGrid>a)>:last-child{border-radius:0 0 calc(.75rem - 1px) calc(.75rem - 1px)}
+html[data-ix-holiday] :is(.nw-card,.ft-card,.mt-card,.test-pack-card,.pdp-card,.ixp-card,#articlesGrid>a)::after{content:"";position:absolute;top:-12px;right:-4px;z-index:4;width:116px;height:35px;background:var(--h-cap) 0 0/100% 100% no-repeat;pointer-events:none}
 html[data-ix-holiday] :is(#card-grid,#cardsGrid) .relative.w-full.overflow-hidden::before{content:"";position:absolute;top:0;left:0;z-index:5;width:56px;height:52px;background:url(/assets/img/holiday/ribbon.svg) 0 0/100% 100% no-repeat;pointer-events:none}
 html[data-ix-holiday] :is(#card-grid,#cardsGrid) .ix-chip{left:13px!important;top:13px!important;padding:1px 8px!important;border:0!important;border-radius:4px!important;background:linear-gradient(100deg,#f6e3a4,#efdc9c 45%,#f8ecbd 70%,#e3c873)!important;color:#26361f!important;font-weight:600!important;box-shadow:0 1px 3px rgba(60,40,0,.35)}
 html[data-ix-holiday] :is(#card-grid,#cardsGrid) .ix-chip::before{content:"";position:absolute;left:-13px;top:-13px;width:42px;height:28px;background:url(/assets/img/holiday/card-bow.webp) 0 0/100% 100% no-repeat;pointer-events:none}

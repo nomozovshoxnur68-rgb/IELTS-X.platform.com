@@ -51,6 +51,6 @@
     };
     document.addEventListener('DOMContentLoaded', function () {
         var name = (window.PART_PRACTICE && window.PART_PRACTICE.name) || document.title;
-        show({ kind: kind, title: name, back: '/part/practice/' + kind }).then(function () { waiting = false; window.setInterval = real; window.dispatchEvent(new CustomEvent('ieltsx:test-started')); });
+        show({ kind: kind, title: name, back: { reading: '/practice/passages', listening: '/practice/sections' }[kind] || '/practice/' + kind }).then(function () { waiting = false; window.setInterval = real; window.dispatchEvent(new CustomEvent('ieltsx:test-started')); });
     });
 })();

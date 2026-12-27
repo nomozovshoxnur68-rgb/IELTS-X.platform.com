@@ -8,7 +8,7 @@
    Nothing has to be copied by hand: the page is generated from the saved test on every visit, so a test
    that is saved (and Published) in the admin panel is on the site straight away.
 
-   Addresses served here (all give the same page for the same test):
+   The student sees /reading/?id=<id> (test-links.js). Inner addresses served here (all give the same page for the same test):
      /exam/reading/<id>                 canonical, always works
      /pessages/test-<N>                 PART tests, numbered after the hand-made ones  (22, 23, ...)
      /full-tests/reading/test-<N>       FULL tests, numbered after the hand-made ones  (7, 8, ...)
@@ -79,7 +79,7 @@ async function route(req, res, url, ctx) {
   }
   const kind = kindOf(m);
   let html;
-  try { html = buildExamHtml(m, { [kind]: readTemplate(ctx.root, kind), finish: kind === 'full' && m.pack ? '/' + KINDS.full.dir + '/' + ctx.slugOf(m.pack) : '' }); }
+  try { html = buildExamHtml(m, { [kind]: readTemplate(ctx.root, kind), finish: kind === 'full' && m.pack ? '/full/reading/' + ctx.slugOf(m.pack) : '' }); }
   catch (e) { console.error('reading-router:', e); ctx.send(res, 500, 'This test could not be built. Please check its passage and questions in the admin panel.'); return true; }
   ctx.send(res, 200, html, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex' });
   return true;

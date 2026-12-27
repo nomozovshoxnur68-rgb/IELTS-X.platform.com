@@ -263,7 +263,7 @@
       return start();
     }
     const id = new URLSearchParams(location.search).get('id');
-    if (!id) return showState('<h2>No article selected</h2><p><a href="/study/Tools/Articles">Browse all articles</a></p>');
+    if (!id) return showState('<h2>No article selected</h2><p><a href="/articles">Browse all articles</a></p>');
     let r, d;
     try { r = await fetch('/api/materials/' + encodeURIComponent(id), { credentials: 'same-origin' }); d = await r.json().catch(() => ({})); }
     catch (e) { return showState('<h2>Cannot reach the server</h2><p>Check your connection and <a href="">try again</a>.</p>'); }
@@ -272,7 +272,7 @@
       const plan = (/\b(Standard|Max|Ultra)\b/.exec(d.error || '') || [])[1];
       return showState(`<h2>🔒 ${esc(plan ? plan + ' article' : 'Premium article')}</h2><p>${esc(d.error || 'This article is for Premium members.')}</p><p><a href="/Price?premium=required${plan ? '&plan=' + plan.toLowerCase() : ''}&next=${encodeURIComponent(location.pathname + location.search)}">See plans</a></p>`);
     }
-    if (!r.ok || !d.item || d.item.type !== 'article') return showState(`<h2>Article not found</h2><p>${esc(d.error || 'It may have been removed.')}</p><p><a href="/study/Tools/Articles">Browse all articles</a></p>`);
+    if (!r.ok || !d.item || d.item.type !== 'article') return showState(`<h2>Article not found</h2><p>${esc(d.error || 'It may have been removed.')}</p><p><a href="/articles">Browse all articles</a></p>`);
     renderMaterial(d.item);
     items = itemsFromMaterial(d.item.data || {});
     start();

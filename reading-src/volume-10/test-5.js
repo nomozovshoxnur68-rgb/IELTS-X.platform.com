@@ -4,7 +4,7 @@ module.exports = {
   title: 'Volume 10 · Full Test 5',
   key: 'volume_10_test',
   no: 5,
-  finish: '/full-tests/reading/volume-10',
+  finish: '/full/reading/volume-10',
   passages: [
     { title: 'Tunnelling Under the Thames', subtitle: 'The first tunnel ever to be built under a major river was the tunnel under London’s River Thames', text: `
 At the beginning of the 19th century, the port of London was the busiest in the world. Cargoes that had travelled thousands of miles and survived all the hazards of the sea were unloaded on the banks of the Thames, only for their owners to discover that the most frustrating portion of their journey lay ahead. Consignments intended for the southern parts of Britain had to be lifted onto horse carts, pulled through the docks and across London Bridge, built in the 12th century and as impractical as its early date implies. By 1820, London Bridge had become the centre of the world’s largest traffic jam.

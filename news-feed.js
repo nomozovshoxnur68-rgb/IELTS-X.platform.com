@@ -69,7 +69,7 @@ const isPassage = (m) => m.type === 'reading' && m.published !== false && (m.dat
 
 /* what was added on each day */
 const TYPES = [['news', 'Passages to read', 'passages to read'], ['reading', 'Reading', 'Reading tests'], ['listening', 'Listening', 'Listening tests'], ['writing', 'Writing', 'Writing tasks'], ['speaking', 'Speaking', 'Speaking topics'], ['article', 'Articles', 'articles'], ['vocab', 'Vocabulary', 'vocabulary collections'], ['pdf', 'PDF materials', 'PDFs']];
-const PAGE = { news: '/news', reading: '/part/practice/reading', listening: '/part/practice/listening', writing: '/part/practice/writing', speaking: '/part/practice/speaking', article: '/study/Tools/Articles', vocab: '/vocabulary', pdf: '/study/Tools/Pdf%20materials' };
+const PAGE = { news: '/news', reading: '/practice/passages', listening: '/practice/sections', writing: '/practice/writing', speaking: '/practice/speaking', article: '/articles', vocab: '/vocabulary', pdf: '/pdf-materials' };
 const dayOf = (at) => { const t = Date.parse(at || ''); return t > 0 ? new Date(t + 5 * 3600000).toISOString().slice(0, 10) : ''; };
 const dayName = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const all = (mats, reads) => [...reads.map((x) => ({ type: 'news', title: x.title, createdAt: x.createdAt })), ...mats];
@@ -132,10 +132,10 @@ async function route(req, res, p, method, ctx) {
   const m = /^\/api\/news\/([ndpt])-([A-Za-z0-9_-]{4,80})$/.exec(p);
   if (!m) throw new HttpError(404, 'Not found.');
   const gone = () => new HttpError(404, 'This page is not available any more.');
-  let c, html, sub = '', perMin = 180, words = [], source = '';
+  let c, html, sub = '', perMin = 180, words = [];
   if (m[1] === 'n') {
     const it = (await posts()).find((x) => x.id === 'n-' + m[2]); if (!it) throw gone();
-    c = postCard(it, level); html = () => markup(it.content).replace(/<b>([A-H])<\/b> /g, '<strong class="para-letter">$1</strong> '); sub = it.summary || ''; words = vocabOf(it.vocab); source = it.source || ''; if (it.passage) perMin = 100;
+    c = postCard(it, level); html = () => markup(it.content).replace(/<b>([A-H])<\/b> /g, '<strong class="para-letter">$1</strong> '); sub = it.summary || ''; words = vocabOf(it.vocab); if (it.passage) perMin = 100;
   } else if (m[1] === 'd') {
     const x = days(all(await ctx.store.listMaterials(''), (await posts()).filter((k) => k.passage))).find((k) => k.day === m[2]); if (!x) throw gone();
     c = dayCard(x); html = () => markup(dayText(x)); sub = 'What was added to IELTSX on this day';
@@ -155,7 +155,7 @@ async function route(req, res, p, method, ctx) {
   }
   if (c.locked) return send(res, u ? 403 : 401, { error: u ? `This page is for ${NAME[c.plan] || 'Premium'} members.` : 'Sign in to read this page.', locked: true, signedIn: !!u, item: c,
     price: u ? '/Price?premium=required&plan=' + encodeURIComponent(c.plan) + '&next=' + encodeURIComponent('/news') : '/login?next=' + encodeURIComponent('/news') }, headers);
-  const out = html(), more = vocabHtml(words) + (source ? `<p class="rd-source">Source: ${esc(source)}</p>` : '');
+  const out = html(), more = vocabHtml(words);
   return send(res, 200, { item: { ...c, subtitle: sub, minutes: minutes(wordsOf(out), perMin), words: words.length, html: out + more } }, headers);
 }
 

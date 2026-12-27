@@ -2,7 +2,7 @@
 window.IELTSX_PRACTICE = {
  "reading": {
   "title": "Reading passages",
-  "page": "/part/practice/reading",
+  "page": "/practice/passages",
   "cards": [
    {
     "id": "test-1",
@@ -134,7 +134,7 @@ window.IELTSX_PRACTICE = {
  },
  "listening": {
   "title": "Listening sections",
-  "page": "/part/practice/listening",
+  "page": "/practice/sections",
   "cards": [
    {
     "id": "test-1",
@@ -164,192 +164,192 @@ window.IELTSX_PRACTICE = {
  },
  "writing": {
   "title": "Writing tasks",
-  "page": "/part/practice/writing",
+  "page": "/practice/writing",
   "cards": [
    {
     "id": "w1",
     "title": "Test 9 - T2: Extreme Sports Skydiving Skiing Dangerous Should Banned",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    },
    {
     "id": "w2",
     "title": "Test 9 - T1: Europeans Different Age Groups Gym Attendance 1990-2010 Chart",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    },
    {
     "id": "w3",
     "title": "Test 8 - T2: Internet Most Important Invention Human History",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    },
    {
     "id": "w4",
     "title": "Test 8 - T1: Money Given Developing Countries Five Organisations 2008-2011 Chart",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    },
    {
     "id": "w5",
     "title": "Test 7 - T2: Working People Insufficient Free Time Family Friends Reasons",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    },
    {
     "id": "w6",
     "title": "Test 7 - T1: Household Composition North America 1970-2003 Table",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    },
    {
     "id": "w7",
     "title": "Test 6 - T2: Horizontal City vs Vertical City Living Preference",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    },
    {
     "id": "w8",
     "title": "Test 6 - T1: Males Watching vs Participating Sports Country Bar Chart",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    },
    {
     "id": "w9",
     "title": "Test 5 - T2: Historical Objects Museums Returned Countries of Origin",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    },
    {
     "id": "w10",
     "title": "Test 5 - T1: Male Female Workers Percentage Country A Country B Chart",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    },
    {
     "id": "w11",
     "title": "Test 4 - T2: Employers Dress Code Quality Work Matters",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    },
    {
     "id": "w12",
     "title": "Test 4 - Task 1: Task 1",
-    "to": "/full-tests/writing/09_02-16_02",
+    "to": "/full/writing/09_02-16_02",
     "free": false
    }
   ]
  },
  "speaking": {
   "title": "Speaking topics",
-  "page": "/part/practice/speaking",
+  "page": "/practice/speaking",
   "cards": [
    {
     "id": "s1",
     "title": "Topic 19 - P3: Environmental protection",
-    "to": "/full-tests/speaking/jan-august",
+    "to": "/full/speaking/jan-august",
     "free": false
    },
    {
     "id": "s2",
     "title": "Topic 19 - P2: Describe a person who encouraged you to protect the nature",
-    "to": "/full-tests/speaking/jan-august",
+    "to": "/full/speaking/jan-august",
     "free": false
    },
    {
     "id": "s3",
     "title": "Topic 19 - P1: Museum",
-    "to": "/full-tests/speaking/jan-august",
+    "to": "/full/speaking/jan-august",
     "free": false
    },
    {
     "id": "s4",
     "title": "Topic 16 - P3: Films",
-    "to": "/full-tests/speaking/jan-august",
+    "to": "/full/speaking/jan-august",
     "free": false
    },
    {
     "id": "s5",
     "title": "Topic 16 - P2: Describe a film you watched and enjoyed",
-    "to": "/full-tests/speaking/jan-august",
+    "to": "/full/speaking/jan-august",
     "free": false
    },
    {
     "id": "s6",
     "title": "Topic 16 - P1: Work/study",
-    "to": "/full-tests/speaking/jan-august",
+    "to": "/full/speaking/jan-august",
     "free": false
    },
    {
     "id": "s7",
     "title": "Topic 21 - P3: Technology in education",
-    "to": "/full-tests/speaking/sep-dec",
+    "to": "/full/speaking/sep-dec",
     "free": false
    },
    {
     "id": "s8",
     "title": "Topic 21 - P2: Describe a useful app you use",
-    "to": "/full-tests/speaking/sep-dec",
+    "to": "/full/speaking/sep-dec",
     "free": false
    },
    {
     "id": "s9",
     "title": "Topic 21 - P1: Smartphones",
-    "to": "/full-tests/speaking/sep-dec",
+    "to": "/full/speaking/sep-dec",
     "free": false
    },
    {
     "id": "s10",
     "title": "Topic 22 - P3: Travel and tourism",
-    "to": "/full-tests/speaking/sep-dec",
+    "to": "/full/speaking/sep-dec",
     "free": false
    },
    {
     "id": "s11",
     "title": "Topic 22 - P2: Describe a memorable trip",
-    "to": "/full-tests/speaking/sep-dec",
+    "to": "/full/speaking/sep-dec",
     "free": false
    },
    {
     "id": "s12",
     "title": "Topic 22 - P1: Holidays",
-    "to": "/full-tests/speaking/sep-dec",
+    "to": "/full/speaking/sep-dec",
     "free": false
    },
    {
     "id": "s13",
     "title": "Topic 23 - P3: Health and fitness",
-    "to": "/full-tests/speaking/jan-august",
+    "to": "/full/speaking/jan-august",
     "free": false
    },
    {
     "id": "s14",
     "title": "Topic 23 - P2: Describe a healthy habit",
-    "to": "/full-tests/speaking/jan-august",
+    "to": "/full/speaking/jan-august",
     "free": false
    },
    {
     "id": "s15",
     "title": "Topic 23 - P1: Exercise",
-    "to": "/full-tests/speaking/jan-august",
+    "to": "/full/speaking/jan-august",
     "free": false
    },
    {
     "id": "s16",
     "title": "Topic 24 - P3: Social media",
-    "to": "/full-tests/speaking/sep-dec",
+    "to": "/full/speaking/sep-dec",
     "free": false
    },
    {
     "id": "s17",
     "title": "Topic 24 - P2: Describe a social media platform",
-    "to": "/full-tests/speaking/sep-dec",
+    "to": "/full/speaking/sep-dec",
     "free": false
    },
    {
     "id": "s18",
     "title": "Topic 24 - P1: Online friendships",
-    "to": "/full-tests/speaking/sep-dec",
+    "to": "/full/speaking/sep-dec",
     "free": false
    }
   ]

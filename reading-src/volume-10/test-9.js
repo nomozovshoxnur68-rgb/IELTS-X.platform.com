@@ -4,7 +4,7 @@ module.exports = {
   title: 'Volume 10 · Full Test 9',
   key: 'volume_10_test',
   no: 9,
-  finish: '/full-tests/reading/volume-10',
+  finish: '/full/reading/volume-10',
   passages: [
     { title: 'The Life of Beatrix Potter', subtitle: 'The children’s author and illustrator who created Peter Rabbit', text: `
 Beatrix Potter is one of the best-selling children’s authors of all time. Her popular series of books that includes The Tale of Peter Rabbit was first published over one hundred years ago and has never been out of print. Generations of children have enjoyed her many stories and illustrations, all of which celebrate the English way of life and rural landscape through the adventures of animals.

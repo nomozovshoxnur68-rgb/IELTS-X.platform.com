@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 7 · Full Test 10',
   key: 'volume_7_test', no: 10,
-  finish: '/full-tests/reading/volume-7',
+  finish: '/full/reading/volume-7',
   passages: [
     { title: "Dolls through the ages", lettered: true, text: `
 A What is today a simple children’s toy has a surprisingly rich history. Dolls have been a part of humankind for thousands of years. Often depicting religious figures, or used as playthings, early dolls were probably made from primitive materials such as clay, fur, or wood.

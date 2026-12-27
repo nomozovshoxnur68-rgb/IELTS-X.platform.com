@@ -2,7 +2,7 @@
 module.exports = {
   title: 'Volume 9 · Full Test 4',
   key: 'volume_9_test', no: 4,
-  finish: '/full-tests/reading/volume-9',
+  finish: '/full/reading/volume-9',
   passages: [
     {
       title: "Traditional Farming in Zambia's Luapula Province",

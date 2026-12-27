@@ -4,7 +4,7 @@ module.exports = {
   title: 'Volume 10 · Full Test 4',
   key: 'volume_10_test',
   no: 4,
-  finish: '/full-tests/reading/volume-10',
+  finish: '/full/reading/volume-10',
   passages: [
     { title: 'The Impact of the Potato', subtitle: 'Jeff Chapman relates the story of history’s most important vegetable', lettered: true, text: `
 A The potato was first cultivated in South America between three and seven thousand years ago, though scientists believe it may have grown wild in the region as long as 13,000 years ago. The genetic patterns of potato distribution indicate that the potato probably originated in the mountainous west-central region of the continent.
