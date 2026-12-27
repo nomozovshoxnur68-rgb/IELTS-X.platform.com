@@ -1604,6 +1604,7 @@ server.listen(0, async () => {
       assert.equal(a.json.pack.slug, 'paket-7'); assert.equal(b.json.pack.slug, 'paket-8'); assert.ok(/^p[0-9a-z]+$/.test(c.json.pack.slug));
       assert.equal((await call('GET', '/full/reading/paket-7')).status, 200);
       const vj = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+      assert.ok(vj.functions['api/index.js'].includeFiles.length <= 256, 'Vercel refuses a longer includeFiles');
       const rw = vj.rewrites.find((x) => x.source.startsWith('/full/reading/:pack'));
       assert.equal(rw.destination, '/full-tests/pack', 'with cleanUrls a rewrite to "….html" is a 404 on Vercel');
       assert.ok(!vj.rewrites.some((x) => /\.html$/.test(x.destination)), 'no rewrite points at a .html file');
