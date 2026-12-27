@@ -1,0 +1,63 @@
+'use strict';
+/* Paternity Leave — Reading Passage 2, 13 questions. Format: reading-src/part/index.js ("text" files) */
+module.exports = {
+  key: 'paternity-leave',
+  title: 'Paternity Leave',
+  subtitle: 'Men have long been discouraged from playing an equal role at home. That is at last starting to change',
+  passageLabel: 'Passage 2',
+  plan: 'max',
+  cardTypes: ['Matching Headings', 'Multiple Choice', 'Summary Completion'],
+  lettered: true,
+  text: `
+A At a course for fathers-to-be in New York, participants are introduced to baby maintenance for beginners: how to keep their babies fed, warm, and clean. The City Dads Group was founded when Matt Schneider and Lanee Somerfeld became fathers and discovered that people saw their place as firmly outside the home. New York was full of parents' support groups, but nearly all were aimed at mothers. Frustrated, the friends set up their own group, which has spread to 17 cities in the USA, helping fathers who want to get involved from day one.
+
+B In general, legal and financial support for new parents is better than it has ever been. According to the International Labour Organization (ILO), 85% of countries now provide at least 12 weeks' maternity leave. In all but two of the 185 countries it surveys, mothers are entitled to some leave paid for by the state, companies or some combination of the two. Although only a third of countries meet the ILO's recommended minimum of at least 14 weeks off for new mothers, paid at two-thirds their salary and funded publicly, the picture is improving. But how many countries meet the ILO's guidelines on paternity leave? None, because no such guidelines exist. Though it publishes detailed advice regarding female employees, the organisation has drawn up no formal recommendations on fathers' rights and duties. Until recently, national governments have been similarly uninterested; less than half of countries offer paternity leave of any sort. Only around half a dozen offer new fathers more than a fortnight, and companies, not the state, usually foot the bill for the costs of paternity leave. In the eyes of most people, responsibility for bringing up baby still falls squarely on the mother.
+
+C Now a different view is slowly emerging, as growing evidence suggests that children benefit from seeing more of their fathers. But much of the demand for a shift in approaches to childcare has come from women, who have started to conclude that they are victims as well as beneficiaries of generous maternity-leave policies.
+
+D This may appear paradoxical, as most countries have found that when they offer decent maternity leave, they increase female employment. If women have no right to take time off, or are entitled only to short or poorly paid spells of absence, many have little choice but to leave the workforce when their baby is born. If they can take a few months of paid leave before returning to their old job, they are more likely to continue working. But it turns out that long maternity breaks have unintended consequences. Time away from the labour market reduces women's earning power, as their skills degrade and they miss chances to gain experience and win promotion. Moving into senior management becomes particularly hard, partly because of discrimination by bosses and hiring committees, who reject candidates they think may be away a lot, and partly because many high-level jobs are hard to combine with serial leave-taking. And the effect is magnified when lengthy maternity leave is combined with policies to encourage part-time work, which tempt more women back into the labour force but help keep them in junior positions.
+
+E Rather than simply cutting maternity leave in response to such findings, a growing number of governments are trying to spread the child-rearing burden (or joy, depending on how one looks at it). Britain recently became the latest country to combine maternity and paternity leave into a single chunk of parental leave, to be split between mother and father however they see fit. Several European countries, as well as Australia and New Zealand, already have such a system. The problem is that dads tend not to take up the offer. In Austria, the Czech Republic and Poland, where all parental leave is transferable, only about 3% of dads make use of it. In Britain, the government estimates that 2-8% of dads will take more than their existing fortnight. The main reason for low take-up by fathers is financial: even pre-childbirth, women are paid less than men, meaning that their salaries are easier to forgo during a period of unpaid or low-paid leave. But pressure related to culture also weighs heavily. Mothers still tend to be seen as the main carers, with dads portrayed in domestic terms as blundering sidekicks or well-meaning buffoons.
+
+F To overcome these obstacles, some countries are giving fathers a firm nudge. In a few, including Chile, Italy and Portugal, paternity leave is compulsory. Others offer incentives that are hard to turn down. Sweden grants a bonus to parents who share leave more equally. Swedish fathers now account for more than a fifth of all parental leave taken, compared with almost none when shared leave was introduced. Germany introduced the same system and saw the proportion of fathers taking time off rise from 3% in 2006 to 32% in 2013, and Poland has switched to gender-specific quotas, replacing the previous system of shared leave. Where leave is well-paid and not seen as 'belonging' to the mother, fathers seem willing to request it. State meddling in what has historically been regarded as a natural division of labour may annoy some people. But traditional maternity leave, which channels men into breadwinning and women into child-rearing, is hardly neutral. And shared involvement by parents stands to improve women's careers, children's development and perhaps even dads' life satisfaction.
+`,
+  groups: [
+    { type: 'headings', p: 1, headings: ['Opposition by employers to parental leave', 'An illustration of a trend in one country', 'An explanation for the limited success of government initiatives', 'Pressure for change from an unlikely source', 'The need for cooperation at a global level', 'The contrast in attitudes towards leave for mothers and fathers', 'A range of measures to encourage more equal responsibility', 'The implications of maternity leave'],
+      items: [
+        { para: 'A', a: 'ii', ev: 'the friends set up their own group, which has spread to 17 cities in the USA', en: 'ii. Paragraph A: “the friends set up their own group, which has spread to 17 cities in the USA”. The group shows that more fathers want to take part.', uz: 'ii. A-xatbosh: AQShdagi otalar guruhi umumiy tendensiyaga misol.' },
+        { para: 'B', a: 'vi', ev: ['85% of countries now provide at least 12 weeks\' maternity leave', 'less than half of countries offer paternity leave of any sort'], en: 'vi. Paragraph B: “85% of countries now provide at least 12 weeks\' maternity leave” … “less than half of countries offer paternity leave of any sort”. Mothers\' and fathers\' leave are contrasted.', uz: 'vi. B-xatbosh: Onalar va otalar ta’tiliga munosabat keskin farq qiladi.' },
+        { para: 'C', a: 'iv', ev: 'much of the demand for a shift in approaches to childcare has come from women', en: 'iv. Paragraph C: “much of the demand for a shift in approaches to childcare has come from women”. Women benefit from the leave, so this is surprising.', uz: 'iv. C-xatbosh: O‘zgarishni kutilmaganda ayollarning o‘zi talab qilmoqda.' },
+        { para: 'D', a: 'viii', ev: 'it turns out that long maternity breaks have unintended consequences', en: 'viii. Paragraph D: “it turns out that long maternity breaks have unintended consequences”. “Consequences” = implications.', uz: 'viii. D-xatbosh: Uzoq tug‘ruq ta’tilining oqibatlari haqida.' },
+        { para: 'E', a: 'iii', ev: ['The problem is that dads tend not to take up the offer', 'The main reason for low take-up by fathers is financial'], en: 'iii. Paragraph E: “The problem is that dads tend not to take up the offer” … “The main reason for low take-up by fathers is financial”. Governments offer shared leave but few fathers use it; the reasons are explained.', uz: 'iii. E-xatbosh: Davlat tashabbusi nega kam natija bergani tushuntirilgan.' },
+        { para: 'F', a: 'vii', ev: 'paternity leave is compulsory. Others offer incentives that are hard to turn down', en: 'vii. Paragraph F: “paternity leave is compulsory. Others offer incentives that are hard to turn down”. Several measures in several countries are listed.', uz: 'vii. F-xatbosh: Tenglikni rag‘batlantiruvchi turli choralar sanab o‘tilgan.' }
+      ] },
+    { type: 'mcq-multi', p: 1,
+      items: [
+        { q: 'Which TWO problems may be caused by maternity leave?', opts: ['Women may be less effective at work after maternity leave', 'Women may find it difficult to find suitable part-time work', 'Women may find they are paid less for doing the same work', 'Women\'s chances of professional advancement may be affected', 'Women\'s pay may be insufficient to support them during maternity leave.'], a: 'A,D', ev: 'as their skills degrade and they miss chances to gain experience and win promotion', en: 'A,D. Paragraph D: “as their skills degrade and they miss chances to gain experience and win promotion”. A: “skills degrade” = less effective; D: “miss chances to win promotion” = advancement affected.', uz: 'A,D. D-xatbosh: A – ko‘nikmalar susayadi; D – lavozimda ko‘tarilish imkoniyati kamayadi.' }
+      ] },
+    { type: 'summary', p: 1, title: 'Paternity leave', limit: 1, prose: 'Even in countries where paternity leave is easy to get, few fathers make use of it, chiefly for {{}} reasons. However, issues connected with {{}}, including traditional views of male and female roles in the family, may also play a part. Some countries, such as Chile, have made it {{}} for men to take paternity leave. Sweden and Germany both offer a bonus to families where parents share leave, and in Poland, mothers and fathers each have {{}} of leave which are specified for them. Sharing childcare in this way may be good for both mothers and fathers and may also support the {{}} of the child.',
+      items: [
+        { a: 'financial', ev: 'The main reason for low take-up by fathers is financial', en: 'financial. Paragraph E: “The main reason for low take-up by fathers is financial”. “Main” = chiefly.', uz: 'financial. E-xatbosh: Asosiy sabab moliyaviy (financial).' },
+        { a: 'culture', ev: 'pressure related to culture also weighs heavily', en: 'culture. Paragraph E: “pressure related to culture also weighs heavily”. “Related to” = connected with.', uz: 'culture. E-xatbosh: Madaniyat (culture) bilan bog‘liq bosim ham bor.' },
+        { a: 'compulsory', ev: 'In a few, including Chile, Italy and Portugal, paternity leave is compulsory', en: 'compulsory. Paragraph F: “In a few, including Chile, Italy and Portugal, paternity leave is compulsory”. It is a must there.', uz: 'compulsory. F-xatbosh: Chilida otalik ta’tili majburiy (compulsory).' },
+        { a: 'quotas', ev: 'Poland has switched to gender-specific quotas', en: 'quotas. Paragraph F: “Poland has switched to gender-specific quotas”. “Gender-specific” = specified for mothers and fathers.', uz: 'quotas. F-xatbosh: Polshada ota va onaga alohida kvotalar (quotas) berilgan.' },
+        { a: 'development', ev: 'shared involvement by parents stands to improve women\'s careers, children\'s development', en: 'development. Paragraph F: “shared involvement by parents stands to improve women\'s careers, children\'s development”. “Improve” = support.', uz: 'development. F-xatbosh: Birgalikdagi tarbiya bola rivojlanishiga (development) foyda beradi.' }
+      ] }
+  ],
+  vocab: `
+entitled (adj) | having the right to something | haqli
+draw up {drawn up} (phr v) | to prepare a written plan | tuzmoq
+foot the bill (phr) | to pay for something | xarajatni to‘lamoq
+beneficiary {beneficiaries} (n) | a person who gains from something | foyda oluvchi
+paradoxical (adj) | seeming to be the opposite of what is expected | ziddiyatli
+degrade (v) | to become worse | yomonlashmoq
+discrimination (n) | unfair treatment of a group | kamsitish
+magnify {magnified} (v) | to make bigger | kuchaytirmoq
+burden (n) | a heavy responsibility | yuk
+forgo (v) | to give up something | voz kechmoq
+obstacle {obstacles} (n) | something that blocks progress | to‘siq
+nudge (n) | a gentle push | turtki
+incentive {incentives} (n) | something that encourages action | rag‘bat
+meddling (n) | unwanted involvement | aralashuv
+`
+};

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" width="900" height="760">
+<rect width="900" height="760" fill="#fff"/>
+<g stroke="#2f3b46" stroke-width="3" stroke-linejoin="round">
+<!-- ground with a pit -->
+<path d="M270 230H362C372 300 404 330 450 330S528 300 538 230H630V350H270Z" fill="#a9805a"/>
+<path d="M362 230C372 300 404 330 450 330S528 300 538 230Z" fill="#7d5c3c"/>
+<!-- two stones and the slab on top -->
+<path d="M318 150h44l4 84h-52z" fill="#b9bec4"/><path d="M538 150h44l4 84h-52z" fill="#b9bec4"/>
+<path d="M286 122Q292 100 322 102L560 98Q604 104 624 146L306 152Q284 142 286 122Z" fill="#9aa1a8"/>
+<path d="M366 151L534 148L520 158H382Z" fill="#26292d" stroke="none"/>
+<!-- bowl -->
+<path d="M398 256H502C500 296 480 312 450 312S400 296 398 256Z" fill="#f2dfc0"/><ellipse cx="450" cy="256" rx="52" ry="10" fill="#c9772b"/>
+<path d="M450 238q7-10 0-22q-7 12 0 22zM432 212q8-12 0-26q-8 14 0 26zM470 204q7-10 0-22q-7 12 0 22z" fill="#e39a3f" stroke-width="2"/>
+<!-- tool: handle, blade, binding -->
+<path d="M476 474L496 482L388 712Q366 716 348 694L462 490Z" fill="#c89b6a"/><path d="M486 470L504 428L518 434L500 478Z" fill="#c89b6a"/>
+<path d="M452 470L584 556L532 592L436 510Q430 482 452 470Z" fill="#f6f1e4"/><ellipse cx="444" cy="490" rx="15" ry="23" transform="rotate(28 444 490)" fill="#7d5c3c"/>
+</g>
+<path d="M456 440C500 446 530 480 512 512S452 540 446 512M470 438C520 452 540 494 506 524S440 536 452 498M462 454C516 470 526 500 498 520" fill="none" stroke="#5b3d20" stroke-width="3.5"/>
+</svg>

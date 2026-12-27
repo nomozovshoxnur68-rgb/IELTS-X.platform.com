@@ -139,9 +139,9 @@ server.listen(0, async () => {
       assert.equal(bi.length, LIST.length); const withPlan = new Set(LIST.filter((t) => t.plan).map((t) => t.title)); assert.ok(withPlan.size >= 75);
       assert.ok(bi.every((m) => m.published && m.premium === withPlan.has(m.title) && m.data.no >= 22 && numbered(m) === (fewer[m.title] || (m.data.passageLabel === 'Passage 3' ? 14 : 13))));
       assert.deepEqual(bi.map((m) => m.data.no).sort((a, b) => a - b), LIST.map((_, i) => 22 + i));
-      const amb = bi.find((m) => /^Ambergris/.test(m.title)); assert.equal(amb.data.no, 22, 'the first file is test-22');
+      const amb = bi.find((m) => m.title === LIST[0].title); assert.equal(amb.data.no, 22, 'the first file is test-22');
       let pg = await call('GET', '/pessages/test-22'); assert.equal(pg.status, 200); assert.ok(pg.text.includes('Ambergris') && pg.text.includes('const PONLY = 1') && pg.text.includes('"noteTitle": "How ambergris is formed"'));
-      const dc = bi.find((m) => /^Dark Chocolate/.test(m.title));
+      const dc = bi.find((m) => m.title === LIST[1].title);
       pg = await call('GET', '/pessages/test-' + dc.data.no); assert.ok(pg.text.includes('const PONLY = 2') && pg.text.includes('"id": 14') && pg.text.includes('"id": 26') && !pg.text.includes('"id": 27') && pg.text.includes('QTOTAL = 13'), 'Passage 2 = Questions 14–26');
       assert.ok(pg.text.includes('"bankLabel": "List of People or Organisations"'));
       assert.equal((await call('GET', '/reading-src/part/01-ambergris.js')).status, 404, 'test sources (answers) are not downloadable');

@@ -1,0 +1,62 @@
+'use strict';
+/* The Development of Exploration and Scientific Research in Antarctica — Reading Passage 1, 13 questions. Format: reading-src/part/index.js ("text" files) */
+module.exports = {
+  key: 'the-development-of-exploration-and-scientific-research-in-an',
+  title: 'The Development of Exploration and Scientific Research in Antarctica',
+  passageLabel: 'Passage 1',
+  plan: 'max',
+  cardTypes: ['True False Not Given', 'Notes Completion'],
+  text: `
+The modern scientific age in Antarctica really began with the introduction of aircraft in the 1920s. Aircraft transformed the possibilities of exploring the frozen continent around the South Pole, because before that Antarctic travel had been limited to the use of dog-teams pulling sledges. A plane could survey thousands of square kilometres an hour, equivalent to a whole summer's work using previous techniques. However, the first planes in Antarctica, such as the Lockheed Vega and the Ford Trimotor, were unreliable in freezing conditions. This made polar flying particularly hazardous, since there was little chance of rescue if a plane was forced down in a remote region.
+
+It was in 1928 that Herbert Wilkins hoped to make the first flight in Antarctica, attempting to cross the continent. A further attempt in 1930 was also unsuccessful, but Wilkins' aerial photographs seemed to show that the Antarctic Peninsula was in fact an island, not part of the continent as had previously been thought. This new theory caused some excitement among geographers and cartographers. However, the British Grahamland Expedition of 1934-37 proved conclusively that the Antarctic Peninsula was attached to the rest of the continent.
+
+In 1929, the famous American pilot Richard Byrd flew over the South Pole, and another American, Lincoln Ellsworth, made a successful Antarctic flight in 1935. Although Ellsworth claimed a sector of the continent for the USA, the American government did not follow it up. In 1938, the German explorer, Alfred Ritscher, led an expedition south across the sea. Once Antarctica was reached, the aircraft that had been stored in pieces on the ship's deck was reconstructed. The aeroplane was then launched and used to stake a claim to one section of Antarctica by dropping thousands of tiny flags from the air.
+
+A significant motivation behind many Antarctic expeditions right up to the 1940s was simply the spirit of adventure. Many of these expeditions had a large measure of private funding, and often the subsequent book about the expedition was a means of clearing debts incurred. The vast majority of Antarctic expeditions since 1940 have been funded by governments, usually for political reasons and scientific research.
+
+The setting up of the Research and Development Committee in Britain was a significant development in the history of science in the Antarctic. The Committee's report, published in 1920, focused particularly on the sea that circles the Antarctic continent. The report proposed detailed scientific investigations of the physiology and behaviour of the whales inhabiting the region. As a result, a shore station at Grytviken on the island of South Georgia near Antarctica was occupied by scientists for six years. In addition, three research ships were commissioned. They travelled through the Southern Ocean all year, researching physical and chemical oceanography. The high quality of the specimens and data collected by scientists produced nearly 40 large volumes of reports. This entire project came to be known as the Discovery Investigations. The costs of the Discovery Investigations were completely covered by the proceeds of a tax that was placed on whaling businesses operating in the area.
+
+It was in 1875 that the idea of international scientific collaboration at the poles was first proposed, with the aim of collecting valuable data. The result was the first Polar Year in 1882-83. A second Polar Year was organised 50 years later, involving 44 nations and scientific bodies. Both of these Polar Years had been timed to coincide with a period when the sun was at its lowest level of activity, in order to monitor the impact this had. So much interest was aroused by this process that a third Polar Year was organised 25 years later. In 1951 it was decided that this scientific programme should be expanded to cover the globe. This new project was renamed the International Geophysical Year (IGY). Antarctica was chosen as an area for particular attention because of its important influence on global weather. Throughout this period, politics were kept firmly in the background.
+
+The IGY took place in 1957-58 and it was during this period that the last great Antarctic journey was accomplished. Dr Vivian Fuchs' privately-funded Trans Antarctic Expedition finally achieved what the explorer Ernest Shackleton had first set out to do in 1914. Driving modified tractors, Fuchs' team traversed Antarctica from coast to coast in 99 days and covered 2,180 miles or roughly 3,500 kilometres. But there were scientific objectives as well, because the expedition's measurements allowed the first estimates to be made of the volume of ice that existed across the whole continent. So successful was the IGY that it was extended for a further year in order to promote Antarctic science. It also led directly to the signing of a treaty by members of the international community to regulate human conduct in Antarctica over the years ahead.
+`,
+  groups: [
+    { type: 'tfng', p: 1,
+      items: [
+        { q: 'Until the 1920s, humans relied on animals to explore Antarctica.', a: 'TRUE', ev: 'before that Antarctic travel had been limited to the use of dog-teams pulling sledges', en: 'TRUE. Paragraph 1: “before that Antarctic travel had been limited to the use of dog-teams pulling sledges”. “Before that” = before the 1920s; dogs are animals.', uz: 'TRUE. 1-xatbosh: Samolyotgacha faqat it chanalaridan foydalanilgan.' },
+        { q: 'Herbert Wilkins failed to fly across the Antarctic continent in 1928.', a: 'TRUE', ev: 'It was in 1928 that Herbert Wilkins hoped to make the first flight in Antarctica, attempting to cross the continent. A further attempt in 1930 was also unsuccessful', en: 'TRUE. Paragraph 2: “It was in 1928 that Herbert Wilkins hoped to make the first flight in Antarctica, attempting to cross the continent. A further attempt in 1930 was also unsuccessful”. “Also unsuccessful” = the 1928 attempt failed too.', uz: 'TRUE. 2-xatbosh: 1928-yildagi urinish ham muvaffaqiyatsiz bo‘lgan.' },
+        { q: 'The expedition of 1934-37 confirmed a new theory about the Antarctic Peninsula.', a: 'FALSE', ev: 'proved conclusively that the Antarctic Peninsula was attached to the rest of the continent', en: 'FALSE. Paragraph 2: “proved conclusively that the Antarctic Peninsula was attached to the rest of the continent”. The new theory was that it was an island, so it was disproved.', uz: 'FALSE. 2-xatbosh: Ekspeditsiya yangi nazariyani tasdiqlamagan, rad etgan.' },
+        { q: 'Lincoln Ellsworth was influenced by the flight of Richard Byrd.', a: 'NOT GIVEN', ev: 'another American, Lincoln Ellsworth, made a successful Antarctic flight in 1935', en: 'NOT GIVEN. Paragraph 3: “another American, Lincoln Ellsworth, made a successful Antarctic flight in 1935”. Byrd\'s influence is not mentioned.', uz: 'NOT GIVEN. 3-xatbosh: Byrdning ta’siri haqida aytilmagan.' },
+        { q: 'The government of the USA claimed part of Antarctica in 1935.', a: 'FALSE', ev: 'Although Ellsworth claimed a sector of the continent for the USA, the American government did not follow it up', en: 'FALSE. Paragraph 3: “Although Ellsworth claimed a sector of the continent for the USA, the American government did not follow it up”. The pilot made the claim, not the government.', uz: 'FALSE. 3-xatbosh: Hukumat emas, uchuvchining o‘zi da’vo qilgan.' },
+        { q: 'After 1940, nations rather than individuals paid for most Antarctic expeditions.', a: 'TRUE', ev: 'The vast majority of Antarctic expeditions since 1940 have been funded by governments', en: 'TRUE. Paragraph 4: “The vast majority of Antarctic expeditions since 1940 have been funded by governments”. “Funded by governments” = nations paid.', uz: 'TRUE. 4-xatbosh: 1940-yildan keyin asosan davlatlar pul to‘lagan.' }
+      ] },
+    { type: 'notes', p: 1, title: 'Scientific research in Antarctica', limit: 1, lines: ['## Discovery Investigations', '- A 1920 report called for research into the whales in the sea around Antarctica', '- Researchers worked from the station at Grytviken and also from several {{}}', '- Local companies paid a {{}} which funded the Discovery Investigations', '## Polar Years', '- The first two Polar Years researched the effects of the {{}}', '- Antarctica affects the world’s {{}}, so it was a focus for the IGY', '## International Geophysical Year (IGY)', '- Vivian Fuchs’ expedition crossed Antarctica using special {{}}', '- The total amount of {{}} in Antarctica was calculated by Fuchs’ expedition', '- One result of the IGY was the establishment of a {{}} to control aspects of Antarctica’s future'],
+      items: [
+        { a: 'ships', ev: 'three research ships were commissioned', en: 'ships. Paragraph 5: “three research ships were commissioned”. “In addition” = also.', uz: 'ships. 5-xatbosh: Tadqiqot kemalarda (ships) ham olib borilgan.' },
+        { a: 'tax', ev: 'were completely covered by the proceeds of a tax that was placed on whaling businesses operating in the area', en: 'tax. Paragraph 5: “were completely covered by the proceeds of a tax that was placed on whaling businesses operating in the area”. “Covered” = funded.', uz: 'tax. 5-xatbosh: Xarajat kit ovlovchi korxonalar solig‘i (tax) hisobidan qoplangan.' },
+        { a: 'sun', ev: 'timed to coincide with a period when the sun was at its lowest level of activity, in order to monitor the impact this had', en: 'sun. Paragraph 6: “timed to coincide with a period when the sun was at its lowest level of activity, in order to monitor the impact this had”. “Impact” = effects.', uz: 'sun. 6-xatbosh: Quyosh (sun) faolligining ta’siri o‘rganilgan.' },
+        { a: 'weather', ev: 'because of its important influence on global weather', en: 'weather. Paragraph 6: “because of its important influence on global weather”. “Global” = the world\'s.', uz: 'weather. 6-xatbosh: Antarktida dunyo ob-havosiga (weather) ta’sir qiladi.' },
+        { a: 'tractors', ev: 'Driving modified tractors, Fuchs\' team traversed Antarctica from coast to coast', en: 'tractors. Paragraph 7: “Driving modified tractors, Fuchs\' team traversed Antarctica from coast to coast”. “Modified” = special; “traversed” = crossed.', uz: 'tractors. 7-xatbosh: Maxsus traktorlarda (tractors) kesib o‘tishgan.' },
+        { a: 'ice', ev: 'allowed the first estimates to be made of the volume of ice that existed across the whole continent', en: 'ice. Paragraph 7: “allowed the first estimates to be made of the volume of ice that existed across the whole continent”. “Volume” = total amount.', uz: 'ice. 7-xatbosh: Muzning (ice) umumiy hajmi hisoblangan.' },
+        { a: 'treaty', ev: 'the signing of a treaty by members of the international community to regulate human conduct in Antarctica over the years ahead', en: 'treaty. Paragraph 7: “the signing of a treaty by members of the international community to regulate human conduct in Antarctica over the years ahead”. “Regulate” = control; “years ahead” = future.', uz: 'treaty. 7-xatbosh: Xalqaro shartnoma (treaty) imzolangan.' }
+      ] }
+  ],
+  vocab: `
+sledge {sledges} (n) | a vehicle for travelling over snow | chana
+hazardous (adj) | dangerous | xavfli
+aerial (adj) | from the air | havodan olingan
+cartographer {cartographers} (n) | a person who makes maps | xaritachi
+conclusively (adv) | in a way that leaves no doubt | uzil-kesil
+stake a claim (phr) | to say that something is yours | da’vo qilmoq
+subsequent (adj) | coming after | keyingi
+incur {incurred} (v) | to have to pay a cost | (qarzga) botmoq
+inhabit {inhabiting} (v) | to live in a place | yashamoq
+commission {commissioned} (v) | to order and prepare for use | buyurtma bermoq
+specimen {specimens} (n) | a sample for study | namuna
+proceeds (n) | the money received from something | tushum
+collaboration (n) | working together | hamkorlik
+traverse {traversed} (v) | to cross an area | kesib o‘tmoq
+treaty (n) | an agreement between countries | shartnoma
+`
+};

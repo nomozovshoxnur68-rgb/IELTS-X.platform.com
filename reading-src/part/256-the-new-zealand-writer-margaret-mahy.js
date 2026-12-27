@@ -1,0 +1,69 @@
+'use strict';
+/* The New Zealand Writer Margaret Mahy — Reading Passage 3, 14 questions. Format: reading-src/part/index.js ("text" files) */
+module.exports = {
+  key: 'the-new-zealand-writer-margaret-mahy',
+  title: 'The New Zealand Writer Margaret Mahy',
+  passageLabel: 'Passage 3',
+  plan: 'ultra',
+  cardTypes: ['True False Not Given', 'Summary Completion', 'Multiple Choice'],
+  text: `
+In a career spanning some fifty years, Margaret Mahy has come to occupy a unique place in New Zealand writing with innovative fiction and original characterisation. In our solidly realist tradition, the linguistic fireworks of Mahy's children's fiction and the explorations of human behaviour at the heart of her supernatural teenage fiction stand gloriously alone. Mahy's clearest heir, I have always thought, is Elizabeth Knox - and maybe the true inheritance there is sheer singularity. Just as there is no one else like Knox in New Zealand writing, Mahy, too, has ventured into imaginative territory unknown to other local writers. So it was with great pleasure that I visited Mahy recently at her Governor's Bay home to talk about her new book. As with all journalists, she is generous to a fault with her time and attention; and, as always - despite her careful consideration of questions and thoughtful answers - I am reminded she is not truly comfortable making herself or her life the heart of any conversation.
+
+Certainly, any consideration of the style of Mahy's novels and picture books throws up some inspiration from her immediate environment: the writing on the side of a bus; a spelling mistake in a note to herself; the similarity between a cat and a fur hat. But despite these sometimes mundane origins, the settings for her stories are delightfully varied, as these books celebrate the dramatic plot twists and unpredictability of adventures on the high seas or in Antarctica, and also in quite unassuming places like the library or even down the back of a chair at home. Mahy has a lifelong affection for characters who are agents of upheaval and disturbance. Her junior and picture books are peppered with pirates, robbers and lions, though they appear alongside librarians, mothers and children, working against comfortable stereotype. Her fictions often have at their heart a young adult burdened with special powers, such as the ability to cast spells in order to transform their world in supernatural and fantastical ways. Another common feature is that, while the conclusions of her tales are usually predictable, they leave the reader feeling absolutely complete, the moral questions resulting from our hero's powers having been resolved.
+
+Many of these themes can be found in her new novel, The Magician of Hoad. The book was begun more than 15 years ago and envisioned as an entire fantasy - one set in a fully imagined world with detailed history and complex tribal inter-relationships, a classical hero quest at its heart. The story ballooned at one point to 800 pages and has been through at least two substantial rewrites. Now half its original size, it is a fascinating read - an adventure, a romance, and a gold mine of Mahy literary preoccupations.
+
+The other splendid Mahy publication this year is a re-issue of Bubble Trouble in a new illustrated edition. This tongue-twister tale first appeared in 1991, was included in 100 New Zealand Poems (1993) and has been recited by Mahy at countless private and public functions. Perhaps more than any other work, Bubble Trouble is the Mahy that New Zealand children and their parents know so well, the rollicking story of a clown who serves up a joyous torrent of word play and unexpected rhyme.
+
+Those connections are four or five deep now. I read The Lion in the Meadow in the School Journal in the late 1960s; my stepdaughter listened to The Boy Who Was Followed Home over and over in the 1970s; my own children sat very still mouthing The Great White Man-Eating Shark in the 80s and 90s; now in the 21st century, my grandchildren have read Down the Dragon's Tongue, A Summery Saturday Morning and Dashing Dandy many times.
+
+Of course, readers are important to any working writer, but Mahy's espousal of the act of reading goes beyond that: a book is not properly finished, she has often said, until it has been read, because a reader brings something important to the book. So, doubtless out of need to build a market - she is not ignorant of her popularity - but also out of genuine care for that other dynamic part of the author-reader relationship, Mahy has, until recently, kept up a punishing schedule of public appearances.
+
+Private conversation with Mahy has always been a wild ride - marvellous, in the true sense of the word, the product of a hungry head and an infinite capacity to be astonished. She races away at one stage to consult an encyclopaedia for L M Montgomery's date of death, and speculates about the 'real' Montgomery, creator of the ever-popular Anne of Green Gables. Although I would come to talk about her new book, I could not help but be captivated by her infectious curiosity.
+
+A few years ago, the writer David Hill told a funny story. Though his writing was, he conceded, very different from Mahy's, he had been affected by her, especially by her way of looking at the world, particularly the mad, slippery life of language. Hill said, in a motel room, a sign on a wardrobe caught his eye: "This door is alarmed." Mahy would like that, thought Hill. She would enjoy the comedy just below the surface of the formal warning; she would leap immediately to the possibilities for story and language play: "Yes, and this window is concerned, this light fitting is irritated." His story was a wonderful comment on Mahy's vision.
+`,
+  groups: [
+    { type: 'tfng', p: 1,
+      items: [
+        { q: 'Mahy and Knox have sometimes criticised each other\'s work.', a: 'NOT GIVEN', ev: 'maybe the true inheritance there is sheer singularity', en: 'NOT GIVEN. Paragraph 1: “maybe the true inheritance there is sheer singularity”. They are compared, but criticism is not mentioned.', uz: 'NOT GIVEN. 1-xatbosh: Bir-birini tanqid qilgani haqida aytilmagan.' },
+        { q: 'Mahy explores the traditional themes of New Zealand literature.', a: 'FALSE', ev: 'In our solidly realist tradition, the linguistic fireworks of Mahy\'s children\'s fiction and the explorations of human behaviour at the heart of her supernatural teenage fiction stand gloriously alone', en: 'FALSE. Paragraph 1: “In our solidly realist tradition, the linguistic fireworks of Mahy\'s children\'s fiction and the explorations of human behaviour at the heart of her supernatural teenage fiction stand …”. “Stand alone” = different from the tradition.', uz: 'FALSE. 1-xatbosh: Mahy an’anaviy mavzulardan tashqarida turadi.' },
+        { q: 'Mahy\'s children\'s books have been more popular than her teenage books.', a: 'NOT GIVEN', ev: 'with innovative fiction and original characterisation', en: 'NOT GIVEN. Paragraph 1: “with innovative fiction and original characterisation”. The popularity of the two kinds is not compared.', uz: 'NOT GIVEN. 1-xatbosh: Qaysi kitoblari mashhurroq ekani aytilmagan.' },
+        { q: 'Mahy is welcoming to interviewers.', a: 'TRUE', ev: 'As with all journalists, she is generous to a fault with her time and attention', en: 'TRUE. Paragraph 1: “As with all journalists, she is generous to a fault with her time and attention”. “Generous” = welcoming.', uz: 'TRUE. 1-xatbosh: U jurnalistlarga vaqtini ayamaydi.' },
+        { q: 'Mahy is at ease speaking about her experiences.', a: 'FALSE', ev: 'she is not truly comfortable making herself or her life the heart of any conversation', en: 'FALSE. Paragraph 1: “she is not truly comfortable making herself or her life the heart of any conversation”. “Not comfortable” = not at ease.', uz: 'FALSE. 1-xatbosh: U o‘zi haqida gapirishni yoqtirmaydi.' }
+      ] },
+    { type: 'wordbank', p: 1, title: 'Theories about Mahy’s style', bank: ['disruptive and unpredictable', 'everyday', 'loveable', 'controversial', 'exotic and ordinary', 'magical', 'unconfident', 'unsurprising but satisfying', 'isolated'], prose: 'Mahy\'s determination to earn a living from writing has encouraged her to find the ideas for her work in {{}} places. The stories themselves are set in locations that are {{}}. In terms of characterisation, almost all of her books feature unruly people, and very often an adolescent who possesses {{}} abilities. Finally, the endings of the stories tend to be {{}}.',
+      items: [
+        { a: 'B', ev: 'the writing on the side of a bus; a spelling mistake in a note to herself; the similarity between a cat and a fur hat', en: 'B. Paragraph 2: “the writing on the side of a bus; a spelling mistake in a note to herself; the similarity between a cat and a fur hat”. These “mundane origins” are everyday things.', uz: 'B. 2-xatbosh: G‘oyalar kundalik narsalardan olinadi.' },
+        { a: 'E', ev: 'adventures on the high seas or in Antarctica, and also in quite unassuming places like the library', en: 'E. Paragraph 2: “adventures on the high seas or in Antarctica, and also in quite unassuming places like the library”. Antarctica is exotic, the library is ordinary.', uz: 'E. 2-xatbosh: Voqealar ham g‘aroyib, ham oddiy joylarda bo‘ladi.' },
+        { a: 'F', ev: 'a young adult burdened with special powers, such as the ability to cast spells', en: 'F. Paragraph 2: “a young adult burdened with special powers, such as the ability to cast spells”. “Cast spells” = magical.', uz: 'F. 2-xatbosh: O‘smir qahramonning sehrli qobiliyati bor.' },
+        { a: 'H', ev: 'while the conclusions of her tales are usually predictable, they leave the reader feeling absolutely complete', en: 'H. Paragraph 2: “while the conclusions of her tales are usually predictable, they leave the reader feeling absolutely complete”. “Predictable” = unsurprising; “complete” = satisfying.', uz: 'H. 2-xatbosh: Yakuni kutilgan, ammo qoniqarli.' }
+      ] },
+    { type: 'mcq', p: 1,
+      items: [
+        { q: 'What does the writer say about The Magician of Hoad?', opts: ['It is partly based on true history.', 'It was restructured in the writing process.', 'It is quite different from conventional stories.', 'It does not reflect the usual themes of Mahy\'s work.'], a: 'B', ev: 'has been through at least two substantial rewrites', en: 'B. Paragraph 3: “has been through at least two substantial rewrites”. “Rewrites” = it was restructured.', uz: 'B. 3-xatbosh: Kitob kamida ikki marta qayta yozilgan.' },
+        { q: 'According to the writer, Bubble Trouble', opts: ['Was first illustrated in 1991', 'Is written in plain language', 'Is an old favourite for many families.', 'Has not been read aloud by Mahy before.'], a: 'C', ev: 'is the Mahy that New Zealand children and their parents know so well', en: 'C. Paragraph 4: “is the Mahy that New Zealand children and their parents know so well”. “Know so well” = an old favourite.', uz: 'C. 4-xatbosh: Bu asarni ko‘p oilalar yaxshi biladi.' },
+        { q: 'The writer\'s purpose in the fifth paragraph is to', opts: ['Show how Mahy\'s style has changed through generations.', 'Criticise Mahy\'s children\'s stories for being repetitive.', 'Describe how new media have changed entertainment.', 'Illustrate Mahy\'s popularity with generations of children.'], a: 'D', ev: 'I read The Lion in the Meadow in the School Journal in the late 1960s; my stepdaughter listened to The Boy Who Was Followed Home over and over in the 1970s', en: 'D. Paragraph 5: “I read The Lion in the Meadow in the School Journal in the late 1960s; my stepdaughter listened to The Boy Who Was Followed Home over and over in the 1970s”. Each generation of the family has read Mahy.', uz: 'D. 5-xatbosh: Bir necha avlod bolalari Mahyni o‘qigan.' },
+        { q: 'According to the sixth paragraph, which of the following is true?', opts: ['Readers sometimes do not finish Mahy\'s books.', 'Mahy actively encourages feedback from readers.', 'Readers are necessary in order to complete a book.', 'Mahy does not realise how important she is to some readers.'], a: 'C', ev: 'a book is not properly finished, she has often said, until it has been read', en: 'C. Paragraph 6: “a book is not properly finished, she has often said, until it has been read”. The reader completes the book.', uz: 'C. 6-xatbosh: Kitob o‘qilgandagina tugallangan bo‘ladi.' },
+        { q: 'What is the writer doing in the final paragraph?', opts: ['Illustrating Mahy\'s view of the world.', 'Comparing Mahy with another writer.', 'Correcting a misconception about Mahy.', 'Suggesting reasons for Mahy\'s approach.'], a: 'A', ev: 'His story was a wonderful comment on Mahy\'s vision', en: 'A. Paragraph 8: “His story was a wonderful comment on Mahy\'s vision”. The anecdote shows her way of looking at the world.', uz: 'A. 8-xatbosh: Hikoya Mahyning dunyoqarashini ko‘rsatadi.' }
+      ] }
+  ],
+  vocab: `
+innovative (adj) | new and original | yangicha
+supernatural (adj) | not explained by nature | g‘ayritabiiy
+singularity (n) | the quality of being unusual | betakrorlik
+generous to a fault (phr) | extremely generous | haddan ortiq saxiy
+mundane (adj) | ordinary, not exciting | oddiy
+unassuming (adj) | simple, not attracting attention | kamtarona
+upheaval (n) | a big change causing trouble | to‘polon, silkinish
+peppered (adj) | full of | to‘la, sepilgan
+stereotype (n) | a fixed idea about a type of person | qolip
+balloon {ballooned} (v) | to become much bigger | kattalashib ketmoq
+preoccupation {preoccupations} (n) | something you think about a lot | asosiy tashvish, mavzu
+recite {recited} (v) | to say aloud from memory | yoddan aytmoq
+torrent (n) | a large amount coming quickly | sel, oqim
+espousal (n) | support for an idea | qo‘llab-quvvatlash
+speculate {speculates} (v) | to guess | taxmin qilmoq
+captivated (adj) | strongly attracted | maftun bo‘lgan
+`
+};
