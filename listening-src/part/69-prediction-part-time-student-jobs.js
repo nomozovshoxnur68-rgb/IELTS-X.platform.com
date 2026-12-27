@@ -1,0 +1,87 @@
+/* Part-time Student Jobs — Listening Part 1 (Prediction tests). Format: listening-src/part/index.js */
+module.exports = {
+  key: "prediction-part-time-student-jobs",
+  title: "Part-time Student Jobs",
+  section: 1,
+  plan: 'max',
+  groups: [
+    { type: "table", title: "Part-time Student Jobs",
+      group: "Complete the table below. Write **ONE WORD AND/OR A NUMBER** for each answer.",
+      table: [
+        ["Company name & type","Vacancy","Hours","Job reference","Contact details"],
+        ["Powers\n(the clothing manufacturer)","in the ____ as a machine operator","evening:\n7 to 11 p.m.","CGY21","Mrs ____\nTel: 01764 875234"],
+        ["Cottons\n(the ____ )","in the ____ section","6 to 10 p.m.","____","go to the Information Office"]
+      ],
+      items: [
+        { a: "factory", ev: "That'd be great, as long as it's in the factory." },
+        { a: "Hitchener", ev: "And the person to contact there is Mrs Hitchener." },
+        { a: "supermarket", ev: "It's in Cottons, the supermarket at the end of the high street." },
+        { a: "bakery", ev: "Oh, the bakery, for an assistant." },
+        { a: "ARW204|ARW 204|ARW-204", ev: "It's ARW 204." }
+      ] },
+    { type: "notes", title: "Other ways to find a job",
+      group: "Complete the notes below. Write **ONE WORD ONLY** for each answer.",
+      text: [
+        "- look in shops for ____ for jobs as sales staff",
+        "- buy a ____",
+        "- visit an ____",
+        "## For interview",
+        "- need a student card",
+        "- can use a ____ as referee",
+        "## After interview",
+        "- complete the ____ form"
+      ].join('\n'),
+      items: [
+        { a: "adverts|advertisements|ads", ev: "But another way of finding what's available is just to walk around the town looking in the shops themselves for adverts for sales staff." },
+        { a: "paper|newspaper", ev: "And you can sometimes find good jobs in the paper too." },
+        { a: "agency", ev: "Is it worth my while going to an agency?" },
+        { a: "tutor", ev: "You can always ask your tutor if it's alright to use his name." },
+        { a: "feedback", ev: "After any interview, could you please fill in this feedback form, whether you get the job or not?" }
+      ] }
+  ],
+  transcript: [
+    "Speaker A: Hello. It's Sophia, isn't it?",
+    "Sophia: That's right.I'm looking for a part-time job.",
+    "Speaker A: Yes. What sort of thing are you looking for?",
+    "Sophia: Well, anything really. I don't suppose you've got anything at Powers, the clothing manufacturer, have you? That's just down the road from me.",
+    "Speaker A: As a matter of fact, you're in luck. They called this morning.",
+    "Sophia: That'd be great, as long as it's in the factory. I don't want to work in the warehouse.",
+    "Speaker A: Yes, it is. They're looking for machine operators at the moment.",
+    "Sophia: You don't need experience for that, do you?",
+    "Speaker A: No, it's really very simple. They teach you everything you need to know.",
+    "Sophia: Oh, OK. What are the hours on that one? Most of my lectures finish by 5.30 at the latest.",
+    "Speaker A: Well, the vacancies in the evening start at 7 and finish by 11pm.",
+    "Sophia: That'd be OK. I'd really like to go for that.",
+    "Speaker A: Great. Let me give you the details. The job reference. It's important to quote this when you contact them, as they have several vacancies at any one time, so it saves confusion and time. It's CGY21. And the person to contact there is Mrs Hitchener. That's H-I-T-C-H-E-N-E-R. The phone number's 01764 875 234. And I'm not sure if there's still a vacancy, because a couple of the other students took the details earlier this morning. I'd get on to her quickly if I were you.",
+    "Sophia: Right, I will, thanks. Anything else?",
+    "Speaker A: Let me see. Hmm. This might interest you. It's in Cottons, the supermarket at the end of the high street.",
+    "Sophia: Oh yes, I know it. I go there sometimes.",
+    "Speaker A: Well, they're quite good to work for and a lot of our students go there. One or two have gone into retail management as a result. At the moment they've got a vacancy in their… which section was it? Oh, the bakery, for an assistant. Is that something you might like to do?",
+    "Sophia: Yes, I'd like that. I used to work in a cake shop back home, so that would be ideal. What are the hours? I hope I don't have to get up at dawn to make the bread.",
+    "Speaker A: No, you'll be working on the counter and it's six in the evening till ten, five days a week.",
+    "Sophia: Oh, that's OK.I'd like to apply for that one too.",
+    "Speaker A: Good. First of all, here's the reference for that one. It's ARW 204.",
+    "Sophia: Yes, I've got that. And who do I contact there?",
+    "Speaker A: Well, they don't give a specific name. You have to go down there in person and just inside the door you'll see the information office.",
+    "Sophia: Right, I'll do that. Are there any more jobs?",
+    "Speaker A: Not with these companies.",
+    "Speaker A: But another way of finding what's available is just to walk around the town looking in the shops themselves for adverts for sales staff. Then you can just take a note of the details or pop in and speak to the manager there and then.",
+    "Sophia: Oh, right.",
+    "Speaker A: And you can sometimes find good jobs in the paper too. It's worth buying one. It doesn't cost much.",
+    "Sophia: I had a look and there wasn't much in it.",
+    "Speaker A: Well, sometimes there is and sometimes there isn't. But it's worth a try.",
+    "Sophia: Right. I'll certainly do that then. Oh, and one more thing. Is it worth my while going to an agency?",
+    "Speaker A: It's certainly worth a visit, but they might not have much in the way of evening work.",
+    "Sophia: I know, but if I don't find anything else, I may go there.",
+    "Speaker A: Well, it's always another option.",
+    "Sophia: That's true.",
+    "Speaker A: Oh, before you go, I'd just like to give you a couple of bits of advice. When you have an interview, make sure you've got your student card with you. They might need to see it.",
+    "Sophia: I carry it all the time, so it's not a problem.",
+    "Speaker A: Good. And you'll need to have the name of someone who can be a referee, because if you get the job, they will want to check up on your character with someone who knows you.",
+    "Sophia: But who can I use?",
+    "Speaker A: You can always ask your tutor if it's alright to use his name. Usually there isn't a problem.",
+    "Sophia: That's great.",
+    "Speaker A: Oh, and one final thing. After any interview, could you please fill in this feedback form, whether you get the job or not? It helps us to know what's going on.",
+    "Sophia: Yes, no problem."
+  ].join('\n')
+};

@@ -20,6 +20,9 @@
  *     table      table: rows of cells, the headings first; items: only { a }
  *     mcq / mcq-multi   item { q, options, a: 'B' or 'B,E' }
  *     matching / map    options shared by the block; item { q, a: 'letter' }; the picture of a map is in images
+ *   Files 63+ (Prediction tests) also have:
+ *     transcript  the recording in words, one "Speaker: text" line each;  ev of an item: the words of the transcript that give the answer (" || " between two)
+ *     plan        'max' or 'ultra'
  *   audio.json: key -> the address of the recording. A test with a recording is added Visible (Premium), one without it Hidden.
  */
 const AUDIO = require('./audio.json');
@@ -85,7 +88,29 @@ const LIST = [
   require('./59-photic-sneezing'),
   require('./60-crisis-communication-theory'),
   require('./61-nanotechnology-applications'),
-  require('./62-employment-survey-on-graduates')
+  require('./62-employment-survey-on-graduates'),
+  require('./63-prediction-accommodation-enquiry'),
+  require('./64-prediction-au-pair-job'),
+  require('./65-prediction-chatswood-art-centre'),
+  require('./66-prediction-interstate-moves-made-easy'),
+  require('./67-prediction-lawson-primary-school'),
+  require('./68-prediction-local-walks'),
+  require('./69-prediction-part-time-student-jobs'),
+  require('./70-prediction-two-bedroomed-flats-in-jaysburg'),
+  require('./71-prediction-beach-clean-up-day'),
+  require('./72-prediction-blue-bay-pier-museum'),
+  require('./73-prediction-bruce-county'),
+  require('./74-prediction-fextus-school-open-day'),
+  require('./75-prediction-makeover-shopping'),
+  require('./76-prediction-photographer-josef-nakash'),
+  require('./77-prediction-songfest-singing-event'),
+  require('./78-prediction-storm-clean-up'),
+  require('./79-prediction-the-national-coal-mining-museum'),
+  require('./80-prediction-morgan-recruitment-agency-request-for-new-staff'),
+  require('./81-prediction-perfect-day-catering-booking-form'),
+  require('./82-prediction-working-in-a-summer-camp-in-the-usa'),
+  require('./83-prediction-summer-sports-camp-talk-to-job-applicants'),
+  require('./84-prediction-the-story-of-the-lunette-an-ocean-going-canoe')
 ];
 
 /* the words around every gap (the question text of a typed block), as syncText() / syncTable() of admin-content.js make it */
@@ -99,12 +124,12 @@ function toMaterial(t) {
   (t.groups || []).forEach((g, gi) => { const around = promptsOf(g); (g.items || []).forEach((it, k) => questions.push({
     type: g.type || 'gap', passage: 1, gi, group: g.group || '', blockTitle: g.title || '', title: it.sub || '', prompt: it.q || around[k] || '',
     text: g.text, table: g.table ? JSON.stringify({ v: 2, rows: g.table, head: true, rowHead: false }) : undefined,
-    options: it.options || g.options || [], answer: it.a || '', explanation: it.en || ''
+    options: it.options || g.options || [], answer: it.a || '', explanation: it.en || '', evidence: it.ev || ''
   })); });
   const audio = AUDIO[t.key] || '';
   return {
     type: 'listening', title: t.title, pack: '', description: '', premium: !!audio, published: !!audio,   // Hidden until the audio is added
-    data: { mode: 'part', durationMin: 10, instructions: '', images: t.images || [], audioUrl: audio, audioStart: 0, audioEnd: 0, transcript: '',
+    data: { mode: 'part', durationMin: 10, instructions: '', images: t.images || [], audioUrl: audio, audioStart: 0, audioEnd: 0, transcript: t.transcript || '',
       coverUrl: '', sectionLabel: 'Section ' + (t.section || 1), cardTypes: t.cardTypes || [], questions }
   };
 }
