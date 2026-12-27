@@ -728,6 +728,13 @@ const cleanDesignAccess = (r, fallback) => {
 const cleanHex = (v) => { const s = String(v || '').trim().toLowerCase(); return /^#[0-9a-f]{6}$/.test(s) ? s : /^#[0-9a-f]{3}$/.test(s) ? '#' + s.slice(1).split('').map((c) => c + c).join('') : ''; };
 const DESIGN_COLOR_KEYS = ['accent', 'sidebarLight', 'sidebarDark', 'cardLight', 'cardDark', 'bgLight', 'bgDark'];
 const DEFAULT_ACCENTS = [{ name: 'Blue', color: '#2563eb' }, { name: 'Violet', color: '#7c3aed' }, { name: 'Emerald', color: '#059669' }, { name: 'Rose', color: '#e11d48' }, { name: 'Amber', color: '#d97706' }, { name: 'Teal', color: '#0d9488' }];
+/* the holiday look (assets/css/holiday.css), for everybody: on until an admin turns it off, or until the last day set there (Tashkent time) */
+function cleanHoliday(h) {
+  h = h && typeof h === 'object' ? h : {};
+  const until = /^\d{4}-\d{2}-\d{2}$/.test(String(h.until || '')) && !isNaN(Date.parse(h.until)) ? String(h.until) : '';
+  return { on: h.on !== false, until };
+}
+const holidayOn = (h) => h.on && (!h.until || new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10) <= h.until);
 function cleanDesign(d) {
   d = d && typeof d === 'object' ? d : {};
   const colors = {}; const c = d.colors && typeof d.colors === 'object' ? d.colors : {};
@@ -755,7 +762,7 @@ function cleanDesign(d) {
   if (!DESIGN_IDS.test(def) || (def !== 'classic' && (!defItem || defItem.access === 'hidden'))) def = 'classic';
   let fx = String(d.defaultEffect || '').toLowerCase();
   if (!DESIGN_FX.includes(fx) || builtins[fx].access === 'hidden') fx = '';
-  return { default: def, defaultEffect: fx, builtins, colors, themes, accents };
+  return { default: def, defaultEffect: fx, builtins, colors, themes, accents, holiday: cleanHoliday(d.holiday) };
 }
 async function getDesign() {
   let s = null; try { s = await store.getSetting('design'); } catch (e) { /* the built-in designs */ }
@@ -773,7 +780,7 @@ function designFor(d, u) {
     : { id: t.id, name: t.name, access: t.access, plan: t.plan, allowed: false, bgLight: '', bgDark: '', colorLight: t.colorLight, colorDark: t.colorDark, accent: t.accent, stars: false, veil: t.veil }));
   const view = { builtins, themes };
   return { default: designUsable(view, 'design', d.default) ? d.default : 'classic', defaultEffect: designUsable(view, 'effect', d.defaultEffect) ? d.defaultEffect : '',
-    builtins, themes, colors: d.colors, accents: d.accents, level: levelName(level), uid: u ? u.id : '', fxVersion: designFxVersion(), updatedAt: d.updatedAt };
+    builtins, themes, colors: d.colors, accents: d.accents, holiday: holidayOn(d.holiday), level: levelName(level), uid: u ? u.id : '', fxVersion: designFxVersion(), updatedAt: d.updatedAt };
 }
 /* the item behind a design or animation id in a visitor's view (null: there is none for them) */
 function designItem(view, kind, id) {
@@ -2083,7 +2090,7 @@ async function api(req, res, url) {
       const d = cleanDesign(await readJson(req, 64 * 1024));
       await store.setSetting('design', { ...d, updatedAt: new Date().toISOString() });
       const acc = Object.fromEntries([...Object.entries(d.builtins), ...d.themes.map((t) => [t.id, t])].map(([id, r]) => [id, r.access === 'locked' ? r.plan : r.access]));
-      await audit(admin, 'design.save', 'design', { default: d.default, effect: d.defaultEffect, themes: d.themes.length, accents: d.accents.length, access: acc });
+      await audit(admin, 'design.save', 'design', { default: d.default, effect: d.defaultEffect, themes: d.themes.length, accents: d.accents.length, access: acc, holiday: d.holiday.on });
       return send(res, 200, { design: await getDesign() });
     }
     const uiAdmin = uiKind(p, /^\/api\/admin\/(reading|listening)-ui$/);

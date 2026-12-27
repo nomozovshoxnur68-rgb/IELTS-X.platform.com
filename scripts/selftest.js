@@ -393,6 +393,15 @@ server.listen(0, async () => {
     r = await call('GET', '/api/account/design', { jar: user }); assert.equal(r.json.pref.design, 'cosmic'); assert.equal(r.json.pref.at, 99);
     assert.equal((await call('GET', '/api/account/design', { jar: boss })).json.pref, null, 'each account has its own');
     await call('POST', '/api/admin/design', { jar: boss, body: {} });
+    // the holiday decoration: on for everybody until an admin turns it off, or until its last day
+    assert.equal((await call('GET', '/api/design')).json.holiday, true); assert.equal((await call('GET', '/assets/css/holiday.css')).status, 200);
+    r = await call('POST', '/api/admin/design', { jar: boss, body: { holiday: { on: false } } }); assert.deepEqual(r.json.design.holiday, { on: false, until: '' });
+    assert.equal((await call('GET', '/api/design')).json.holiday, false, 'off for everybody');
+    await call('POST', '/api/admin/design', { jar: boss, body: { holiday: { on: true, until: '2020-01-10' } } }); assert.equal((await call('GET', '/api/design')).json.holiday, false, 'its last day is over');
+    r = await call('POST', '/api/admin/design', { jar: boss, body: { holiday: { on: true, until: '2099-01-10' } } }); assert.equal((await call('GET', '/api/design')).json.holiday, true);
+    assert.equal((await call('POST', '/api/admin/design', { jar: user, body: { holiday: { on: false } } })).status, 403);
+    for (const m of fs.readFileSync(path.join(__dirname, '..', 'assets/css/holiday.css'), 'utf8').matchAll(/url\((\/assets[^)]+)\)/g)) assert.ok(fs.existsSync(path.join(__dirname, '..', m[1])), m[1]);
+    await call('POST', '/api/admin/design', { jar: boss, body: {} });
     r = await call('GET', '/settings'); assert.equal(r.status, 200); assert.ok(r.text.includes('site-design.js') && r.text.includes('settings-page.js') && r.text.includes('id="ixs-designs"'));
     assert.equal((await call('GET', '/assets/js/site-design.js')).status, 200);
     ok('site design: admin only, colours and pictures checked, public read, each visitor\'s own choice with the account, Settings page');

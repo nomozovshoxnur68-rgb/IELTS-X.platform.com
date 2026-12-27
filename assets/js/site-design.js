@@ -565,6 +565,13 @@
         fxFailed = {};   // a choice made on purpose: its code is asked for again at once
         return apply();
     }
+    /* the holiday look (Admin → Design, for everybody): one style sheet and one attribute, there only while it is on */
+    function holiday() {
+        var d = readJSON(SITE_KEY), on = !!(d && d.holiday), link = doc.getElementById('ix-holiday-css');
+        if (on) html.setAttribute('data-ix-holiday', ''); else html.removeAttribute('data-ix-holiday');
+        if (on && !link) { link = doc.createElement('link'); link.id = 'ix-holiday-css'; link.rel = 'stylesheet'; link.href = '/assets/css/holiday.css'; (doc.head || html).appendChild(link); }
+        else if (!on && link) link.remove();
+    }
     var refreshing = null;
     function refresh(force) {
         var cat = catalog();
@@ -575,7 +582,7 @@
             .then(function (d) {
                 if (!d || !d.builtins) return cat;
                 var before = JSON.stringify([cat.default, cat.defaultEffect, cat.builtins, cat.themes, cat.colors, cat.accents, cat.updatedAt, cat.uid]);
-                d.t = Date.now(); writeJSON(SITE_KEY, d);
+                d.t = Date.now(); writeJSON(SITE_KEY, d); holiday();
                 var now = catalog();
                 if (JSON.stringify([now.default, now.defaultEffect, now.builtins, now.themes, now.colors, now.accents, now.updatedAt, now.uid]) !== before) { drawn = ''; fxFailed = {}; apply(); }
                 return now;
@@ -635,6 +642,7 @@
         defineFx: defineFx
     };
     viewport();
+    holiday();
     apply();
     function ready() {
         try { addSettingsLink(); } catch (e) { /* the menu still works */ }
@@ -671,5 +679,5 @@
     window.addEventListener('pagehide', stopLoop);
     window.addEventListener('pageshow', function () { if (!doc.hidden) startLoop(); });
     if (reduced.addEventListener) reduced.addEventListener('change', function () { drawn = ''; stopLoop(); runners.forEach(function (r) { r.key += '~'; }); apply(); });
-    window.addEventListener('storage', function (e) { if (e.key === PREF_KEY || e.key === SITE_KEY) { drawn = ''; apply(); } });
+    window.addEventListener('storage', function (e) { if (e.key === PREF_KEY || e.key === SITE_KEY) { drawn = ''; holiday(); apply(); } });
 })();
