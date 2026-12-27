@@ -1,0 +1,63 @@
+'use strict';
+/* The Enigmatic Decline of the Maya Civilization — Reading Passage 3, 14 questions. Format: reading-src/part/index.js ("text" files) */
+module.exports = {
+  key: 'the-enigmatic-decline-of-the-maya-civilization',
+  title: 'The Enigmatic Decline of the Maya Civilization',
+  passageLabel: 'Passage 3',
+  plan: 'max',
+  cardTypes: ['Matching Features', 'Summary Completion', 'Yes No Not Given'],
+  text: `
+The ancient Maya civilization, one of the most advanced and intellectually sophisticated cultures in pre-Columbian America, thrived in what is now southern Mexico, Belize, Guatemala, and Honduras. Renowned for their profound expertise in mathematics, astronomy, and monumental architecture, the Maya constructed magnificent cities adorned with towering pyramids and elaborately carved monuments. However, around the 9th century AD, this once-flourishing society mysteriously entered a period of steep decline, ultimately leading to the abandonment of their once-thriving urban centers. The sudden and perplexing collapse of the Maya has baffled historians and archaeologists for centuries, giving rise to numerous theories aimed at demystifying the underlying causes of this downfall.
+
+One of the most widely accepted explanations centers on environmental factors, particularly the occurrence of prolonged droughts. Scientific research has uncovered evidence suggesting that during the time of the Maya collapse, the region experienced severe and extended droughts, which likely had catastrophic implications for agriculture. The Maya's agrarian economy, heavily reliant on maize cultivation, would have been gravely affected by any substantial decrease in rainfall. This would have resulted in significant food shortages, threatening the very survival of the population. The theory is further supported by sediment cores extracted from ancient reservoirs, which display clear indications of drastically diminished precipitation levels during this critical period.
+
+In addition to environmental challenges, internal strife is another plausible factor that may have accelerated the demise of the Maya. Unlike a centralized empire, the Maya civilization comprised a complex network of independent city-states, each governed by its own rulers. Over time, escalating competition for scarce resources and political dominance led to intensified conflict between these city-states. Archaeological discoveries, including defensive fortifications surrounding key urban areas and evidence of mass graves, point to a marked increase in warfare during the terminal phase of Maya society. Such internecine conflicts likely compounded the challenges posed by environmental degradation, weakening the social and political fabric of the civilization and limiting its ability to adapt to change.
+
+A third contributing factor to the decline may have been the pressures of overpopulation and the unsustainable depletion of natural resources required to support the Maya urban centers. For instance, the large-scale deforestation of the rainforest to make room for agriculture, combined with rapid population growth, put immense strain on the land. Deforestation carried out to create agricultural fields and to provide materials for construction, notably timber, also contributed to severe soil erosion and further hindered food production. As the land became less fertile and crop yields diminished, the ability to sustain the burgeoning population weakened, exacerbating societal stress and contributing to the civilization's eventual collapse.
+
+While each of these theories provides a compelling argument, it is widely believed that the fall of the Maya civilization was not caused by a single factor but rather resulted from a combination of environmental, social, and political challenges. These interrelated issues likely created a perfect storm of adversity, which ultimately overwhelmed the resilience of the once-mighty Maya civilization.
+`,
+  groups: [
+    { type: 'matching-features', p: 1, listTitle: 'List of statements', options: ['Evidence suggests that resource mismanagement led to the long-term degradation of key ecological systems, which were vital for sustaining the growing population.', 'Research indicates that political alliances between major cities became increasingly unstable, contributing to a fractured society unable to face external challenges.', 'Persistent wars over resources eroded the social fabric, as seen in archaeological findings of fortified cities and mass graves, which suggest recurring violent encounters.', 'A severe reduction in rainfall triggered major food shortages, as the economy heavily depended on consistent crop yields, particularly maize.', 'No single cause can fully explain the decline, and experts believe a combination of environmental, social, and political stresses culminated in the eventual collapse.'], instruction: 'Match each factor with the correct statement, A–E.',
+      items: [
+        { q: 'Inability to sustain agriculture', a: 'D', ev: 'heavily reliant on maize cultivation, would have been gravely affected by any substantial decrease in rainfall', en: 'D. Paragraph 2: “heavily reliant on maize cultivation, would have been gravely affected by any substantial decrease in rainfall”. Less rain means that farming fails.', uz: 'D. 2-xatbosh: Yomg‘ir kamaysa, makkajo‘xoriga tayangan dehqonchilik izdan chiqadi.' },
+        { q: 'Social fragmentation and lack of political cohesion', a: 'B', ev: 'comprised a complex network of independent city-states, each governed by its own rulers', en: 'B. Paragraph 3: “comprised a complex network of independent city-states, each governed by its own rulers”. They were not united.', uz: 'B. 3-xatbosh: Mustaqil shahar-davlatlar orasida birlik bo‘lmagan.' },
+        { q: 'Environmental exploitation', a: 'A', ev: 'the unsustainable depletion of natural resources required to support the Maya urban centers', en: 'A. Paragraph 4: “the unsustainable depletion of natural resources required to support the Maya urban centers”. “Unsustainable depletion” = resource mismanagement.', uz: 'A. 4-xatbosh: Tabiiy boyliklardan noto‘g‘ri foydalanilgan.' },
+        { q: 'Escalating violence between states', a: 'C', ev: 'defensive fortifications surrounding key urban areas and evidence of mass graves, point to a marked increase in warfare', en: 'C. Paragraph 3: “defensive fortifications surrounding key urban areas and evidence of mass graves, point to a marked increase in warfare”. The same archaeological evidence is given.', uz: 'C. 3-xatbosh: Istehkom va ommaviy qabrlar urushlar kuchayganini ko‘rsatadi.' },
+        { q: 'Confluence of multiple, interrelated factors', a: 'E', ev: 'was not caused by a single factor but rather resulted from a combination of environmental, social, and political challenges', en: 'E. Paragraph 5: “was not caused by a single factor but rather resulted from a combination of environmental, social, and political challenges”. “Confluence” = combination.', uz: 'E. 5-xatbosh: Qulash bir nechta omil birlashuvi natijasi.' }
+      ] },
+    { type: 'summary', p: 1, title: 'The decline of the Maya', limit: 2, prose: 'The Maya civilization, once known for its complex social structures and architectural achievements, entered a rapid and mysterious decline around the 9th century. One prominent theory suggests that prolonged periods of {{}} led to widespread agricultural failure, as the civilization was heavily reliant on maize production. Additionally, evidence of {{}} between various city-states supports the theory that internal conflicts further weakened the society. Overpopulation, combined with {{}} due to extensive deforestation, likely strained the region\'s natural resources, leaving the society vulnerable. Ultimately, it is believed that the decline of the Maya was caused by a {{}} of factors rather than a single event.',
+      items: [
+        { a: 'drought|droughts', ev: 'the region experienced severe and extended droughts', en: 'drought. Paragraph 2: “the region experienced severe and extended droughts”. “Extended” = prolonged.', uz: 'drought. 2-xatbosh: Uzoq qurg‘oqchilik (drought) bo‘lgan.' },
+        { a: 'warfare|intensified conflict|conflict', ev: ['led to intensified conflict between these city-states', 'point to a marked increase in warfare'], en: 'warfare. Paragraph 3: “led to intensified conflict between these city-states” … “point to a marked increase in warfare”. “Between city-states” = internal conflicts.', uz: 'warfare. 3-xatbosh: Shahar-davlatlar o‘rtasidagi urushlar (warfare).' },
+        { a: 'soil erosion|severe soil erosion|erosion', ev: 'also contributed to severe soil erosion and further hindered food production', en: 'soil erosion. Paragraph 4: “also contributed to severe soil erosion and further hindered food production”. Deforestation caused soil erosion.', uz: 'soil erosion. 4-xatbosh: O‘rmon kesilishi tuproq yemirilishiga (soil erosion) olib kelgan.' },
+        { a: 'combination', ev: 'rather resulted from a combination of environmental, social, and political challenges', en: 'combination. Paragraph 5: “rather resulted from a combination of environmental, social, and political challenges”. It was “not a single factor”.', uz: 'combination. 5-xatbosh: Sabab – omillar birikmasi (combination).' }
+      ] },
+    { type: 'ynng', p: 1,
+      items: [
+        { q: 'The Maya civilization collapsed primarily due to foreign invasions.', a: 'NO', ev: 'was not caused by a single factor but rather resulted from a combination', en: 'NO. Paragraph 5: “was not caused by a single factor but rather resulted from a combination”. Foreign invasions are not among the causes.', uz: 'NO. 5-xatbosh: Asosiy sabab chet el bosqini emas, ichki va tabiiy omillar.' },
+        { q: 'Archaeological findings indicate that the Maya civilization faced significant environmental challenges during its decline.', a: 'YES', ev: 'sediment cores extracted from ancient reservoirs, which display clear indications of drastically diminished precipitation levels', en: 'YES. Paragraph 2: “sediment cores extracted from ancient reservoirs, which display clear indications of drastically diminished precipitation levels”. “Clear indications” = findings.', uz: 'YES. 2-xatbosh: Cho‘kindi namunalari yog‘in keskin kamayganini ko‘rsatgan.' },
+        { q: 'Some evidence shows that deforestation contributed to the degradation of soil, making it difficult for the population to produce enough food.', a: 'YES', ev: 'contributed to severe soil erosion and further hindered food production', en: 'YES. Paragraph 4: “contributed to severe soil erosion and further hindered food production”. “Hindered” = made difficult.', uz: 'YES. 4-xatbosh: O‘rmon kesilishi tuproqni yomonlashtirib, hosilni kamaytirgan.' },
+        { q: 'The Maya had a highly centralized government that could have mitigated the effects of drought.', a: 'NO', ev: 'Unlike a centralized empire, the Maya civilization comprised a complex network of independent city-states', en: 'NO. Paragraph 3: “Unlike a centralized empire, the Maya civilization comprised a complex network of independent city-states”. “Unlike” = it was not centralized.', uz: 'NO. 3-xatbosh: Mayyada markazlashgan hukumat bo‘lmagan.' },
+        { q: 'Experts agree that the collapse of the Maya civilization can be fully explained through current archaeological discoveries.', a: 'NO', ev: 'has baffled historians and archaeologists for centuries, giving rise to numerous theories', en: 'NO. Paragraph 1: “has baffled historians and archaeologists for centuries, giving rise to numerous theories”. “Baffled” = they still cannot explain it fully.', uz: 'NO. 1-xatbosh: Olimlar bu qulashni hanuz to‘liq tushuntira olmaydi.' }
+      ] }
+  ],
+  vocab: `
+renowned {Renowned} (adj) | famous | mashhur
+adorned (adj) | decorated | bezatilgan
+perplexing (adj) | confusing | hayron qoldiruvchi
+demystify {demystifying} (v) | to make easier to understand | sirini ochmoq
+prolonged (adj) | continuing for a long time | uzoq davom etgan
+agrarian (adj) | connected with farming | dehqonchilikka oid
+precipitation (n) | rain and snow | yog‘ingarchilik
+strife (n) | fighting and disagreement | nizo
+plausible (adj) | that seems likely to be true | ishonarli
+demise (n) | the end of something | inqiroz, halokat
+escalate {escalating} (v) | to become greater or more serious | keskinlashmoq
+compound {compounded} (v) | to make worse | og‘irlashtirmoq
+depletion (n) | using up a resource | tugab borish
+burgeoning (adj) | growing quickly | tez o‘sayotgan
+exacerbate {exacerbating} (v) | to make worse | yomonlashtirmoq
+resilience (n) | the ability to recover | bardoshlilik
+`
+};

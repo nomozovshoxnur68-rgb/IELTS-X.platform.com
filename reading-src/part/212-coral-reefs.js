@@ -1,0 +1,70 @@
+'use strict';
+/* Coral Reefs — Reading Passage 2, 13 questions. Format: reading-src/part/index.js ("text" files) */
+module.exports = {
+  key: 'coral-reefs',
+  title: 'Coral Reefs',
+  subtitle: 'Benefits, threats and protection',
+  passageLabel: 'Passage 2',
+  plan: 'ultra',
+  cardTypes: ['Matching Information', 'Yes No Not Given', 'Multiple Choice'],
+  lettered: true,
+  text: `
+Coral reefs are underwater structures made from calcium carbonate secreted by corals. Coral reefs are colonies of tiny living animals found in marine waters that contain few nutrients. Most coral reefs are built from stony corals, which in turn consist of polyps that cluster in groups.
+
+A Coral reefs are estimated to cover 284,300 km², just under 0.1% of the ocean's surface area, about half the area of France. The Indo-Pacific region accounts for 91.9% of this total area. Southeast Asia accounts for 32.3% of that figure, while the Pacific including Australia accounts for 40.8%. Atlantic and Caribbean coral reefs account for 7.6%. Yet often called "rainforests of the sea", coral reefs form some of the most diverse ecosystems on Earth. They provide a home for 25% of all marine species, including fish, mollusks, worms, crustaceans, echinoderms, sponges, tunicates and other cnidarians. Paradoxically, coral reefs flourish even though they are surrounded by ocean waters that provide few nutrients. They are most commonly found at shallow depths in tropical waters, but deep water and cold water corals also exist on smaller scales in other areas. Although corals exist both in temperate and tropical waters, shallow-water reefs form only in a zone extending from 30°N to 30°S of the equator. Deep water coral can exist at greater depths and colder temperatures at much higher latitudes, as far north as Norway. Coral reefs are rare along the American and African west coasts. This is due primarily to upwelling and strong cold coastal currents that reduce water temperatures in these areas (respectively the Peru, Benguela and Canary streams). Corals are seldom found along the coastline of South Asia from the eastern tip of India (Madras) to the Bangladesh and Myanmar borders. They are also rare along the coast around northeastern South America and Bangladesh due to the freshwater released from the Amazon and Ganges Rivers, respectively.
+
+B Coral reefs deliver ecosystem services to tourism, fisheries and coastline protection. The global economic value of coral reefs has been estimated at as much as $US375 billion per year. Coral reefs protect shorelines by absorbing wave energy, and many small islands would not exist without their reef to protect them.
+
+C The value of reefs in biodiverse regions can be even higher. In parts of Indonesia and the Caribbean where tourism is the main use, reefs are estimated to be worth US$1 million per square kilometer, based on the cost of maintaining sandy beaches and the value of attracting snorkelers and scuba divers. Meanwhile, a recent study of the Great Barrier Reef in Australia found that the reef is worth more to the country as an intact ecosystem than an extractive reserve for fishing. Each year more than 1.8 million tourists visit the reef, spending an estimated AU$4.3 billion (Australian dollars) on reef-related industries from diving to boat rental to posh island resort stays. In the Caribbean, says UNEP, the net annual benefits from diver tourism was US$2 billion in 2000 with US$625 million spent directly on diving on reefs. Further, reef tourism is an important source of employment, especially for some of the world's poorest people. UNEP says that of the estimated 30 million small-scale fishers in the developing world, most are dependent to a greater or lesser extent on coral reefs. In the Philippines, for example, more than one million small-scale fishers depend directly on coral reefs for their livelihoods. The report estimates that reef fisheries were worth between $15,000 and $150,000 per square kilometer a year, while fish caught for aquariums were worth $500 a kilogram against $6 for fish caught as food. The aquarium fish export industry supports around 50,000 people and generates some US$5.5 million a year in Sri Lanka alone.
+
+D Unfortunately, coral reefs are dying around the world. In particular, coral mining, agricultural and urban runoff, pollution (organic and inorganic), disease, and the digging of canals and access into islands and bays are localized threats to coral ecosystems. Broader threats are sea temperature rise, sea level rise and pH changes from ocean acidification, all associated with greenhouse gas emissions. Some current fishing practices are destructive and unsustainable. These include cyanide fishing, overfishing and blast fishing. Although cyanide fishing supplies live reef fish for the tropical aquarium market, most fish caught using this method are sold in restaurants, primarily in Asia, where live fish are prized for their freshness. To catch fish with cyanide, fishers dive down to the reef and squirt cyanide in coral crevices and on the fast-moving fish, to stun the fish making them easy to catch.
+
+Overfishing is another leading cause for coral reef degradation. Often, too many fish are taken from one reef to sustain a population in that area. Poor fishing practices, such as banging on the reef with sticks (muro-ami), destroy coral formations that normally function as fish habitat. In some instances, people fish with explosives (blast fishing), which blast apart the surrounding coral.
+
+E Tourist resorts that empty their sewage directly into the water surrounding coral reefs contribute to coral reef degradation. Wastes kept in poorly maintained septic tanks can also leak into surrounding ground water, eventually seeping out to the reefs. Careless boating, diving, snorkeling and fishing can also damage coral reefs. Whenever people grab, kick, and walk on, or stir up sediment in the reefs, they contribute to coral reef destruction. Corals are also harmed or killed when people drop anchors on them or when people collect coral.
+
+F To find answers for these problems, scientists and researchers study the various factors that impact reefs. The list includes the ocean's role as a carbon dioxide sink, atmospheric changes, ultraviolet light, ocean acidification, viruses, impacts of dust storms carrying agents to far flung reefs, pollutants, algal blooms and others. Reefs are threatened well beyond coastal areas. General estimates show approximately 10% of the world's coral reefs are dead. About 60% of the world's reefs are at risk due to destructive, human-related activities. The threat to the health of reefs is particularly strong in Southeast Asia, where 80% of reefs are endangered.
+
+G In Australia, the Great Barrier Reef is protected by the Great Barrier Reef Marine Park Authority, and is the subject of much legislation, including a biodiversity action plan. Inhabitants of Ahus Island, Manus Province, Papua New Guinea, have followed a generations-old practice of restricting fishing in six areas of their reef lagoon. Their cultural traditions allow line fishing, but not net or spear fishing. The result is both the biomass and individual fish sizes are significantly larger in these areas than in places where fishing is unrestricted.
+`,
+  groups: [
+    { type: 'matching-info', p: 1, count: 7, nb: true,
+      items: [
+        { q: 'the geographical location of the world’s coral reefs', a: 'A', ev: 'The Indo-Pacific region accounts for 91.9% of this total area', en: 'A. Paragraph A: “The Indo-Pacific region accounts for 91.9% of this total area”. The paragraph names the regions where reefs are found.', uz: 'A. A-xatbosh: Riflar qaysi hududlarda joylashgani aytilgan.' },
+        { q: 'how coral reefs benefit the local economy', a: 'C', ev: 'reef tourism is an important source of employment, especially for some of the world\'s poorest people', en: 'C. Paragraph C: “reef tourism is an important source of employment, especially for some of the world\'s poorest people”. Jobs and income go to local people.', uz: 'C. C-xatbosh: Riflar mahalliy aholiga ish va daromad beradi.' },
+        { q: 'statistics on the economic significance of coral reefs', a: 'C', ev: 'reef fisheries were worth between $15,000 and $150,000 per square kilometer a year', en: 'C. Paragraph C: “reef fisheries were worth between $15,000 and $150,000 per square kilometer a year”. The paragraph is full of economic figures.', uz: 'C. C-xatbosh: Iqtisodiy foyda raqamlar bilan ko‘rsatilgan.' },
+        { q: 'a list of reasons for the declining number of coral reefs', a: 'D', ev: 'coral mining, agricultural and urban runoff, pollution (organic and inorganic), disease, and the digging of canals', en: 'D. Paragraph D: “coral mining, agricultural and urban runoff, pollution (organic and inorganic), disease, and the digging of canals”. These are the threats that kill reefs.', uz: 'D. D-xatbosh: Riflar kamayishining sabablari sanab o‘tilgan.' },
+        { q: 'people’s physical contact with coral reefs', a: 'E', ev: 'Whenever people grab, kick, and walk on, or stir up sediment in the reefs, they contribute to coral reef destruction', en: 'E. Paragraph E: “Whenever people grab, kick, and walk on, or stir up sediment in the reefs, they contribute to coral reef destruction”. People touch the reefs directly.', uz: 'E. E-xatbosh: Odamlar riflarga bevosita tegib zarar yetkazadi.' },
+        { q: 'unsustainable fishing methods used in some regions of the world', a: 'D', ev: 'Some current fishing practices are destructive and unsustainable', en: 'D. Paragraph D: “Some current fishing practices are destructive and unsustainable”. Cyanide fishing supplies restaurants, “primarily in Asia”.', uz: 'D. D-xatbosh: Sianid va portlatish bilan baliq ovlash usullari haqida.' }
+      ] },
+    { type: 'ynng', p: 1,
+      items: [
+        { q: 'Coral reefs provide a habitat for a variety of marine life.', a: 'YES', ev: 'They provide a home for 25% of all marine species', en: 'YES. Paragraph A: “They provide a home for 25% of all marine species”. “Home” = habitat.', uz: 'YES. A-xatbosh: Dengiz jonzotlarining 25 foizi riflarda yashaydi.' },
+        { q: 'Coral reefs are distributed unevenly around the ocean.', a: 'YES', ev: ['The Indo-Pacific region accounts for 91.9% of this total area', 'Atlantic and Caribbean coral reefs account for 7.6%'], en: 'YES. Paragraph A: “The Indo-Pacific region accounts for 91.9% of this total area” … “Atlantic and Caribbean coral reefs account for 7.6%”. The shares are very unequal.', uz: 'YES. A-xatbosh: Riflar okeanlarda juda notekis taqsimlangan.' },
+        { q: 'Coral reefs are increasingly important for scientific purposes.', a: 'NOT GIVEN', ev: 'scientists and researchers study the various factors that impact reefs', en: 'NOT GIVEN. Paragraph F: “scientists and researchers study the various factors that impact reefs”. Growing importance for science is not claimed.', uz: 'NOT GIVEN. F-xatbosh: Ilm-fan uchun ahamiyati oshib borayotgani aytilmagan.' },
+        { q: 'Coral is widely traded among countries and exported.', a: 'NOT GIVEN', ev: 'The aquarium fish export industry supports around 50,000 people', en: 'NOT GIVEN. Paragraph C: “The aquarium fish export industry supports around 50,000 people”. Fish are exported; trade in coral is not mentioned.', uz: 'NOT GIVEN. C-xatbosh: Baliq eksporti haqida gap bor, marjon savdosi haqida yo‘q.' },
+        { q: 'Reef tourism is generally of economic importance for some poor people.', a: 'YES', ev: 'reef tourism is an important source of employment, especially for some of the world\'s poorest people', en: 'YES. Paragraph C: “reef tourism is an important source of employment, especially for some of the world\'s poorest people”. “Employment” = economic importance.', uz: 'YES. C-xatbosh: Rif turizmi eng kambag‘al odamlarga ish beradi.' },
+        { q: 'As with other fishing businesses, reef fishing is not suitable for women and children.', a: 'NOT GIVEN', ev: 'more than one million small-scale fishers depend directly on coral reefs for their livelihoods', en: 'NOT GIVEN. Paragraph C: “more than one million small-scale fishers depend directly on coral reefs for their livelihoods”. Women and children are not mentioned.', uz: 'NOT GIVEN. C-xatbosh: Ayollar va bolalar haqida hech narsa aytilmagan.' }
+      ] },
+    { type: 'mcq', p: 1,
+      items: [
+        { q: 'What is the main purpose of this passage?', opts: ['To demonstrate how coral reefs grow in the ocean', 'To say that coral reefs are widely used in scientific projects', 'To present the general benefits and the alarming situation of coral reefs', 'To show the vital efforts made to protect coral reefs in Australia'], a: 'C', ev: ['Coral reefs deliver ecosystem services to tourism, fisheries and coastline protection', 'Unfortunately, coral reefs are dying around the world'], en: 'C. Paragraph B: “Coral reefs deliver ecosystem services to tourism, fisheries and coastline protection” … “Unfortunately, coral reefs are dying around the world”. The text moves from benefits to dangers.', uz: 'C. B-xatbosh: Matn avval foydani, keyin xavfli ahvolni yoritadi.' }
+      ] }
+  ],
+  vocab: `
+secrete {secreted} (v) | to produce a substance (of a living thing) | ajratib chiqarmoq
+nutrient {nutrients} (n) | a substance needed for growth | ozuqa moddasi
+paradoxically (adv) | in a way that seems opposite to what is expected | paradoksal ravishda
+flourish (v) | to grow well | gullab-yashnamoq
+temperate (adj) | neither very hot nor very cold | mo‘tadil
+intact (adj) | complete and not damaged | butun, shikastlanmagan
+livelihood {livelihoods} (n) | a way of earning money to live | tirikchilik manbai
+runoff (n) | water that flows off the land | oqova suv
+crevice {crevices} (n) | a narrow crack | yoriq
+stun (v) | to make unable to move | karaxt qilmoq
+degradation (n) | the process of being damaged | yomonlashuv
+seep {seeping} (v) | to flow slowly through small holes | sizib chiqmoq
+endangered (adj) | at risk of disappearing | xavf ostidagi
+legislation (n) | a set of laws | qonunchilik
+`
+};
