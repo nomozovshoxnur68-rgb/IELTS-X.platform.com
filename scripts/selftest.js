@@ -353,6 +353,11 @@ server.listen(0, async () => {
         assert.ok(!after.data.links && after.published !== false); assert.deepEqual([after.data.passages.map((p) => p.passage), after.data.questions.map((q) => q.answer)], [before.data.passages.map((p) => p.passage), before.data.questions.map((q) => q.answer)]);
         ok('Reading tests made of the passages of other tests: ' + parts.length + ' Part, ' + fulls.length + ' Full, linked, numbered and locked');
       }
+      { // a finished Part test does not mark the Full test with the same number as completed
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/js/full-tests.js'), 'utf8'); const pick = (n) => { const i = src.indexOf('    function ' + n + '('); return src.slice(i, src.indexOf('\n    }', i) + 6); };
+        const line = src.split('\n').find((l) => l.includes('function norm(')); const f = new Function(line + '\n' + pick('isDone') + '\nreturn function (t, keys) { return isDone(t, keys.map(norm)); };')(); const t68 = { source: 'Pack 7 | Full Test 1', href: '/full-tests/reading/test-68' };
+        assert.equal(f(t68, ['/pessages/test-68.html', 'Bristlecone Pines']), false); assert.equal(f(t68, ['/full-tests/reading/test-68']), true); assert.equal(f(t68, ['/full-tests/reading/test-68.html']), true); assert.equal(f(t68, ['/full-tests/reading/test-681']), false);
+      }
       // every page of the shared engine loads the two files, after reading.css
       const pagesDir = path.join(__dirname, '..');
       for (const f of ['pessages/test-19.html', 'full-tests/reading/test-1.html', 'full-tests/reading/test-2.html', 'full-tests/reading/test-p6-7.html']) {
