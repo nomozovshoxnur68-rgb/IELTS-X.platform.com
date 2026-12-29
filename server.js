@@ -194,7 +194,11 @@ async function supabaseMaterials(type) {
   return heads.filter((h) => full.has(h.id)).map((h) => ({ ...full.get(h.id), ...h }));
 }
 
-const readingLinks = () => require('./reading-src/linked');
+/* tests made of the parts of other tests (data.links): Reading passages and Listening parts, each with its own way to put them together */
+const linkedSet = (type) => (type === 'reading' ? require('./reading-src/linked') : type === 'listening' ? require('./listening-src/linked') : null);
+const isLinked = (m) => { const K = m && linkedSet(m.type); return !!K && K.isLinked(m); };
+const resolveLinks = (m, byId) => linkedSet(m.type).resolve(m, byId);
+const lightTest = (m) => (isLinked(m) ? linkedSet(m.type).light(m) : m);
 const store = {
   async listUsers() { return USE_SUPABASE ? ((await sb('ieltsx_users?select=*&order=createdAt.desc')) || []) : loadDb().users; },
   async findUserByEmail(email) {
@@ -250,19 +254,18 @@ const store = {
   },
   async listMaterials(type) {
     await seedBuiltinTests();   // the built-in Reading Part tests are added once, before the first list
-    const list = await store.listMaterialsRaw(type); const K = readingLinks();
-    if (type && type !== 'reading' || !list.some(K.isLinked)) return list;
-    const byId = new Map(list.map((m) => [m.id, m])); return list.map((m) => (K.isLinked(m) ? K.resolve(m, byId) : m));   // tests made of the passages of other tests
+    const list = await store.listMaterialsRaw(type); if (!list.some(isLinked)) return list;
+    const byId = new Map(list.map((m) => [m.id, m])); return list.map((m) => (isLinked(m) ? resolveLinks(m, byId) : m));
   },
-  /* the rows as they are kept: a linked Reading test without its passages (reading-src/linked.js) */
+  /* the rows as they are kept: a linked test without its passages / questions */
   async listMaterialsRaw(type) {
     if (USE_SUPABASE) return memoGet('mat:' + (type || ''), () => supabaseMaterials(type));
     return loadDb().materials.filter((m) => !type || m.type === type);
   },
   async getMaterial(id) {
     await seedBuiltinTests();
-    const m = (await store.materialsByIds([id]))[0] || null; const K = readingLinks();
-    return K.isLinked(m) ? K.resolve(m, new Map((await store.materialsByIds(m.data.links.map((l) => l.id))).map((x) => [x.id, x]))) : m;
+    const m = (await store.materialsByIds([id]))[0] || null;
+    return isLinked(m) ? resolveLinks(m, new Map((await store.materialsByIds(m.data.links.map((l) => l.id))).map((x) => [x.id, x]))) : m;
   },
   async materialsByIds(ids) {
     if (USE_SUPABASE) { const ok = [...new Set(ids)].filter(isUuid); return ok.length ? (await sb(`ieltsx_materials?select=*&id=in.(${ok.map(eq).join(',')})&limit=${ok.length}`)) || [] : []; }
@@ -1171,6 +1174,7 @@ function cleanMaterialData(type, d) {
      reading-src/part    Reading Part passages written from the PDFs: Published, Free, /pessages/test-N after the tests already there
      reading-src/full.js Full Reading tests (Pack 3, Volume 7, 8, 9, 10): Published, locked, each at its own address /full-tests/reading/test-v7-1
      reading-src/linked.js  Part tests from the passages of the Full tests, and Full tests from Part passages: links, not copies
+     listening-src/linked.js  the same for Listening: a part of a Full test with its piece of the recording, and Full tests from Part sections
      listening-src/part  Listening sections written from the PDFs: Hidden (the audio is added in the panel), /sections/test-N
      listening-src/full.js Full Listening tests (Volume 7, 9): Published, locked, /exam/listening/<id>
      writing-src         Task 1 / Task 2 cards and Full tests: Published, some of them Free
@@ -1197,9 +1201,9 @@ async function planBuiltins(list) {
   for (const [id, plan] of list) if (!rules['mat:' + id]) rules['mat:' + id] = { locked: true, plan };
   await store.setSetting('access-rules', { ...saved, rules, updatedAt: new Date().toISOString() }); rulesCache = { t: 0, v: {} };
 }
-/* before a Reading test is removed or becomes another format: the tests made of its passages get their own copy of them */
-async function settleLinks(id) {
-  const K = readingLinks(); const list = await store.listMaterials('reading');
+/* before a test is removed or becomes another format: the tests made of its passages / parts get their own copy of them */
+async function settleLinks(type, id) {
+  const K = linkedSet(type); if (!K) return; const list = await store.listMaterials(type);
   for (const m of list) if (K.isLinked(m) && m.data.links.some((l) => l.id === id) && m.data.links.every((l) => list.some((x) => x.id === l.id)))
     await store.updateMaterial(m.id, { data: K.unlinked(m.data), updatedAt: new Date().toISOString() });
 }
@@ -1232,23 +1236,23 @@ function seedBuiltinTests() {
       }
       if (added) { console.log('Built-in ' + set.name + ' tests added: ' + added); await audit(null, 'material.builtin', added + ' ' + set.name + ' tests', { keys: todo.map((t) => t.key) }); }
     }
-    const K = readingLinks(); const joined = K.LIST.filter((t) => !keys.has('reading-linked:' + t.key));   // tests made of the passages of the tests above
-    if (joined.length) {
-      const all = await store.listMaterialsRaw('reading'); const byId = new Map(all.map((m) => [m.id, m])); const R = require('./reading-router'); const t0 = Date.now(); const todo = [];
-      for (const t of joined) { const m = K.toMaterial(t, byId, builtinId); if (m) todo.push({ t, m, id: builtinId('reading-linked:' + t.key) }); }
+    for (const [type, no] of [['reading', (t, all) => require('./reading-router').nextNumber(ROOT, t.mode, all)], ['listening', (t, all) => (t.mode === 'full' ? 0 : require('./listening-router').nextNumber(ROOT, all))]]) {   // tests made of the parts of the tests above
+      const K = linkedSet(type), prefix = type + '-linked:'; const joined = K.LIST.filter((t) => !keys.has(prefix + t.key)); if (!joined.length) continue;
+      const all = await store.listMaterialsRaw(type); const byId = new Map(all.map((m) => [m.id, m])); const t0 = Date.now(); const todo = [];
+      for (const t of joined) { const m = K.toMaterial(t, byId, builtinId); if (m) todo.push({ t, m, id: builtinId(prefix + t.key) }); }
       await planBuiltins(todo.filter((x) => !byId.has(x.id)).map((x) => [x.id, x.t.plan]));
       let added = 0; const rows = [];
       for (const [i, { t, m, id }] of todo.entries()) {
-        keys.add('reading-linked:' + t.key); changed = true; if (byId.has(id)) continue;
-        const data = { ...K.stored(cleanMaterialData('reading', m.data)), ...m.fixed }; data.no = R.nextNumber(ROOT, t.mode, all);
+        keys.add(prefix + t.key); changed = true; if (byId.has(id)) continue;
+        const data = { ...K.stored(cleanMaterialData(type, m.data)), ...m.fixed }; data.no = no(t, all);
         const at = new Date(t0 - i * 1000).toISOString();
-        const item = { id, type: 'reading', title: cleanTitle(m.title), pack: materialPack(m.pack), description: '', content: '', premium: true, published: true, data, createdAt: at, updatedAt: at };
+        const item = { id, type, title: cleanTitle(m.title), pack: materialPack(m.pack), description: '', content: '', premium: true, published: true, data, createdAt: at, updatedAt: at };
         all.push(item); rows.push(item);
       }
       for (let i = 0; i < rows.length; i += 8) await Promise.all(rows.slice(i, i + 8).map(async (item) => {   // small rows, a few at a time
         try { await store.insertMaterial(item); added++; } catch (e) { if (!(await store.materialsByIds([item.id])).length) throw e; }   // another server added it a moment ago: fine
       }));
-      if (added) { console.log('Reading tests made of other tests added: ' + added); await audit(null, 'material.builtin', added + ' Reading tests made of other tests', { count: added }); }
+      if (added) { console.log('Tests made of other tests added (' + type + '): ' + added); await audit(null, 'material.builtin', added + ' ' + type + ' tests made of other tests', { count: added }); }
     }
     const G = require('./reading-src/study/grammar'); const topics = G.LIST.filter((t) => !keys.has('grammar:' + t.key));   // the lessons of the Grammar page live in one setting (panels.js)
     if (topics.length) {
@@ -2313,7 +2317,7 @@ async function api(req, res, url) {
       await audit(admin, 'access.set', list.length === 1 ? list[0].key : list.length + ' items', { mode: list.length === 1 ? list[0].mode : 'bulk' });
       return send(res, 200, { ok: true, ...(await adminAccessView()) });
     }
-    if (method === 'GET' && p === '/api/admin/materials') return send(res, 200, { items: (await store.listMaterials(url.searchParams.get('type') || '')).map(readingLinks().light) });   // a linked test without the text, which is in the list already
+    if (method === 'GET' && p === '/api/admin/materials') return send(res, 200, { items: (await store.listMaterials(url.searchParams.get('type') || '')).map(lightTest) });   // a linked test without the text, which is in the list already
     if (method === 'POST' && p === '/api/admin/materials') {
       const b = await readJson(req, 2 * 1024 * 1024); const type = MATERIAL_TYPES.includes(b.type) ? b.type : 'reading';
       const title = cleanTitle(b.title); if (!title) throw new HttpError(400, 'Title is required.');
@@ -2339,13 +2343,13 @@ async function api(req, res, url) {
       if (b.premium !== undefined) { patch.premium = !!b.premium; try { const r0 = { ...(await accessRules(true)) }; if (r0['mat:' + id]) { delete r0['mat:' + id]; await store.setSetting('access-rules', { rules: cleanRules(r0), updatedAt: new Date().toISOString() }); rulesCache = { t: 0, v: {} }; } } catch (e) { /* the flag still applies */ } }
       if (b.published !== undefined) patch.published = !!b.published;
       if (b.data !== undefined) patch.data = await keepReadingNo(cur.type, cleanMaterialData(cur.type, b.data), cur);
-      else if (b.ui !== undefined && (cur.type === 'reading' || cur.type === 'listening')) patch.data = { ...(readingLinks().isLinked(cur) ? readingLinks().stored(cur.data) : cur.data || {}), ui: cleanTestUi(b.ui) };   // only the look (the cards of the Reading lists)
-      if (patch.data && cur.type === 'reading' && materialMode(cur) !== materialMode({ data: patch.data })) await settleLinks(id);
+      else if (b.ui !== undefined && (cur.type === 'reading' || cur.type === 'listening')) patch.data = { ...(isLinked(cur) ? linkedSet(cur.type).stored(cur.data) : cur.data || {}), ui: cleanTestUi(b.ui) };   // only the look (the cards of the Reading lists)
+      if (patch.data && materialMode(cur) !== materialMode({ data: patch.data })) await settleLinks(cur.type, id);
       const item = await store.updateMaterial(id, patch); if (!item) throw new HttpError(404, 'Material not found.');
       await audit(admin, 'material.edit', item.title, b.premium !== undefined ? { premium: patch.premium } : undefined);
       return send(res, 200, { item });
     }
-    if (m && method === 'DELETE') { await settleLinks(decodeURIComponent(m[1])); await store.deleteMaterial(decodeURIComponent(m[1])); await audit(admin, 'material.delete', decodeURIComponent(m[1])); return send(res, 200, { ok: true }); }
+    if (m && method === 'DELETE') { const cur = (await store.materialsByIds([decodeURIComponent(m[1])]))[0]; if (cur) await settleLinks(cur.type, cur.id); await store.deleteMaterial(decodeURIComponent(m[1])); await audit(admin, 'material.delete', decodeURIComponent(m[1])); return send(res, 200, { ok: true }); }
     if (method === 'POST' && p === '/api/admin/upload-url') {            // big files go straight to Supabase Storage (Vercel has no disk)
       const b = await readJson(req); const ext = path.extname(String(b.filename || '')).toLowerCase();
       const kind = AUDIO_EXT.includes(ext) ? 'audio' : IMAGE_EXT.includes(ext) ? 'images' : PDF_EXT.includes(ext) ? 'pdf' : '';
