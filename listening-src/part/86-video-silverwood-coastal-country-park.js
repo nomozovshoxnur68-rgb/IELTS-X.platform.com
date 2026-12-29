@@ -5,8 +5,8 @@ module.exports = {
   section: 2,
   plan: 'ultra',
   cardTypes: ["Map Labelling"],
-  images: [{"url":"/assets/img/listening-part/silverwood-country-park-map.webp","caption":""}],
-  cover: "/assets/img/listening-part/silverwood-country-park-map.webp",
+  images: [{"url":"/assets/img/listening-part/silverwood-country-park-map.svg","caption":""}],
+  cover: "/assets/img/listening-part/silverwood-country-park-map.svg",
   groups: [
     { type: "map", title: "Silverwood Coastal Country Park",
       group: "Label the map below. Write the correct letter, **A–I**, next to Questions 11–15.",

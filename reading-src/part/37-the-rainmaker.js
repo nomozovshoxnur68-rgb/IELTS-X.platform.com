@@ -5,7 +5,7 @@ module.exports = {
   title: 'The Rainmaker',
   passageLabel: 'Passage 3',
   cardTypes: ['Yes No Not Given', 'Diagram Labelling', 'Summary Completion'],
-  cover: '/assets/img/reading-part/the-rainmaker-diagram.png',
+  cover: '/assets/img/reading-part/seawater-greenhouse-diagram.svg',
   passage: `
 A Sometimes ideas just pop up out of the blue. Or in Charlie Paton's case, out of the rain. 'I was in a bus in Morocco traveling through the desert,' he remembers. 'It had been raining and the bus was full of hot, wet people. The windows steamed up and I went to sleep with a towel against the glass. When I woke, the thing was soaking wet. I had to wring it out. And it set me thinking. Why was it so wet?'
 
@@ -43,7 +43,7 @@ H Critics point out that construction costs of around $4 a square foot are quite
           en: 'After talking to Davies he first made his own solar stills; the greenhouse in the Persian Gulf came "a decade on" – not immediately.' }
       ] },
     { type: 'diagram', title: '',
-      diagram: { img: '/assets/img/reading-part/the-rainmaker-diagram.png', alt: 'Cross-section of the seawater greenhouse', iw: 771, ih: 261, pad: [30, 2, 26, 2], labels: [
+      diagram: { img: '/assets/img/reading-part/seawater-greenhouse-diagram.svg', alt: 'Cross-section of the seawater greenhouse', iw: 771, ih: 261, pad: [30, 2, 26, 2], labels: [
         { x: 2, y: 90, w: 24, t: '____', line: [7, 89.5, 8.4, 51.7] },
         { x: 2, y: 4, w: 42, t: 'the cardboard remains ____', line: [9, 14, 17.1, 48.2] },
         { x: 45, y: 4, w: 31, t: '____ gets caught', line: [50, 14, 53.4, 33.5] },

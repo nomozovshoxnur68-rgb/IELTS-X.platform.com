@@ -25,10 +25,12 @@
  *     plan        'max' or 'ultra'
  *   Files 85+ (from the videos of the channel, key "video-…") also have:
  *     images      in a test without a map the picture stands beside the notes; a diagram stands above its questions. cover = the picture of the card
+ *     diagram     a block of its own ({ type: 'diagram', diagram: { img, iw, ih, pad, labels } }), as in reading-src/part/index.js: one item for every ____ of the labels
  *     from        the first question number when it is not the first of the section (15 = Questions 15–20)
  *   audio.json: key -> the address of the recording. A test with a recording is added Visible (Premium), one without it Hidden.
  */
 const AUDIO = require('./audio.json');
+const DG = require('../../assets/js/diagram-core');   // "Label the diagram": the picture with its labels and boxes
 const LIST = [
   require('./01-tinned-food'),
   require('./02-solar-water-purifier'),
@@ -151,6 +153,7 @@ function toMaterial(t) {
   const questions = [];
   (t.groups || []).forEach((g, gi) => { const around = promptsOf(g); (g.items || []).forEach((it, k) => questions.push({
     type: g.type || 'gap', passage: 1, gi, group: g.group || '', blockTitle: g.title || '', title: it.sub || '', prompt: it.q || around[k] || '',
+    diagram: g.type === 'diagram' ? DG.write(g.diagram) : undefined,
     text: g.text, table: g.table ? JSON.stringify({ v: 2, rows: g.table, head: true, rowHead: false }) : undefined,
     options: it.options || g.options || [], answer: it.a || '', explanation: it.en || '', evidence: it.ev || ''
   })); });

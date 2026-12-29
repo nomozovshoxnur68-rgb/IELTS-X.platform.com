@@ -25,7 +25,7 @@ Last year, an experiment was set up in the hope of solving that problem. It used
 `,
   groups: [
     { type: 'diagram', title: '',
-      diagram: { img: '/assets/img/reading-part/elephant-communication-diagram.png', alt: 'An elephant with four labels', iw: 664, ih: 470, pad: [24, 42, 4, 34], labels: [
+      diagram: { img: '/assets/img/reading-part/elephant-communication-diagram.webp', alt: 'An elephant with four labels', iw: 664, ih: 470, pad: [24, 42, 4, 34], labels: [
         { x: 33, y: 3, w: 36, t: '____ bones in inner ear', line: [42, 12, 36.4, 35.4] },
         { x: 76, y: 19, w: 23, t: 'an extremely large ____', line: [75.5, 24, 55.1, 36.4] },
         { x: 76, y: 66, w: 23, t: 'toe and fatty ____', line: [80, 75, 66.9, 90.2] },

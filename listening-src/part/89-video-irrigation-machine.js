@@ -6,8 +6,8 @@ module.exports = {
   from: 26,
   plan: 'max',
   cardTypes: ["Diagram Labelling"],
-  images: [{"url":"/assets/img/listening-part/irrigation-machine.webp","caption":""}],
-  cover: "/assets/img/listening-part/irrigation-machine.webp",
+  images: [{"url":"/assets/img/listening-part/irrigation-machine-diagram.svg","caption":""}],
+  cover: "/assets/img/listening-part/irrigation-machine-diagram.svg",
   groups: [
     { type: "map", title: "Irrigation machine",
       group: "Label the diagram below. Choose the correct letter, **A–H**, next to Questions 26–30.",

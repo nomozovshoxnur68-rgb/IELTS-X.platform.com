@@ -6,8 +6,8 @@ module.exports = {
   from: 15,
   plan: 'ultra',
   cardTypes: ["Map Labelling"],
-  images: [{"url":"/assets/img/listening-part/iwi-island-map.webp","caption":""}],
-  cover: "/assets/img/listening-part/iwi-island-map.webp",
+  images: [{"url":"/assets/img/listening-part/iwi-island-map.svg","caption":""}],
+  cover: "/assets/img/listening-part/iwi-island-map.svg",
   groups: [
     { type: "map", title: "Iwi Island: archaeological sites",
       group: "Label the map below. Write the correct letter, **A–I**, next to Questions 15–20.",

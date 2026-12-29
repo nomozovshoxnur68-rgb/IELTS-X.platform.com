@@ -6,8 +6,8 @@ module.exports = {
   from: 15,
   plan: 'max',
   cardTypes: ["Map Labelling"],
-  images: [{"url":"/assets/img/listening-part/area-to-be-redeveloped-map.webp","caption":""}],
-  cover: "/assets/img/listening-part/area-to-be-redeveloped-map.webp",
+  images: [{"url":"/assets/img/listening-part/area-to-be-redeveloped-map.svg","caption":""}],
+  cover: "/assets/img/listening-part/area-to-be-redeveloped-map.svg",
   groups: [
     { type: "map", title: "Area to be redeveloped",
       group: "Label the map below. Choose the correct letter, **A–I**, next to Questions 15–20.",
