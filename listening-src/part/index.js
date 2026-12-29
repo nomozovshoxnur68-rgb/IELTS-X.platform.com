@@ -23,6 +23,9 @@
  *   Files 63+ (Prediction tests) also have:
  *     transcript  the recording in words, one "Speaker: text" line each;  ev of an item: the words of the transcript that give the answer (" || " between two)
  *     plan        'max' or 'ultra'
+ *   Files 85+ (from the videos of the channel, key "video-…") also have:
+ *     images      in a test without a map the picture stands beside the notes; a diagram stands above its questions. cover = the picture of the card
+ *     from        the first question number when it is not the first of the section (15 = Questions 15–20)
  *   audio.json: key -> the address of the recording. A test with a recording is added Visible (Premium), one without it Hidden.
  */
 const AUDIO = require('./audio.json');
@@ -110,7 +113,32 @@ const LIST = [
   require('./81-prediction-perfect-day-catering-booking-form'),
   require('./82-prediction-working-in-a-summer-camp-in-the-usa'),
   require('./83-prediction-summer-sports-camp-talk-to-job-applicants'),
-  require('./84-prediction-the-story-of-the-lunette-an-ocean-going-canoe')
+  require('./84-prediction-the-story-of-the-lunette-an-ocean-going-canoe'),
+  require('./85-video-four-stroke-engine'),
+  require('./86-video-silverwood-coastal-country-park'),
+  require('./87-video-bakersville-historical-precinct'),
+  require('./88-video-zoo-to-do-clean-up-day'),
+  require('./89-video-irrigation-machine'),
+  require('./90-video-grain-mill-and-water-incubator'),
+  require('./91-video-adventure-land-theme-park'),
+  require('./92-video-iwi-island'),
+  require('./93-video-area-to-be-redeveloped'),
+  require('./94-video-global-travel'),
+  require('./95-video-the-painter-david-cox'),
+  require('./96-video-natural-rubber-production'),
+  require('./97-video-ancient-egyptian-medicine'),
+  require('./98-video-school-building-design'),
+  require('./99-video-white-lipped-grove-snail'),
+  require('./100-video-maori-arts-and-design'),
+  require('./101-video-history-of-musical-instruments'),
+  require('./102-video-crocodile-study'),
+  require('./103-video-dolphin-intelligence'),
+  require('./104-video-history-of-paint'),
+  require('./105-video-early-history-of-salt'),
+  require('./106-video-patagon-people-of-south-america'),
+  require('./107-video-autonomous-underwater-vehicle'),
+  require('./108-video-urban-biodiversity'),
+  require('./109-video-watermelons-in-the-past')
 ];
 
 /* the words around every gap (the question text of a typed block), as syncText() / syncTable() of admin-content.js make it */
@@ -128,9 +156,9 @@ function toMaterial(t) {
   })); });
   const audio = AUDIO[t.key] || '';
   return {
-    type: 'listening', title: t.title, pack: '', description: '', premium: !!audio, published: !!audio,   // Hidden until the audio is added
+    type: 'listening', title: t.title, pack: '', description: '', premium: !!audio, published: !!audio && !t.hidden,   // Hidden until the audio is added (hidden: true = an answer is still to be confirmed)
     data: { mode: 'part', durationMin: 10, instructions: '', images: t.images || [], audioUrl: audio, audioStart: 0, audioEnd: 0, transcript: t.transcript || '',
-      coverUrl: '', sectionLabel: 'Section ' + (t.section || 1), cardTypes: t.cardTypes || [], questions }
+      coverUrl: t.cover || '', from: t.from || 0, sectionLabel: 'Section ' + (t.section || 1), cardTypes: t.cardTypes || [], questions }
   };
 }
 

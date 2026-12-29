@@ -153,12 +153,12 @@ server.listen(0, async () => {
       const LL = require('../listening-src/part').LIST;
       const lall = (await call('GET', '/api/admin/materials?type=listening', { jar: boss })).json.items;
       const ls = lall.filter((m) => m.data.mode === 'part');
-      assert.equal(ls.length, LL.length); assert.ok(ls.every((m) => m.published === !!m.data.audioUrl && m.data.no >= 6 && m.data.mode === 'part'));
+      assert.equal(ls.length, LL.length); assert.ok(ls.every((m) => m.published === (!!m.data.audioUrl && !LL.find((t) => t.title === m.title).hidden) && m.data.no >= 6 && m.data.mode === 'part'));
       assert.deepEqual(ls.map((m) => m.data.no).sort((a, b) => a - b), LL.map((_, i) => 6 + i));
       assert.ok(!(await call('GET', '/api/materials?type=listening')).json.items.some((m) => ls.some((x) => x.id === m.id && !x.data.audioUrl)), 'without a recording: hidden from students');
       for (const m of ls) {   // every section has its own ten numbers, a question text and (files 31+) an answer for each
-        const b = require('../listening-exam').buildBlocks(m); const src = LL.find((t) => t.title === m.title); const from = (src.section - 1) * 10 + 1;
-        assert.equal(b.from, from, m.title); if (LL.indexOf(src) >= 30) { assert.equal(b.to, from + 9, m.title); assert.ok(Object.values(b.answers).every(Boolean), m.title); }
+        const b = require('../listening-exam').buildBlocks(m); const src = LL.find((t) => t.title === m.title); const from = src.from || (src.section - 1) * 10 + 1; const video = /^video-/.test(src.key);   // the videos: some have only 5 or 6 questions of the section
+        assert.equal(b.from, from, m.title); if (LL.indexOf(src) >= 30) { if (video) assert.ok(b.to <= src.section * 10 && b.to - from >= 4, m.title); else assert.equal(b.to, from + 9, m.title); assert.ok(Object.values(b.answers).every(Boolean), m.title); }
         (m.data.images || []).forEach((im) => assert.ok(fs.existsSync(path.join(__dirname, '..', im.url)), im.url));
       }
       const glow = ls.find((m) => m.title === 'Fly Glow Worms');
@@ -505,7 +505,7 @@ server.listen(0, async () => {
         const fps = (c.match(/fps:\s*(\d+)/) || [])[1]; assert.ok(id === 'cosmic' || (fps && Number(fps) <= 30), id + ': at most 30 frames a second');
       }
       for (const d of ['reading-src', 'listening-src', 'speaking-src', 'writing-src', 'news-src']) assert.equal(code('middleware.js').split(d).length, 3, d + ': private on Vercel (the matcher and the check)');
-      assert.ok(/design-src/.test(code('middleware.js')) && /design-src\/\*\*/.test(code('vercel.json')), 'design-src: private on Vercel, but in the function');
+      assert.ok(/design-src/.test(code('middleware.js')) && /(design|\{[^{}]*\bdesign\b[^{}]*\})-src\/\*\*/.test(code('vercel.json')), 'design-src: private on Vercel, but in the function');
       ok('moving designs: one loop, at most 30 fps, asleep when hidden, no backdrop blur, art and animations outside the public file');
     }
     {
@@ -609,7 +609,9 @@ server.listen(0, async () => {
       assert.equal((await call('GET', '/full-tests/reading/pack-5')).headers.get('location'), '/full/reading/pack-5');
       assert.ok(!V.redirects.some((r) => V.redirects.some((q) => q.source === r.destination)), 'no redirect leads to another one (no loops)');
       for (const s of ['/reading/', '/listening/']) assert.equal(V.rewrites.find((r) => r.source === s).destination, '/api'); assert.ok(!fs.existsSync(path.join(SITE, 'listening/index.html')), 'a file there would hide the tests on Vercel');
-      for (const f of ['pessages/test-*.html', 'sections/test-*.html', 'full-tests/listening/test-*.html']) assert.ok(V.functions['api/index.js'].includeFiles.includes(f), f + ' is in the function');
+      const spread = (g) => { const m = g.match(/\{([^{}]*)\}/); return m ? m[1].split(',').flatMap((x) => spread(g.replace(m[0], () => x))) : [g]; };   // {a,b}/c → a/c, b/c (the list is written short: Vercel's limit)
+      const list = V.functions['api/index.js'].includeFiles.slice(1, -1).split(/,(?![^{}]*\})/).flatMap(spread);
+      for (const f of ['pessages/test-*.html', 'sections/test-*.html', 'full-tests/listening/test-*.html']) assert.ok(list.includes(f), f + ' is in the function');
       ok('short addresses: pages, /reading/?id= and /listening/?id= for every test, same access rules, old links lead to the new ones');
     }
 

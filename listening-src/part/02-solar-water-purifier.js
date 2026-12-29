@@ -4,6 +4,8 @@ module.exports = {
   title: 'Solar water purifier (SW40)',
   section: 4,
   cardTypes: ['Sentence Completion', 'Diagram Labelling'],
+  images: [{ url: '/assets/img/listening-part/solar-water-purifier.webp', caption: '' }],
+  cover: '/assets/img/listening-part/solar-water-purifier.webp',
   groups: [
     { type: 'gap', title: 'Solar water purifier (SW40)',
       group: 'Complete the sentences below. Write **NO MORE THAN TWO WORDS AND/OR A NUMBER** for each answer.',

@@ -1102,6 +1102,7 @@ function cleanMaterialData(type, d) {
     // the part of a longer recording this test uses (seconds; 0/0 = the whole file), and the test-N number (set by keepReadingNo)
     out.audioStart = Math.max(0, Math.min(36000, Math.floor(Number(d.audioStart) || 0))); out.audioEnd = Math.max(0, Math.min(36000, Math.floor(Number(d.audioEnd) || 0)));
     out.no = Math.max(0, Math.floor(Number(d.no) || 0));
+    if (out.mode === 'part' && Number(d.from) >= 1 && Number(d.from) <= 40) out.from = Math.floor(Number(d.from));   // the first question number, when it is not the first of the section
     // the card on the Listening practice page: picture, "Section N" tag, question-type chips (empty = taken from the questions)
     out.coverUrl = cleanUrl(d.coverUrl);
     out.sectionLabel = ['Section 1', 'Section 2', 'Section 3', 'Section 4'].includes(d.sectionLabel) ? d.sectionLabel : 'Section 1';
