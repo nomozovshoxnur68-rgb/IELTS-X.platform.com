@@ -57,6 +57,7 @@ function instructionOf(g) {
   return `${g.instr || what} Write **${LIMIT[g.limit]}** for each answer.`;
 }
 /* the words around every gap (the question text of a typed block), as syncText() / syncTable() of admin-content.js make it */
+const TRANSCRIPTS = require('./transcripts.json');   // Volume 7 and 9: the recordings in words, 'Volume 9 8' -> lines
 const wordsAround = (line) => { const p = line.split('____'); return p.slice(1).map((after, k) => (p[k].split(/\s+/).filter(Boolean).slice(-9).join(' ') + ' ____ ' + after.split(/\s+/).filter(Boolean).slice(0, 7).join(' ')).trim()); };
 const promptsOf = (g) => (g.table ? g.table.slice(1).flat().join('\n') : g.text || '').split('\n').flatMap((l) => wordsAround(l.replace(/^\s*##\s*/, '').replace(/^\s*[-–•*]\s*/, '')));
 
@@ -78,7 +79,7 @@ function toMaterial(t) {
   return {
     type: 'listening', title: t.vol.title + t.spec.no, pack: t.vol.pack, description: '', premium: true, published: !!audio,   // Hidden until it has a recording
     data: { mode: 'full', durationMin: 30, instructions: '', images: t.spec.image ? [{ url: t.spec.image, caption: '', passage: t.spec.imagePart || 2 }] : [], audioUrl: audio, audioStart: 0, audioEnd: 0,
-      transcript: t.spec.transcript || '', vocabs: ['', '', '', ''], coverUrl: '', cardTypes: [], questions: questionsOf(t) }
+      transcript: t.spec.transcript || (TRANSCRIPTS[t.vol.pack + ' ' + t.spec.no] || []).join('\n'), vocabs: ['', '', '', ''], coverUrl: '', cardTypes: [], questions: questionsOf(t) }
   };
 }
 

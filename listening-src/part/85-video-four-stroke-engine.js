@@ -5,18 +5,35 @@ module.exports = {
   section: 2,
   plan: 'max',
   cardTypes: ["Diagram Labelling"],
-  images: [{"url":"/assets/img/listening-part/four-stroke-engine.webp","caption":""}],
-  cover: "/assets/img/listening-part/four-stroke-engine.webp",
+  images: [],
+  cover: "/assets/img/listening-part/four-stroke-engine-diagram.svg",
   groups: [
-    { type: "gap", title: "Four-Stroke Internal Combustion Engine Cycle",
+    { type: "diagram", title: "Four-Stroke Internal Combustion Engine Cycle",
+      diagram: { img: "/assets/img/listening-part/four-stroke-engine-diagram.svg", alt: "Drawing of the four strokes of an engine", iw: 1110, ih: 340, pad: [42,2,34,13], labels: [
+        {"x":1.1,"y":5,"w":18,"t":"____","line":[8.6,12,16.3,29.7]},
+        {"x":48.9,"y":42.6,"w":15,"t":"____","line":[48.7,45.8,45.7,45.8]},
+        {"x":48.9,"y":52.5,"w":15,"t":"____","line":[48.7,55.6,43.3,55.6]},
+        {"x":65,"y":4,"w":15,"t":"____","line":[71.6,11,71.6,26.7]},
+        {"x":35.4,"y":82.6,"w":15,"t":"____","line":[41.8,82.2,41.8,72.9]},
+        {"x":84.9,"y":4,"w":14,"t":"____","line":[92.8,11,93.2,29.4]},
+        {"x":11.8,"y":92.4,"w":17,"t":"**A: Intake Stroke**","line":null},
+        {"x":32.5,"y":92.4,"w":21,"t":"**B: Compression Stroke**","line":null},
+        {"x":64.4,"y":92.4,"w":17,"t":"**C: Power Stroke**","line":null},
+        {"x":81.5,"y":92.4,"w":18,"t":"**D: Exhaust Stroke**","line":null},
+        {"x":0.8,"y":39.4,"w":12,"t":"air/fuel\nmixture","line":[8.5,41.8,13.6,35.8]},
+        {"x":26,"y":9.4,"w":11,"t":"cylinder\nhead","line":[27.4,19.4,25.2,32.8]},
+        {"x":26.8,"y":40.1,"w":11,"t":"combustion\nchamber","line":[26.6,43.1,21.6,42.4]},
+        {"x":0.8,"y":53.1,"w":12,"t":"cylinder\nblock","line":[7.5,57.2,15,55.1]},
+        {"x":28.4,"y":55.5,"w":8,"t":"flywheel","line":[30.7,60.5,27.6,68.5]}
+      ] },
       group: "Label the diagram below. Write **NO MORE THAN TWO WORDS** for each answer.",
       items: [
-        { q: "A: Intake Stroke – part 11 on the diagram: ____", a: "intake valve", ev: "this intake valve opens downward to allow the fuel and air to flood into the combustion chamber" },
-        { q: "B: Compression Stroke – part 12 on the diagram: ____", a: "piston", ev: "the correct terminology you need to use in the workshop is the piston" },
-        { q: "B: Compression Stroke – part 13 on the diagram: ____", a: "connecting rod", ev: "this specific vertical linkage is known as the connecting rod" },
-        { q: "C: Power Stroke – part 14 on the diagram: ____", a: "spark plug", ev: "it’s important to identify the spark plug" },
-        { q: "B: Compression Stroke – part 15 on the diagram: ____", a: "crankshaft", ev: "The main component itself is the crankshaft" },
-        { q: "D: Exhaust Stroke – part 16 on the diagram: ____", a: "exhaust valve", ev: "Make sure you can identify this exhaust valve" }
+        { q: "A: Intake Stroke – ____", a: "intake valve", ev: "this intake valve opens downward to allow the fuel and air to flood into the combustion chamber" },
+        { q: "B: Compression Stroke – ____", a: "piston", ev: "the correct terminology you need to use in the workshop is the piston" },
+        { q: "B: Compression Stroke – ____", a: "connecting rod", ev: "this specific vertical linkage is known as the connecting rod" },
+        { q: "C: Power Stroke – ____", a: "spark plug", ev: "it’s important to identify the spark plug" },
+        { q: "B: Compression Stroke – ____", a: "crankshaft", ev: "The main component itself is the crankshaft" },
+        { q: "D: Exhaust Stroke – ____", a: "exhaust valve", ev: "Make sure you can identify this exhaust valve" }
       ] }
   ],
   transcript: [

@@ -5,8 +5,8 @@ module.exports = {
   section: 2,
   plan: 'max',
   cardTypes: ["Map Labelling"],
-  images: [{"url":"/assets/img/listening-part/adventure-land-map.webp","caption":""}],
-  cover: "/assets/img/listening-part/adventure-land-map.webp",
+  images: [{"url":"/assets/img/listening-part/adventure-land-map.svg","caption":""}],
+  cover: "/assets/img/listening-part/adventure-land-map.svg",
   groups: [
     { type: "map", title: "Adventure Land Theme Park",
       group: "Label the map below. Write the correct letter, **A–H**, next to Questions 11–15.",

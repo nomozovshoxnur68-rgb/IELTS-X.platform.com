@@ -5,8 +5,8 @@ module.exports = {
   section: 2,
   plan: 'max',
   cardTypes: ["Map Labelling"],
-  images: [{"url":"/assets/img/listening-part/bakersville-precinct-map.webp","caption":""}],
-  cover: "/assets/img/listening-part/bakersville-precinct-map.webp",
+  images: [{"url":"/assets/img/listening-part/bakersville-precinct-map.svg","caption":""}],
+  cover: "/assets/img/listening-part/bakersville-precinct-map.svg",
   groups: [
     { type: "map", title: "Bakersville Historical Precinct",
       group: "Label the map below. Write the correct letter, **A–I**, next to Questions 11–15.",
