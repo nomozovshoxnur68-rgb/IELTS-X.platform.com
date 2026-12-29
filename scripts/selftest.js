@@ -130,7 +130,7 @@ server.listen(0, async () => {
       const { LIST } = require('../reading-src/part');
       const left = (await call('GET', '/api/admin/materials', { jar: boss })).json.items;
       assert.ok(!left.some((m) => m.id === r.json.item.id), 'the removed test is gone');
-      const bi = left.filter((m) => m.type === 'reading' && m.data.mode === 'part');
+      const bi = left.filter((m) => m.type === 'reading' && m.data.mode === 'part' && !m.data.links);
       // a "choose TWO / THREE" entry is two / three numbered questions: every passage has 13 (Passage 3: 14)
       // … except the papers that have fewer questions in the source PDF itself
       const fewer = { 'Musical Maladies': 10, 'Elephant Communication': 13, 'Quantitative Research in Education': 13, 'Company Innovation': 13, 'The Concept of Childhood in the Western Countries': 13, 'Texting the Television': 13, 'Is Graffiti Art or Crime?': 14,
@@ -319,6 +319,39 @@ server.listen(0, async () => {
         assert.ok((await call('GET', at, { jar: boss })).text.includes('Yangi izoh'));
         r = await call('POST', '/api/admin/materials', { jar: boss, body: { type: 'reading', title: 'Copy', pack: v.pack, published: false, data: d } }); assert.equal(r.json.item.data.slug, undefined);
         await call('DELETE', '/api/admin/materials/' + r.json.item.id, { jar: boss });
+      }
+      // tests made of the passages of other tests (reading-src/linked.js): the same passage in both places, kept once
+      {
+        const K = require('../reading-src/linked'); const list = async () => (await call('GET', '/api/admin/materials?type=reading', { jar: boss })).json.items; const one = async (id) => (await call('GET', '/api/admin/materials/' + id, { jar: boss })).json.item;
+        const rows = () => { const db = JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8')); return db.materials; };
+        const lk = (await list()).filter((m) => m.data.links); const parts = lk.filter((m) => m.data.mode === 'part'), fulls = lk.filter((m) => m.data.mode === 'full');
+        assert.ok(parts.length >= 70 && fulls.length >= 40, parts.length + ' / ' + fulls.length); assert.ok(lk.length <= K.LIST.length && lk.every((m) => m.data.passage === undefined && m.data.passages === undefined), 'the list of the panel stays small');
+        const num = (m) => m.data.questions.reduce((n, q) => n + (q.type === 'mcq-multi' ? String(q.answer).split(/[^A-Z]+/i).filter(Boolean).length : 1), 0);
+        const E = require('../reading-exam');
+        for (const x of lk) {
+          const m = await one(x.id); const b = E.buildData(m); const full = m.data.mode === 'full'; const slot = full ? 1 : Number(m.data.passageLabel.slice(-1));
+          assert.equal(num(m), full ? 40 : slot === 3 ? 14 : 13, m.title); assert.equal(b.total, num(m), m.title);
+          const ids = [1, 2, 3].flatMap((p) => b.SECTIONS[p].flatMap((s) => (JSON.stringify(s).match(/"id":\d+|\{\{\d+\}\}/g) || []).map((z) => Number(z.replace(/\D/g, ''))))); const from = full ? 1 : { 1: 1, 2: 14, 3: 27 }[slot];
+          assert.deepEqual([...new Set(ids)].sort((a, c) => a - c), Array.from({ length: num(m) }, (_, i) => from + i), m.title + ': the question numbers');
+          assert.ok(m.data.questions.every((q) => String(q.answer).trim()) && (full ? m.data.passages.every((p) => p.title && p.passage.length > 1500) : m.data.passage.length > 1500), m.title);
+          for (const q of m.data.questions) { const z = /passage ([1-3])\b/i.exec(q.group || ''); if (z) assert.equal(Number(z[1]), full ? q.passage : slot, m.title + ': ' + q.group); }
+        }
+        const cards = (await call('GET', '/api/materials?type=reading')).json.items; assert.ok(lk.every((m) => { const c = cards.find((x) => x.id === m.id); return c.premium && c.locked && c.questionCount > 0 && c.types.length; }), 'locked, with the question types');
+        const ultra = new Set(K.LIST.filter((t) => t.plan === 'ultra').map((t) => t.key)); assert.ok(ultra.size > 60);
+        const p1 = parts[0]; const srcId = p1.data.links[0].id; const no = p1.data.links[0].p; const src0 = await one(srcId);
+        const open = await call('GET', '/pessages/test-' + p1.data.no, { jar: boss }); assert.equal(open.status, 200); assert.ok(open.text.includes(src0.data.passages[no - 1].title)); assert.equal((await call('GET', '/pessages/test-' + p1.data.no)).status, 302, 'locked for a guest');
+        const f1 = fulls[0]; assert.equal((await call('GET', '/full-tests/reading/test-' + f1.data.no, { jar: boss })).status, 200);
+        // a correction of the source is seen in the test made of it; a new look keeps the link
+        const q0 = src0.data.questions.findIndex((q) => q.passage === no); const d0 = { ...src0.data, questions: src0.data.questions.map((q, i) => (i === q0 ? { ...q, explanation: 'Corrected once' } : q)) };
+        await call('PATCH', '/api/admin/materials/' + srcId, { jar: boss, body: { data: d0 } }); assert.equal((await one(p1.id)).data.questions[0].explanation, 'Corrected once');
+        await call('PATCH', '/api/admin/materials/' + p1.id, { jar: boss, body: { ui: 'modern' } }); let row = rows().find((m) => m.id === p1.id); assert.ok(row.data.links && row.data.ui === 'modern' && !row.data.passage && !row.data.questions, 'only the link is kept');
+        // edited in the panel: its own copy, the source is not touched
+        const own = await one(p1.id); await call('PATCH', '/api/admin/materials/' + p1.id, { jar: boss, body: { data: { ...own.data, questions: own.data.questions.map((q, i) => (i ? q : { ...q, explanation: 'Only here' })) } } });
+        row = rows().find((m) => m.id === p1.id); assert.ok(!row.data.links && row.data.passage.length > 1500 && row.data.no === p1.data.no); assert.equal((await one(srcId)).data.questions[q0].explanation, 'Corrected once');
+        // the source is removed: the test made of it keeps its passage
+        const gone = f1.data.links[1].id; const before = await one(f1.id); await call('DELETE', '/api/admin/materials/' + gone, { jar: boss }); const after = await one(f1.id);
+        assert.ok(!after.data.links && after.published !== false); assert.deepEqual([after.data.passages.map((p) => p.passage), after.data.questions.map((q) => q.answer)], [before.data.passages.map((p) => p.passage), before.data.questions.map((q) => q.answer)]);
+        ok('Reading tests made of the passages of other tests: ' + parts.length + ' Part, ' + fulls.length + ' Full, linked, numbered and locked');
       }
       // every page of the shared engine loads the two files, after reading.css
       const pagesDir = path.join(__dirname, '..');

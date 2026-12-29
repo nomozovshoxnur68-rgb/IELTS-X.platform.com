@@ -49,7 +49,7 @@
     var GROUPS = {
         reading: [
             { title: 'Recent Exams', packs: ['pack-4', 'pack-5', 'pack-6', 'volume-7', 'volume-8', 'volume-9', 'volume-10'] },
-            { title: 'Practice', packs: ['pack-1', 'pack-2', 'pack-3'] }
+            { title: 'Practice', packs: ['pack-1', 'pack-2', 'pack-3', 'pack-7', 'pack-8', 'pack-9', 'pack-10', 'pack-11', 'pack-12', 'pack-13', 'pack-14'] }
         ],
         listening: [
             { title: 'Recent Exams', packs: ['pack-5', 'pack-6', 'volume-7', 'volume-9'] },
@@ -95,6 +95,15 @@
                 { source: 'Full Reading Test 9', tags: ['Matching Information', 'Multiple Choice', 'Summary Completion'], href: '/full-tests/reading/test-2', premium: true, last: true }
             ] },
             { slug: 'volume-10', title: 'Volume 10', tier: 'Tier 3', plan: 'ULTRA', minPlan: 'ultra', premium: true, tests: [ /* Volume 10 Full Tests 1–9 (Ultra plan only) are tests of the admin panel: reading-src/full.js */ ] },
+            /* Pack 7–14: Full tests made of Part practice passages (reading-src/linked.js), tests of the admin panel */
+            { slug: 'pack-7', title: 'Pack 7', tier: 'Tier 1', plan: 'STANDARD', minPlan: 'standard', premium: true, tests: [] },
+            { slug: 'pack-8', title: 'Pack 8', tier: 'Tier 2', plan: 'MAX', minPlan: 'max', premium: true, tests: [] },
+            { slug: 'pack-9', title: 'Pack 9', tier: 'Tier 2', plan: 'MAX', minPlan: 'max', premium: true, tests: [] },
+            { slug: 'pack-10', title: 'Pack 10', tier: 'Tier 2', plan: 'MAX', minPlan: 'max', premium: true, tests: [] },
+            { slug: 'pack-11', title: 'Pack 11', tier: 'Tier 3', plan: 'ULTRA', minPlan: 'ultra', premium: true, tests: [] },
+            { slug: 'pack-12', title: 'Pack 12', tier: 'Tier 3', plan: 'ULTRA', minPlan: 'ultra', premium: true, tests: [] },
+            { slug: 'pack-13', title: 'Pack 13', tier: 'Tier 3', plan: 'ULTRA', minPlan: 'ultra', premium: true, tests: [] },
+            { slug: 'pack-14', title: 'Pack 14', tier: 'Tier 3', plan: 'ULTRA', minPlan: 'ultra', premium: true, tests: [] },
             { slug: 'pack-1', title: 'Pack 1', tier: 'Tier 1', plan: 'MAX', premium: true, tests: [
                 { source: 'Full Reading Test 9', tags: ['Matching Information', 'Multiple Choice', 'Summary Completion'], href: '/full-tests/reading/test-5', premium: true },
                 { source: 'Full Reading Test 11', tags: ['Matching Headings', 'True False Not Given', 'Summary Completion'], href: '/full-tests/reading/test-6', premium: true }

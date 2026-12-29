@@ -433,7 +433,8 @@ async function pageTests(ctx) {
   });
   return out;
 }
-const hasPaper = (m) => m.type === 'reading' && m.published !== false && !NOT_AS_PDF.test(m.pack || '') && ((m.data || {}).questions || []).length > 0;
+/* a test made of the passages of other tests (data.links) has no PDF of its own: the same passages are in the PDFs of those tests */
+const hasPaper = (m) => m.type === 'reading' && m.published !== false && !(m.data || {}).links && !NOT_AS_PDF.test(m.pack || '') && ((m.data || {}).questions || []).length > 0;
 async function list(ctx, user) {
   const level = ctx.userLevel(user), rules = await ctx.accessRules();
   const card = (id, title, r, x) => ({ id, title, type: 'pdf', category: 'reading', badge: x.full ? 'Full test' : x.label, corner: r.locked ? ({ standard: 'Standard', max: 'Max', ultra: 'Ultra' })[r.plan] || 'Premium' : 'Free', coverUrl: x.cover || '', description: 'Passage, questions, answers and explanations', tags: x.tags || [], file: '/api/pdf/reading/' + encodeURIComponent(id),

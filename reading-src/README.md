@@ -7,6 +7,12 @@ The server adds each test of the list in `reading-src/full.js` **once** to Admin
 answers, the vocabulary and the explanations (English + O‘zbekcha) there. Changing a file here later does not change a test
 that was already added. The address (`/full-tests/reading/test-v9-1`) stays the same.
 
+## Tests made of other tests (`linked.js`, `linked-list.js`)
+
+A passage of a Full test is also a Part practice test, and three Part passages are also a Full test (Pack 7 and later). Such a test
+keeps only links to its sources, never a copy: a correction of the source is in both places. Add a line to `linked-list.js` and the
+server adds the test on the next start. Edited in the panel, it becomes a test of its own.
+
 ## Add a new test in 5 steps
 
 1. Copy `reading-src/volume-9/test-1.js` to a new file, e.g. `reading-src/volume-11/test-1.js`.

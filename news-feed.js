@@ -65,7 +65,7 @@ function passageCard(m, rule, locked) {
     text: locked ? '' : short(plainText(lead[1]).replace(/[*_]+/g, '') || plainText(d.passage), 110), plan: rule.locked ? rule.plan || 'standard' : 'free', locked, isNew: isNew(m.createdAt), date: m.createdAt });
 }
 /* a Reading test of one passage, with a text; the Pre-tests have no passage of their own */
-const isPassage = (m) => m.type === 'reading' && m.published !== false && (m.data || {}).mode !== 'full' && String((m.data || {}).passage || '').trim().length > 400;
+const isPassage = (m) => m.type === 'reading' && m.published !== false && !(m.data || {}).links && (m.data || {}).mode !== 'full' && String((m.data || {}).passage || '').trim().length > 400;
 
 /* what was added on each day */
 const TYPES = [['news', 'Passages to read', 'passages to read'], ['reading', 'Reading', 'Reading tests'], ['listening', 'Listening', 'Listening tests'], ['writing', 'Writing', 'Writing tasks'], ['speaking', 'Speaking', 'Speaking topics'], ['article', 'Articles', 'articles'], ['vocab', 'Vocabulary', 'vocabulary collections'], ['pdf', 'PDF materials', 'PDFs']];
