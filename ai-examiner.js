@@ -127,6 +127,9 @@ async function imagePart(ctx, url) {
     }
     if (/^\/(?:full-mock\/assets\/img|assets\/img\/writing)\/[\w.-]+\.(?:jpe?g|png|webp)$/i.test(u)) {   // the full mock and the built-in Writing tests
       const type = 'image/' + (/\.png$/i.test(u) ? 'png' : /\.webp$/i.test(u) ? 'webp' : 'jpeg');
+      // the pictures of the built-in Writing tests are WebP now; a test saved earlier still names the .png / .jpg
+      const now = u.replace(/^(\/assets\/img\/writing\/[\w.-]+)\.(?:jpe?g|png)$/i, '$1.webp');
+      if (now !== u) { const p = await imagePart(ctx, now); if (p) return p; }
       try { const buf = await fs.promises.readFile(path.join(__dirname, u)); return { inline: { mimeType: type, data: buf.toString('base64') } }; } catch (e) { /* on Vercel the pictures are static files */ }
       const site = String(process.env.PUBLIC_URL || '').replace(/\/$/, ''); if (!site) return null;
       const r = await fetch(site + u, { redirect: 'error' }); if (!r.ok) return null;

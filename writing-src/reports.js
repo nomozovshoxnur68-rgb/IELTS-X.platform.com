@@ -2,7 +2,7 @@
 /*
  * Writing tasks that candidates reported from the real exam, with the day and the place, one file per month in ./reports:
  *   T1    the Task 1 tasks: key -> [type, title, question]. Every picture was drawn for IELTSX from the reported numbers
- *         (scripts/writing-figures): /assets/img/writing/r-<key>.png. A month may use the tasks of any other month.
+ *         (scripts/writing-figures): /assets/img/writing/r-<key>.webp. A month may use the tasks of any other month.
  *   R     one row per report: [number, day, place, Task 1 key, Task 2]; an empty Task 2 = the candidate did not remember it;
  *         an empty key = Task 1 was described too vaguely to draw it: only Task 2, and only in Predictions;
  *         a day with "?" at the end = only the month was reported (the day it was posted stands there)
@@ -21,7 +21,7 @@ const MONTHS = [
 ];
 const T1 = Object.assign({}, ...MONTHS.map((m) => m.T1));
 
-const image = (key) => `/assets/img/writing/r-${key}.png`;
+const image = (key) => `/assets/img/writing/r-${key}.webp`;
 /* the chip of a Task 2 card, from the last line of the question */
 const type2 = (q) => (/Discuss both/.test(q) ? 'Discussion' : /agree or disagree/.test(q) ? 'Agree Disagree' : /^(?!.*(What|Why|How)).*outweigh/m.test(q) && !/reasons/.test(q) ? 'Advantages Disadvantages' : /(What|Why|How) /.test(q.split('\n').pop()) ? 'Two Part' : 'Positive Negative');
 /* newest first; the reports of one day keep their order */

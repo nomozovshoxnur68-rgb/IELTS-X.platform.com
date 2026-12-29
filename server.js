@@ -2565,7 +2565,9 @@ async function staticFile(req, res, pathname) {
     const name = path.basename(target).toLowerCase();
     const legacy = { 'filters.js': 'assets/filters.js', 'unlock-cards.js': 'assets/unlock-cards.js', 'unlock-cards.css': 'assets/unlock-cards.css' }[name];
     const alt = legacy ? path.join(ROOT, legacy) : path.join(ROOT, name);
-    if (fs.existsSync(alt) && fs.statSync(alt).isFile() && !isBlocked('/' + path.relative(ROOT, alt).replace(/\\/g, '/'))) file = alt; else return notFound(req, res);
+    const webp = /^\/assets\/img\/(?:writing|articles)\/[\w-]+\.(?:png|jpe?g)$/i.test(target) ? file.replace(/\.\w+$/, '.webp') : '';   // these pictures became WebP: a saved test may still name the old file (on Vercel: rewrites)
+    if (webp && fs.existsSync(webp)) file = webp;
+    else if (fs.existsSync(alt) && fs.statSync(alt).isFile() && !isBlocked('/' + path.relative(ROOT, alt).replace(/\\/g, '/'))) file = alt; else return notFound(req, res);
   }
 
   const tl = target.toLowerCase();

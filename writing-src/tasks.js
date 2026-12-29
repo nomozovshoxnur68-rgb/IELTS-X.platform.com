@@ -2,7 +2,7 @@
 /*
  * 100 more tasks reported from the real exam in April - June 2026, as cards of the Writing Tasks page (Part tests): 50 Task 1 and
  * 50 Task 2 that no Full test of the site has. They are also the Predictions collection "Writing April–June 2026".
- *   T1  [report number, day, key of the picture (/assets/img/writing/r-<key>.png, drawn by scripts/writing-figures), type, title, question]
+ *   T1  [report number, day, key of the picture (/assets/img/writing/r-<key>.webp, drawn by scripts/writing-figures), type, title, question]
  *   T2  [report number, day, title, question]
  *   a day with "?" at the end = only the day it was posted is known
  * There is no model answer: the reports have none. Never change a report number or a key (the server knows the test by it).
@@ -115,7 +115,7 @@ const T2 = [
 
 const { type2 } = require('./reports');
 const row = (no, day, x) => ({ no, date: day.slice(0, 10), dayKnown: !day.endsWith('?'), ...x });
-const TASKS = [...T1.map(([no, day, key, type, title, q]) => row(no, day, { kind: 'task1', key, type, title, q, image: `/assets/img/writing/r-${key}.png` })),
+const TASKS = [...T1.map(([no, day, key, type, title, q]) => row(no, day, { kind: 'task1', key, type, title, q, image: `/assets/img/writing/r-${key}.webp` })),
   ...T2.map(([no, day, title, q]) => row(no, day, { kind: 'task2', key: '', type: type2(q), title, q, image: '' }))]
   .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.no - a.no || (a.kind < b.kind ? -1 : 1)));   // newest first
 TASKS.forEach((t) => { t.pack = 'Real exams, ' + new Date(t.date + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }); });
