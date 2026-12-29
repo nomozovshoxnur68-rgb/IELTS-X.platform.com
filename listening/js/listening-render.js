@@ -124,6 +124,12 @@
   function diagramBlock(h, b) {
     return head(b, b.from, b.to, rich(b.instruction), b.title) + '<div class="note-flow ix-dg-flow">' + String(b.html || '').replace(/\{\{\s*(\d+)\s*\}\}/g, function (_, id) { return h.gapInput(+id); }) + '</div>';
   }
+  /* the picture of a test without a map: beside the notes, or (a diagram to label) in full width between the heading and the questions */
+  function withPics(b, html) {
+    if (!(b.pics || []).length) return html;
+    var pics = '<div class="ix-pics' + (b.wide ? ' wide' : '') + '">' + b.pics.map(function (im) { return '<img src="' + esc(im.url) + '" alt="' + esc(im.caption || b.title || 'Picture') + '">'; }).join('') + '</div>';
+    return html.replace(/(<div class="note-flow|<div class="ix-ltable-wrap|<div class="q-card|$)/, function (m) { return pics + m; }) + '<div class="ix-pics-end"></div>';
+  }
   var BUILD = { diagram: diagramBlock, gap: gapBlock, table: tableBlock, text: textBlock, textbox: textBoxBlock, mcq: mcqBlock, multi: multiBlock, matching: matchBlock, map: mapBlock, box: boxBlock };
 
   window.IXListeningRender = function (data, part) {
@@ -133,7 +139,7 @@
       (data.blocks || []).forEach(function (b, i) {
         b.first = i === 0; b.paged = !!data.paged;
         if (data.paged && b.part !== open) { html += (open ? '</div>' : '') + '<div class="ix-part" data-ix-part="' + b.part + '">'; open = b.part; b.first = true; }
-        var f = BUILD[b.kind]; html += f ? f(h, b) : '';
+        var f = BUILD[b.kind]; html += f ? withPics(b, f(h, b)) : '';
       });
       if (open) html += '</div>';
       return '<div class="section-block" id="listening-part-' + part + '">' + html + '</div>';

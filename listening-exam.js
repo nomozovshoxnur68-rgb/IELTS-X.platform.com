@@ -111,6 +111,11 @@ function buildBlocks(material) {
     cur.items.push({ id, prompt: q.prompt || '', options: kind === 'mcq' ? opts : undefined, title: kind === 'gap' || kind === 'box' ? String(q.title || '') : undefined })
     cur.to = id
   })
+  // a part without a map: its picture stands above the diagram it belongs to, or beside the first block
+  if (!full && !pre && (d.images || []).length && blocks.length && !blocks.some((b) => b.kind === 'map' || b.kind === 'diagram')) {
+    const dg = blocks.find((b) => /\b(diagram|map|plan)\b/i.test(b.instruction)); const to = dg || blocks[0]
+    to.pics = d.images.map((im) => ({ url: im.url, caption: im.caption || '' })); to.wide = !!dg
+  }
   return { part, from, to: n - 1, blocks, answers, times, explanations }
 }
 

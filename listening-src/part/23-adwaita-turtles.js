@@ -4,6 +4,8 @@ module.exports = {
   title: 'Adwaita Turtles',
   section: 4,
   cardTypes: ['Note Completion'],
+  images: [{ url: '/assets/img/listening-part/adwaita-turtles.webp', caption: '' }],
+  cover: '/assets/img/listening-part/adwaita-turtles.webp',
   groups: [
     { type: 'gap', title: 'Adwaita Turtles',
       group: 'Complete the notes below. Write **ONE WORD ONLY** for each answer.',

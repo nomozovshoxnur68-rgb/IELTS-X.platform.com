@@ -4546,3 +4546,10 @@ body.dark-mode .option.selected{background:#132741}
    its place and size; it is never shown, so the old logo does not flash before assets/js/branding.js runs. */
 svg.hdr-logo, svg.xr-logo { background: url(/icon.png) center / contain no-repeat; }
 svg.hdr-logo > *, svg.xr-logo > * { display: none; }
+
+/* the picture of a test without a map (listening-render.js): beside the notes; a diagram to label in full width */
+.ix-pics{float:right;width:min(300px,38%);margin:4px 0 14px 24px}
+.ix-pics img{display:block;width:100%;height:auto;border-radius:6px;background:#fff}
+.ix-pics.wide{float:none;width:100%;max-width:820px;margin:8px 0 18px}
+.ix-pics-end{clear:both}
+@media (max-width:640px){.ix-pics{float:none;width:100%;max-width:320px;margin:4px auto 14px}.ix-pics.wide{max-width:none}}
