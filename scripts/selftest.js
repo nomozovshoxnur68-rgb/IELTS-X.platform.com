@@ -356,6 +356,8 @@ server.listen(0, async () => {
       { // a finished Part test does not mark the Full test with the same number as completed
         const src = fs.readFileSync(path.join(__dirname, '..', 'assets/js/full-tests.js'), 'utf8'); const pick = (n) => { const i = src.indexOf('    function ' + n + '('); return src.slice(i, src.indexOf('\n    }', i) + 6); };
         const line = src.split('\n').find((l) => l.includes('function norm(')); const f = new Function(line + '\n' + pick('isDone') + '\nreturn function (t, keys) { return isDone(t, keys.map(norm)); };')(); const t68 = { source: 'Pack 7 | Full Test 1', href: '/full-tests/reading/test-68' };
+        const byNo = new Function(pick('inNumberOrder') + '\nreturn inNumberOrder;')(); const T = (s) => ({ material: true, adminTitle: s });
+        assert.deepEqual(byNo(['Pack 2 Full Test 4', 'Other', 'Pack 2 Full Test 10', 'Pack 2 Full Test 1', 'Full test 13'].map(T)).map((x) => x.adminTitle), ['Pack 2 Full Test 1', 'Other', 'Pack 2 Full Test 4', 'Pack 2 Full Test 10', 'Full test 13'], 'a series stands by its number');
         assert.equal(f(t68, ['/pessages/test-68.html', 'Bristlecone Pines']), false); assert.equal(f(t68, ['/full-tests/reading/test-68']), true); assert.equal(f(t68, ['/full-tests/reading/test-68.html']), true); assert.equal(f(t68, ['/full-tests/reading/test-681']), false);
       }
       // the same for Listening (listening-src/linked.js): a part plays its own piece of the recording of the Full test
