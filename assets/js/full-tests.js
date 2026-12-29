@@ -120,6 +120,21 @@
         return packs;
     }
 
+    /* tests of one series ("Pack 2 Listening Full Test 1", "... 4") stand by their number, whenever each was added; the other tests keep their places */
+    function inNumberOrder(tests) {
+        var series = {};
+        tests.forEach(function (t, i) {
+            var m = t.material && /^(.*\D)(\d+)\s*$/.exec(t.adminTitle || ''); if (!m) return;
+            var k = 's:' + m[1].toLowerCase().replace(/[^a-z0-9]+/g, ''); (series[k] = series[k] || []).push({ i: i, n: Number(m[2]), t: t });
+        });
+        var out = tests.slice();
+        Object.keys(series).forEach(function (k) {
+            var at = series[k].map(function (x) { return x.i; });
+            series[k].slice().sort(function (a, b) { return a.n - b.n || a.i - b.i; }).forEach(function (x, j) { out[at[j]] = x.t; });
+        });
+        return out;
+    }
+
     function mergeAdminTests(packs, items) {
         (items || []).forEach(function (m) {
             if (m.mode && m.mode !== 'full') return;   // Part tests (one passage / section / task / part) live on the practice pages; only Full tests belong here
@@ -141,6 +156,7 @@
                 rule: { locked: !!m.premium, plan: A.planOf(m.plan) || 'standard' }, allowed: !m.locked
             });
         });
+        packs.forEach(function (p) { p.tests = inNumberOrder(p.tests); });
         // a catalog test marked "last" stands after the tests of the admin panel
         packs.forEach(function (p) {
             p.tests = p.tests.filter(function (t) { return !t.last; }).concat(p.tests.filter(function (t) { return t.last; }));
