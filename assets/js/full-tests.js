@@ -281,7 +281,9 @@
         return set.filter(Boolean);
     }
     function isDone(t, done) {
-        var keys = [norm(t.source), norm(t.adminTitle), norm((t.href || '').split('/').pop())].filter(function (k) { return k.length > 3; });
+        var last = (t.href || '').split('/').pop();
+        // "test-68" alone is also the name of a Part practice page (/pessages/test-68), so a numbered test is known by its whole address
+        var keys = [norm(t.source), norm(t.adminTitle), norm(/^test-\d+$/.test(last) ? t.href : last)].filter(function (k) { return k.length > 3; });
         // "… Full Test 1" is not found in "… Full Test 10"
         return done.some(function (d) { return keys.some(function (k) { var i = d.indexOf(k); return i !== -1 && !(/\d$/.test(k) && /\d/.test(d.charAt(i + k.length))); }); });
     }
