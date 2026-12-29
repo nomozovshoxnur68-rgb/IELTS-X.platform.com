@@ -152,7 +152,7 @@ server.listen(0, async () => {
       // the built-in Listening sections (listening-src/part): Hidden until an admin adds the audio, numbered after sections/test-5
       const LL = require('../listening-src/part').LIST;
       const lall = (await call('GET', '/api/admin/materials?type=listening', { jar: boss })).json.items;
-      const ls = lall.filter((m) => m.data.mode === 'part');
+      const ls = lall.filter((m) => m.data.mode === 'part' && !m.data.links);
       assert.equal(ls.length, LL.length); assert.ok(ls.every((m) => m.published === (!!m.data.audioUrl && !LL.find((t) => t.title === m.title).hidden) && m.data.no >= 6 && m.data.mode === 'part'));
       assert.deepEqual(ls.map((m) => m.data.no).sort((a, b) => a - b), LL.map((_, i) => 6 + i));
       assert.ok(!(await call('GET', '/api/materials?type=listening')).json.items.some((m) => ls.some((x) => x.id === m.id && !x.data.audioUrl)), 'without a recording: hidden from students');
@@ -168,7 +168,7 @@ server.listen(0, async () => {
       assert.equal((await call('GET', '/listening-src/part/01-tinned-food.js')).status, 404, 'listening sources are not downloadable');
       ok('built-in Listening sections: added once as Hidden, numbered after sections/test-5, Section 4 = Q31–40');
       // the built-in Full Listening tests (listening-src/full.js): 40 questions in four parts, an answer to every question
-      const LF = require('../listening-src/full'); const lfull = lall.filter((m) => m.data.mode === 'full'); assert.equal(lfull.length, LF.LIST.length);
+      const LF = require('../listening-src/full'); const lfull = lall.filter((m) => m.data.mode === 'full' && !m.data.links); assert.equal(lfull.length, LF.LIST.length);
       for (const m of lfull) {
         const { cfg } = require('../listening-exam').buildConfig(m); assert.ok(['Volume 7', 'Volume 9', 'Pack 1', 'Pack 2'].includes(m.pack)); assert.equal(m.published, !!m.data.audioUrl);
         assert.deepEqual(cfg.parts.map((p) => [p.from, p.to]), [[1, 10], [11, 20], [21, 30], [31, 40]], m.title);
@@ -357,6 +357,27 @@ server.listen(0, async () => {
         const src = fs.readFileSync(path.join(__dirname, '..', 'assets/js/full-tests.js'), 'utf8'); const pick = (n) => { const i = src.indexOf('    function ' + n + '('); return src.slice(i, src.indexOf('\n    }', i) + 6); };
         const line = src.split('\n').find((l) => l.includes('function norm(')); const f = new Function(line + '\n' + pick('isDone') + '\nreturn function (t, keys) { return isDone(t, keys.map(norm)); };')(); const t68 = { source: 'Pack 7 | Full Test 1', href: '/full-tests/reading/test-68' };
         assert.equal(f(t68, ['/pessages/test-68.html', 'Bristlecone Pines']), false); assert.equal(f(t68, ['/full-tests/reading/test-68']), true); assert.equal(f(t68, ['/full-tests/reading/test-68.html']), true); assert.equal(f(t68, ['/full-tests/reading/test-681']), false);
+      }
+      // the same for Listening (listening-src/linked.js): a part plays its own piece of the recording of the Full test
+      {
+        const K = require('../listening-src/linked'), X = require('../listening-exam'); const one = async (id) => (await call('GET', '/api/admin/materials/' + id, { jar: boss })).json.item;
+        const lk = (await call('GET', '/api/admin/materials?type=listening', { jar: boss })).json.items.filter((m) => m.data.links); const parts = lk.filter((m) => m.data.mode === 'part');
+        assert.ok(parts.length >= 70 && parts.length === new Set(parts.map((m) => m.data.no)).size, String(parts.length)); assert.equal(new Set(K.LIST.map((t) => t.key)).size, K.LIST.length);
+        for (const t of K.LIST.filter((x) => x.mode === 'part')) assert.ok(t.title && t.start >= 0 && (t.end ? t.end - t.start > 240 && t.end - t.start < 600 : t.from[0][1] === 4), t.key);
+        for (const f of K.LIST.filter((x) => x.mode === 'full')) assert.ok(/^https:\/\/.+\.mp3$/.test(f.audio) && f.at.length === 4 && f.at[0] === 0 && f.at.every((s, i) => !i || s - f.at[i - 1] > 150), f.title);
+        for (const x of lk) {
+          const m = await one(x.id), d = m.data, full = d.mode === 'full'; const b = X.buildBlocks(m); const p = full ? 1 : d.links[0].p; const src = await one(d.links[0].id);
+          assert.deepEqual([b.from, b.to], full ? [1, 40] : [(p - 1) * 10 + 1, p * 10], m.title); assert.ok(Object.keys(b.answers).length === (full ? 40 : 10) && Object.values(b.answers).every(Boolean), m.title);
+          if (!full) { assert.equal(d.audioUrl, src.data.audioUrl); assert.deepEqual(d.questions.map((q) => q.answer), src.data.questions.filter((q) => q.passage === p).map((q) => q.answer)); if (d.questions.some((q) => q.type === 'map')) assert.ok(d.images.length, m.title + ': the map'); }
+          if (!full && src.data.transcript) assert.ok(d.transcript.length > 800 && d.transcript.length < src.data.transcript.length * 0.6, m.title + ': its part of the transcript');
+        }
+        const cards = (await call('GET', '/api/materials?type=listening')).json.items; assert.ok(lk.every((m) => { const c = cards.find((x) => x.id === m.id); return c.premium && c.locked && c.hasAudio && c.types.length; }));
+        const a = parts.find((m) => m.data.links[0].p === 2); const pg = await call('GET', '/sections/test-' + a.data.no, { jar: boss }); assert.equal(pg.status, 200); assert.ok(pg.text.includes('"audioStart":' + a.data.audioStart) && pg.text.includes('"audioEnd":' + a.data.audioEnd));
+        assert.equal((await call('GET', '/sections/test-' + a.data.no)).status, 302);
+        const row = () => JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8')).materials.find((m) => m.id === a.id).data; assert.ok(row().links && !row().questions && row().audioUrl === undefined);
+        await call('PATCH', '/api/admin/materials/' + a.id, { jar: boss, body: { ui: 'modern' } }); assert.ok(row().links && row().ui === 'modern' && !row().questions);
+        const was = await one(a.id); await call('DELETE', '/api/admin/materials/' + a.data.links[0].id, { jar: boss }); assert.ok(!row().links && row().audioUrl === was.data.audioUrl && row().questions.length === was.data.questions.length && row().audioStart === was.data.audioStart, 'its own copy when the Full test is removed');
+        ok('Listening tests made of the parts of other tests: ' + parts.length + ' Part, ' + (lk.length - parts.length) + ' Full');
       }
       // every page of the shared engine loads the two files, after reading.css
       const pagesDir = path.join(__dirname, '..');
