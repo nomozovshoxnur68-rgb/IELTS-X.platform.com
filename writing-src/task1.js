@@ -2,7 +2,7 @@
 /*
  * Task 1 of the built-in Writing tests: real charts and diagrams with a free licence. The questions and the model answers
  * were written for IELTSX from the numbers of each picture.
- *   key     also the name of the picture: /assets/img/writing/<key>.png
+ *   key     also the name of the picture: /assets/img/writing/<key>.webp
  *   q       the sentence that introduces the picture (the "Summarise the information …" line is added in index.js)
  *   source  where the picture comes from, with its licence. Our World in Data prints its source on every chart (keep it);
  *           `credit` is shown under the question when the licence asks for a name and the picture does not show it

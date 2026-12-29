@@ -14,7 +14,7 @@ const TASK1 = require('./task1'), TASK2 = require('./task2'), { MONTHS } = requi
 const PACK = 'Writing Pack 1';
 const FREE_PARTS = 5, FREE_FULL = 1;   // the first 5 cards of each task and the first Full test are open to everybody; the others need the Standard plan
 
-const task1 = (t) => ({ kind: 'task1', title: 'Task 1', minWords: 150, minutes: 20, imageUrl: `/assets/img/writing/${t.key}.png`, sample: t.sample,
+const task1 = (t) => ({ kind: 'task1', title: 'Task 1', minWords: 150, minutes: 20, imageUrl: `/assets/img/writing/${t.key}.webp`, sample: t.sample,
   prompt: t.q + '\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.' + (t.credit ? '\n' + t.credit : '') });
 const task2 = (t) => ({ kind: 'task2', title: 'Task 2', minWords: 250, minutes: 40, imageUrl: '', sample: t.sample,
   prompt: t.q + '\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.' });

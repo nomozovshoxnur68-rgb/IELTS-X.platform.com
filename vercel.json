@@ -633,6 +633,10 @@
   ],
   "rewrites": [
     {
+      "source": "/assets/img/:d(writing|articles)/:f([A-Za-z0-9_-]+).:e(png|jpg|jpeg)",
+      "destination": "/assets/img/:d/:f.webp"
+    },
+    {
       "source": "/reading",
       "destination": "/api"
     },

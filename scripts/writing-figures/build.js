@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Draws the Writing Task 1 pictures of figures.js into assets/img/writing/r-<key>.png with the installed Chrome (no packages).
+ * Draws the Writing Task 1 pictures of figures.js into assets/img/writing/r-<key>.webp with the installed Chrome (no packages).
  *   node scripts/writing-figures/build.js            every picture
  *   node scripts/writing-figures/build.js key key …  only these
  * CHROME=<path> when Chrome is somewhere else.
@@ -24,8 +24,8 @@ const only = process.argv.slice(2), keys = Object.keys(FIG).filter((k) => !only.
     await run(`document.open();document.write(${JSON.stringify(PAGE)});document.close()`);
     for (const k of keys) {
       const [w, h] = await run(`document.getElementById('fig').innerHTML=${JSON.stringify(FIG[k])};document.fonts.ready.then(()=>{const r=document.getElementById('fig').getBoundingClientRect();return [Math.ceil(r.width),Math.ceil(r.height)]})`);
-      const { data } = await cdp('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: w, height: h, scale: 1 }, captureBeyondViewport: true });
-      fs.writeFileSync(path.join(OUT, 'r-' + k + '.png'), Buffer.from(data, 'base64'));
+      const { data } = await cdp('Page.captureScreenshot', { format: 'webp', quality: 100, clip: { x: 0, y: 0, width: w, height: h, scale: 1 }, captureBeyondViewport: true });
+      fs.writeFileSync(path.join(OUT, 'r-' + k + '.webp'), Buffer.from(data, 'base64'));
     }
     console.log(keys.length + ' pictures drawn');
   } finally { await Promise.race([cdp('Browser.close').catch(() => {}), new Promise((r) => setTimeout(r, 3000))]); ws.close(); setTimeout(() => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* Chrome still holds it */ } process.exit(process.exitCode || 0); }, 1500); }
