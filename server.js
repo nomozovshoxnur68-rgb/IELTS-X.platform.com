@@ -194,6 +194,7 @@ async function supabaseMaterials(type) {
   return heads.filter((h) => full.has(h.id)).map((h) => ({ ...full.get(h.id), ...h }));
 }
 
+const readingLinks = () => require('./reading-src/linked');
 const store = {
   async listUsers() { return USE_SUPABASE ? ((await sb('ieltsx_users?select=*&order=createdAt.desc')) || []) : loadDb().users; },
   async findUserByEmail(email) {
@@ -249,16 +250,23 @@ const store = {
   },
   async listMaterials(type) {
     await seedBuiltinTests();   // the built-in Reading Part tests are added once, before the first list
-    return store.listMaterialsRaw(type);
+    const list = await store.listMaterialsRaw(type); const K = readingLinks();
+    if (type && type !== 'reading' || !list.some(K.isLinked)) return list;
+    const byId = new Map(list.map((m) => [m.id, m])); return list.map((m) => (K.isLinked(m) ? K.resolve(m, byId) : m));   // tests made of the passages of other tests
   },
+  /* the rows as they are kept: a linked Reading test without its passages (reading-src/linked.js) */
   async listMaterialsRaw(type) {
     if (USE_SUPABASE) return memoGet('mat:' + (type || ''), () => supabaseMaterials(type));
     return loadDb().materials.filter((m) => !type || m.type === type);
   },
   async getMaterial(id) {
     await seedBuiltinTests();
-    if (USE_SUPABASE) { if (!isUuid(id)) return null; return ((await sb(`ieltsx_materials?select=*&id=eq.${eq(id)}&limit=1`)) || [])[0] || null; }
-    return loadDb().materials.find((m) => m.id === id) || null;
+    const m = (await store.materialsByIds([id]))[0] || null; const K = readingLinks();
+    return K.isLinked(m) ? K.resolve(m, new Map((await store.materialsByIds(m.data.links.map((l) => l.id))).map((x) => [x.id, x]))) : m;
+  },
+  async materialsByIds(ids) {
+    if (USE_SUPABASE) { const ok = [...new Set(ids)].filter(isUuid); return ok.length ? (await sb(`ieltsx_materials?select=*&id=in.(${ok.map(eq).join(',')})&limit=${ok.length}`)) || [] : []; }
+    return loadDb().materials.filter((m) => ids.includes(m.id));
   },
   async insertMaterial(m) {
     memoClear('mat:');
@@ -1162,6 +1170,7 @@ function cleanMaterialData(type, d) {
 /* Built-in tests are added to the materials ONCE, as ordinary admin tests:
      reading-src/part    Reading Part passages written from the PDFs: Published, Free, /pessages/test-N after the tests already there
      reading-src/full.js Full Reading tests (Pack 3, Volume 7, 8, 9, 10): Published, locked, each at its own address /full-tests/reading/test-v7-1
+     reading-src/linked.js  Part tests from the passages of the Full tests, and Full tests from Part passages: links, not copies
      listening-src/part  Listening sections written from the PDFs: Hidden (the audio is added in the panel), /sections/test-N
      listening-src/full.js Full Listening tests (Volume 7, 9): Published, locked, /exam/listening/<id>
      writing-src         Task 1 / Task 2 cards and Full tests: Published, some of them Free
@@ -1187,6 +1196,12 @@ async function planBuiltins(list) {
   const saved = (await store.getSetting('access-rules', { fresh: true })) || {}; const rules = { ...(saved.rules || {}) };
   for (const [id, plan] of list) if (!rules['mat:' + id]) rules['mat:' + id] = { locked: true, plan };
   await store.setSetting('access-rules', { ...saved, rules, updatedAt: new Date().toISOString() }); rulesCache = { t: 0, v: {} };
+}
+/* before a Reading test is removed or becomes another format: the tests made of its passages get their own copy of them */
+async function settleLinks(id) {
+  const K = readingLinks(); const list = await store.listMaterials('reading');
+  for (const m of list) if (K.isLinked(m) && m.data.links.some((l) => l.id === id) && m.data.links.every((l) => list.some((x) => x.id === l.id)))
+    await store.updateMaterial(m.id, { data: K.unlinked(m.data), updatedAt: new Date().toISOString() });
 }
 function seedBuiltinTests() {
   if (builtinRun) return builtinRun;
@@ -1216,6 +1231,24 @@ function seedBuiltinTests() {
         keys.add(set.prefix + t.key); changed = true;
       }
       if (added) { console.log('Built-in ' + set.name + ' tests added: ' + added); await audit(null, 'material.builtin', added + ' ' + set.name + ' tests', { keys: todo.map((t) => t.key) }); }
+    }
+    const K = readingLinks(); const joined = K.LIST.filter((t) => !keys.has('reading-linked:' + t.key));   // tests made of the passages of the tests above
+    if (joined.length) {
+      const all = await store.listMaterialsRaw('reading'); const byId = new Map(all.map((m) => [m.id, m])); const R = require('./reading-router'); const t0 = Date.now(); const todo = [];
+      for (const t of joined) { const m = K.toMaterial(t, byId, builtinId); if (m) todo.push({ t, m, id: builtinId('reading-linked:' + t.key) }); }
+      await planBuiltins(todo.filter((x) => !byId.has(x.id)).map((x) => [x.id, x.t.plan]));
+      let added = 0; const rows = [];
+      for (const [i, { t, m, id }] of todo.entries()) {
+        keys.add('reading-linked:' + t.key); changed = true; if (byId.has(id)) continue;
+        const data = { ...K.stored(cleanMaterialData('reading', m.data)), ...m.fixed }; data.no = R.nextNumber(ROOT, t.mode, all);
+        const at = new Date(t0 - i * 1000).toISOString();
+        const item = { id, type: 'reading', title: cleanTitle(m.title), pack: materialPack(m.pack), description: '', content: '', premium: true, published: true, data, createdAt: at, updatedAt: at };
+        all.push(item); rows.push(item);
+      }
+      for (let i = 0; i < rows.length; i += 8) await Promise.all(rows.slice(i, i + 8).map(async (item) => {   // small rows, a few at a time
+        try { await store.insertMaterial(item); added++; } catch (e) { if (!(await store.materialsByIds([item.id])).length) throw e; }   // another server added it a moment ago: fine
+      }));
+      if (added) { console.log('Reading tests made of other tests added: ' + added); await audit(null, 'material.builtin', added + ' Reading tests made of other tests', { count: added }); }
     }
     const G = require('./reading-src/study/grammar'); const topics = G.LIST.filter((t) => !keys.has('grammar:' + t.key));   // the lessons of the Grammar page live in one setting (panels.js)
     if (topics.length) {
@@ -2280,7 +2313,7 @@ async function api(req, res, url) {
       await audit(admin, 'access.set', list.length === 1 ? list[0].key : list.length + ' items', { mode: list.length === 1 ? list[0].mode : 'bulk' });
       return send(res, 200, { ok: true, ...(await adminAccessView()) });
     }
-    if (method === 'GET' && p === '/api/admin/materials') return send(res, 200, { items: await store.listMaterials(url.searchParams.get('type') || '') });
+    if (method === 'GET' && p === '/api/admin/materials') return send(res, 200, { items: (await store.listMaterials(url.searchParams.get('type') || '')).map(readingLinks().light) });   // a linked test without the text, which is in the list already
     if (method === 'POST' && p === '/api/admin/materials') {
       const b = await readJson(req, 2 * 1024 * 1024); const type = MATERIAL_TYPES.includes(b.type) ? b.type : 'reading';
       const title = cleanTitle(b.title); if (!title) throw new HttpError(400, 'Title is required.');
@@ -2306,12 +2339,13 @@ async function api(req, res, url) {
       if (b.premium !== undefined) { patch.premium = !!b.premium; try { const r0 = { ...(await accessRules(true)) }; if (r0['mat:' + id]) { delete r0['mat:' + id]; await store.setSetting('access-rules', { rules: cleanRules(r0), updatedAt: new Date().toISOString() }); rulesCache = { t: 0, v: {} }; } } catch (e) { /* the flag still applies */ } }
       if (b.published !== undefined) patch.published = !!b.published;
       if (b.data !== undefined) patch.data = await keepReadingNo(cur.type, cleanMaterialData(cur.type, b.data), cur);
-      else if (b.ui !== undefined && (cur.type === 'reading' || cur.type === 'listening')) patch.data = { ...(cur.data || {}), ui: cleanTestUi(b.ui) };   // only the look (the cards of the Reading lists)
+      else if (b.ui !== undefined && (cur.type === 'reading' || cur.type === 'listening')) patch.data = { ...(readingLinks().isLinked(cur) ? readingLinks().stored(cur.data) : cur.data || {}), ui: cleanTestUi(b.ui) };   // only the look (the cards of the Reading lists)
+      if (patch.data && cur.type === 'reading' && materialMode(cur) !== materialMode({ data: patch.data })) await settleLinks(id);
       const item = await store.updateMaterial(id, patch); if (!item) throw new HttpError(404, 'Material not found.');
       await audit(admin, 'material.edit', item.title, b.premium !== undefined ? { premium: patch.premium } : undefined);
       return send(res, 200, { item });
     }
-    if (m && method === 'DELETE') { await store.deleteMaterial(decodeURIComponent(m[1])); await audit(admin, 'material.delete', decodeURIComponent(m[1])); return send(res, 200, { ok: true }); }
+    if (m && method === 'DELETE') { await settleLinks(decodeURIComponent(m[1])); await store.deleteMaterial(decodeURIComponent(m[1])); await audit(admin, 'material.delete', decodeURIComponent(m[1])); return send(res, 200, { ok: true }); }
     if (method === 'POST' && p === '/api/admin/upload-url') {            // big files go straight to Supabase Storage (Vercel has no disk)
       const b = await readJson(req); const ext = path.extname(String(b.filename || '')).toLowerCase();
       const kind = AUDIO_EXT.includes(ext) ? 'audio' : IMAGE_EXT.includes(ext) ? 'images' : PDF_EXT.includes(ext) ? 'pdf' : '';
