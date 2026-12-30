@@ -913,6 +913,17 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
     return new Array((n || 6) + 1).join(one);
   }
   function clearSkeletons(root) { (root || document).querySelectorAll('[data-ix-skel]').forEach(function (el) { el.remove(); }); }
+  /* the names of packs in a list: packs of a month by their date, the newest first; then "Pack 1, 2 … 10" by the number */
+  var MONTH_NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  function packOrder(a, b) {
+    var when = function (s) {
+      var y = /\b(20\d\d)\b/.exec(s), m = -1; if (!y) return 0;
+      MONTH_NAMES.forEach(function (n, i) { if (new RegExp('\\b' + n + '\\b', 'i').test(s)) m = Math.max(m, i); });
+      return m < 0 ? 0 : Number(y[1]) * 12 + m;
+    };
+    return (when(b) - when(a)) || String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
+  }
+  window.IELTSX.packOrder = packOrder;
   window.IELTSX.cachedJson = cachedJson;
   window.IELTSX.skeletonCards = skeletonCards;
   window.IELTSX.clearSkeletons = clearSkeletons;
@@ -1157,7 +1168,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
 
         // ---------- DROPDOWNS ----------
         function buildDropdowns(cardData) {
-            const packs = Array.from(new Set(cardData.map(c => c.pack).filter(Boolean))).sort();
+            const packs = Array.from(new Set(cardData.map(c => c.pack).filter(Boolean))).sort(IELTSX.packOrder);
             filterBar = IELTSX.createFilterBar({
                 specs: IELTSX.filterSpecs('listening', packs),
                 getSearch: () => searchQuery,
@@ -1244,7 +1255,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
             initSidebarAndAvatar();
         }
 
-        /* Listening sections made in the admin panel become cards at the START of this same grid (newest first):
+        /* Listening sections made in the admin panel become cards at the START of this same grid (in the order of the server: new, Ultra, Max, Standard, Free):
            same card, same filters, same pagination. Card-access.js reads window.IELTSX_ADMIN_CARDS for the lock. */
         var inited = false;
         function addAdminCards() {
@@ -1267,7 +1278,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
         function applyAdminCards(d) {
             var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
                     var items = d.items || [];
-                    window.IELTSX_ADMIN_CARDS = items.map(function (m) { return { href: m.href || ('/test?id=' + encodeURIComponent(m.id)), title: m.title, locked: !!m.locked, premium: !!m.premium, plan: m.plan || 'standard' }; });
+                    window.IELTSX_ADMIN_CARDS = items.map(function (m) { return { href: m.href || ('/test?id=' + encodeURIComponent(m.id)), title: m.title, locked: !!m.locked, premium: !!m.premium, plan: m.plan || 'standard', isNew: !!m.isNew }; });
                     var grid = document.getElementById('card-grid'); if (!grid) return;
                     IELTSX.clearSkeletons(grid);
                     grid.querySelectorAll('[data-ix-admin]').forEach(function (el) { el.remove(); });
@@ -1609,7 +1620,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
                     if (c.pack) values.add(c.pack);
                 }
             });
-            return Array.from(values).sort();
+            return Array.from(values).sort(key === 'pack' ? IELTSX.packOrder : undefined);
         }
 
         // ---------- FILTER LOGIC ----------
@@ -1819,7 +1830,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
         function applyAdminCards(d) {
                     for (var k = cardData.length - 1; k >= 0; k--) if (cardData[k].admin) cardData.splice(k, 1);
                     var items = (d.items || []).filter(function (m) { return m.mode !== 'full'; });
-                    window.IELTSX_ADMIN_CARDS = items.map(function (m) { return { href: m.href || ('/test?id=' + encodeURIComponent(m.id)), title: m.title, locked: !!m.locked, premium: !!m.premium, plan: m.plan || 'standard' }; });
+                    window.IELTSX_ADMIN_CARDS = items.map(function (m) { return { href: m.href || ('/test?id=' + encodeURIComponent(m.id)), title: m.title, locked: !!m.locked, premium: !!m.premium, plan: m.plan || 'standard', isNew: !!m.isNew }; });
                     var made = [];
                     // text typed in the admin panel goes into the card HTML: escape it
                     var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -1833,7 +1844,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
                         c.typeKeys = (c.types || []).reduce(function (a, t) { return a.concat(IELTSX.canonicalQuestionTypes(t, 'reading')); }, []);
                         made.push(c);
                     });
-                    Array.prototype.unshift.apply(cardData, made);   // newest first
+                    Array.prototype.unshift.apply(cardData, made);   // in the order of the server
         }
         window.IELTSX_ADMIN_CARDS_READY = addAdminCards();
         function start() { var go = function () { inited = true; init(); }; window.IELTSX_ADMIN_CARDS_READY.then(go, go); }
@@ -1953,7 +1964,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
         // ─── Filters (the Pack list comes from the tests) ───
         function makeFilters() {
             if (filterBar) return;
-            const packs = Array.from(new Set(topicsData.map(function (x) { return x.packRaw; }).filter(Boolean))).sort();
+            const packs = Array.from(new Set(topicsData.map(function (x) { return x.packRaw; }).filter(Boolean))).sort(IELTSX.packOrder);
             filterBar = IELTSX.createFilterBar({
                 specs: IELTSX.filterSpecs('speaking', packs),
                 badges: null,
@@ -1971,7 +1982,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
                     speakingLoading = false;
                     var items = d.items || [];
                     var hrefOf = function (m) { return m.href || ('/test?id=' + encodeURIComponent(m.id)); };
-                    window.IELTSX_ADMIN_CARDS = items.map(function (m) { return { href: hrefOf(m), title: m.title, locked: !!m.locked, premium: !!m.premium, plan: m.plan || 'standard' }; });
+                    window.IELTSX_ADMIN_CARDS = items.map(function (m) { return { href: hrefOf(m), title: m.title, locked: !!m.locked, premium: !!m.premium, plan: m.plan || 'standard', isNew: !!m.isNew }; });
                     // text typed in the admin panel goes into the card HTML: escape it
                     var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
                     topicsData.length = 0;
@@ -2120,7 +2131,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
         // ─── Filters (the Pack list comes from the tests) ───
         function makeFilters() {
             if (filterBar) return;
-            const packs = Array.from(new Set(writingData.map(function (x) { return x.packRaw || x.pack; }).filter(Boolean))).sort();
+            const packs = Array.from(new Set(writingData.map(function (x) { return x.packRaw || x.pack; }).filter(Boolean))).sort(IELTSX.packOrder);
             filterBar = IELTSX.createFilterBar({
                 specs: IELTSX.filterSpecs('writing', packs),
                 badges: null,
@@ -2133,7 +2144,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
         // (the sidebar toggle of every page is assets/js/mobile-nav.js)
 
         // ─── Init ───
-        /* Writing tasks made in the admin panel become cards at the START of the grid (newest first). */
+        /* Writing tasks made in the admin panel become cards at the START of the grid (in the order of the server). */
         // grey placeholder cards until the list is here (a list seen a moment ago is drawn at once: IELTSX.cachedJson)
         var writingLoading = true;
         window.IELTSX_ADMIN_CARDS_READY = new Promise(function (resolve) {
@@ -2143,7 +2154,7 @@ window.IELTSX_SHOW_BUILTIN_CARDS = false;
                     var items = d.items || [];
                     // writing sets open in the IELTS writing exam screen (/writing/?id=…)
                     var hrefOf = function (m) { return m.href || ('/writing/?id=' + encodeURIComponent(m.id)); };
-                    window.IELTSX_ADMIN_CARDS = items.map(function (m) { return { href: hrefOf(m), title: m.title, locked: !!m.locked, premium: !!m.premium, plan: m.plan || 'standard' }; });
+                    window.IELTSX_ADMIN_CARDS = items.map(function (m) { return { href: hrefOf(m), title: m.title, locked: !!m.locked, premium: !!m.premium, plan: m.plan || 'standard', isNew: !!m.isNew }; });
                     // text typed in the admin panel goes into the card HTML: escape it
                     var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
                     var made = items.map(function (m, n) {

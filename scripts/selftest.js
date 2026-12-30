@@ -2650,16 +2650,38 @@ server.listen(0, async () => {
     assert.ok(limited); ok('login brute force is rate limited');
 
 
-    {   // Part practice: Free, then 30 Standard, then Max and Ultra in halves, listed in rising order; set once
+    {   // Part practice: 30 Standard, then Max and Ultra in halves, set once; listed as new, then Ultra, Max, Standard, Free
       const seen = JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8')).settings['part-plans']; const saved = seen && (seen.value || seen);
       assert.ok(saved && saved.count && saved.before, 'the plans of Part practice are set once and the old rules are kept');
       for (const [type, c] of Object.entries(saved.count)) {
         assert.ok((c.standard || 0) <= 30, type + ': at most 30 Standard tests');
         if (c.max || c.ultra) { assert.equal(c.standard, 30, type); assert.ok((c.max || 0) - (c.ultra || 0) >= 0 && (c.max || 0) - (c.ultra || 0) <= 1, type + ': Max and Ultra are halves'); }
-        const items = (await call('GET', '/api/materials?type=' + type + '&mode=part')).json.items.map((x) => (x.premium ? { standard: 1, max: 2, ultra: 3 }[x.plan] : 0));
-        assert.deepEqual(items, items.slice().sort((a, b) => a - b), type + ': Free, Standard, Max, Ultra');
+        const list = (await call('GET', '/api/materials?type=' + type + '&mode=part')).json.items; const rank = (x) => (x.premium ? { standard: 2, max: 1, ultra: 0 }[x.plan] : 3);
+        const fresh = list.filter((x) => x.isNew); assert.ok(fresh.length <= 30, type + ': at most 30 new tests'); assert.ok(list.slice(0, fresh.length).every((x) => x.isNew), type + ': the new tests stand first');
+        for (const part of [fresh, list.slice(fresh.length)]) assert.deepEqual(part.map(rank), part.map(rank).sort((a, b) => a - b), type + ': Ultra, Max, Standard, Free');
+        const full = (await call('GET', '/api/materials?type=' + type + '&mode=full')).json.items; assert.ok(full.filter((x) => x.isNew).length <= 10, type + ': at most 10 new Full tests');
       }
-      assert.ok(saved.count.writing.max > 0, 'more than 30 Writing tasks'); ok('Part practice: 30 Standard tests, then Max and Ultra, in rising order');
+      {   // what is new: two weeks, the newest first; a test made of old tests is old, one made of a new test is new
+        const src = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8'); const from = src.indexOf('const NEW_DAYS'); const code = src.slice(from, src.indexOf('\n}', src.indexOf('function newestTests(')) + 2);
+        const newest = new Function('MODE_TYPES', 'materialMode', code + '; return newestTests;')(['reading', 'listening'], (m) => m.data.mode); const now = Date.parse('2026-12-30T12:00:00Z');
+        const T = (id, day, mode, more) => ({ id, type: 'reading', createdAt: day + 'T10:00:00Z', data: { mode, ...((more && more.length) ? { links: more.map((x) => ({ id: x, p: 1 })) } : {}) } });
+        const list = [T('old', '2026-11-01', 'part'), T('a', '2026-12-29', 'part'), T('oldFull', '2026-11-02', 'full'), T('newFull', '2026-12-28', 'full'), T('copyOfOld', '2026-12-30', 'part', ['oldFull']), T('copyOfNew', '2026-12-30', 'part', ['newFull']), { ...T('hidden', '2026-12-30', 'part'), published: false }];
+        assert.deepEqual([...newest(list, 'part', now)], ['a', 'copyOfNew']); assert.deepEqual([...newest(list, 'full', now)], ['newFull']);
+        const many = Array.from({ length: 50 }, (x, i) => ({ ...T('m' + i, '2026-12-29', 'part'), createdAt: new Date(now - i * 60000).toISOString() })); assert.deepEqual([...newest(many, 'part', now)], many.slice(0, 30).map((x) => x.id));
+      }
+      {   // the packs of the Full Tests pages: a section for every plan, in it by position, then by number; the pack filter of the practice pages by date and number
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/js/full-tests.js'), 'utf8').replace(/\r\n/g, '\n'); const i = src.indexOf('    function planSections('); const sections = new Function(src.slice(i, src.indexOf('\n    }', i) + 6) + '\nreturn planSections;')();
+        const P = (title, plan, order) => ({ title, order, rule: { locked: plan !== 'free', plan: plan === 'free' ? 'standard' : plan } });
+        const out = sections([{ title: 'Recent Exams', packs: [P('Pack 6', 'ultra'), P('Volume 7', 'max'), P('Volume 10', 'ultra'), P('Volume 9', 'ultra')] }, { title: 'Practice', packs: [P('Pack 1', 'standard'), P('Pack 11', 'ultra'), P('Pack 8', 'max'), P('Cambridge 21', 'standard'), P('Pack 3', 'standard', 1), P('Pack 0', 'free')] }]);
+        assert.deepEqual(out.map((g) => [g.title, g.packs.map((p) => p.title)]), [['Ultra', ['Pack 6', 'Pack 11', 'Volume 9', 'Volume 10']], ['Max', ['Pack 8', 'Volume 7']], ['Standard', ['Pack 3', 'Pack 1', 'Cambridge 21']], ['Free', ['Pack 0']]]);
+        const app = fs.readFileSync(path.join(__dirname, '..', 'assets/js/app.js'), 'utf8').replace(/\r\n/g, '\n'); const k = app.indexOf('  var MONTH_NAMES'); const order = new Function(app.slice(k, app.indexOf('\n  }', k) + 4) + '\nreturn packOrder;')();
+        assert.deepEqual(['Pack 10', 'Pack 2', 'Speaking January–April 2026', 'Speaking December 2026', 'Speaking May 2026', 'Pack 1'].sort(order), ['Speaking December 2026', 'Speaking May 2026', 'Speaking January–April 2026', 'Pack 1', 'Pack 2', 'Pack 10']);
+      }
+      {   // Writing and Speaking cards share one page: each is known by its ?id= (the Plan filter gave all of them the plan of the last one)
+        const src = fs.readFileSync(path.join(__dirname, '..', 'assets/js/card-access.js'), 'utf8').replace(/\r\n/g, '\n'); const i = src.indexOf('    var path = function'); const key = new Function(src.slice(i, src.indexOf('\n    };', i) + 7) + '\nreturn path;')();
+        assert.notEqual(key('/writing/?id=a1'), key('/writing/?id=b2')); assert.equal(key('/pessages/test-5.html?x=1'), '/pessages/test-5');
+      }
+      assert.ok(saved.count.writing.max > 0, 'more than 30 Writing tasks'); ok('Part practice: 30 Standard tests, then Max and Ultra; listed new first, then Ultra, Max, Standard, Free; packs by plan and number');
       const page = async (u) => (await call('GET', u)).text;
       for (const u of ['/sections/test-1', '/writing/', '/test']) assert.ok((await page(u)).includes('test-intro.css'), u + ' has the shared entry screen'); ok('Listening, Writing and Speaking share the entry screen of Reading');
     }

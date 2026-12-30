@@ -2233,12 +2233,15 @@
     catch (e) { fail(e); packList = packList || []; packView = packView || { skills: [] }; }
     renderPacks();
   }
-  /* the packs of one skill as the Full Tests page shows them (practice-page cards and Part-only names left out) */
+  /* the packs of one skill as the Full Tests page shows them (practice-page cards and Part-only names left out), in the same order: Ultra, Max, Standard, Free, in each by position, then by number */
   function packsOf(skill) {
     const sk = ((packView && packView.skills) || []).find((x) => x.skill === skill); if (!sk) return [];
     return sk.packs.filter((p) => !p.practice && (p.builtIn || p.adminId || p.tests.some((t) => !t.material || t.mode === 'full')))
       .map((p) => ({ ...p, tests: p.tests.filter((t) => !t.material || t.mode === 'full'), admin: (packList || []).find((x) => x.id === p.adminId) || null }))
-      .map((p, i) => ({ p, k: p.order || 1000 + i })).sort((a, b) => a.k - b.k).map((x) => x.p);
+      .map((p, i) => {
+        const m = /^(pack|volume)\s*(\d+)$/i.exec(String(p.title || '').trim()); const plan = p.rule && p.rule.locked ? { ultra: 0, max: 1 }[p.rule.plan] ?? 2 : 3;
+        return { p, k: plan * 10000 + (p.order || (m ? (/^pack/i.test(m[1]) ? 1000 : 2000) + Math.min(999, Number(m[2])) : 3000 + i)) };
+      }).sort((a, b) => a.k - b.k).map((x) => x.p);
   }
   const ruleText = (r) => (r.locked ? '🔒 ' + (ACCESS.find((x) => x[0] === r.plan) || ['', r.plan])[1].replace('🔒 ', '') : '🔓 Free');
   function packForm(f) {
@@ -2249,8 +2252,8 @@
         <div class="cb-grid"><label class="lbl">Skill<select class="field" id="pk-skill" ${f.slug ? 'disabled' : ''}>${opt(Object.entries(SK_NAME), f.skill)}</select></label><label class="lbl">Pack name *<input class="field" id="pk-title" maxlength="80" value="${esc(f.title)}" placeholder="e.g. Pack 7"></label></div>
         <div class="cb-grid"><label class="lbl">Tier<select class="field" id="pk-tier">${opt([['', 'No tier'], ['Tier 1', 'Tier 1'], ['Tier 2', 'Tier 2'], ['Tier 3', 'Tier 3']], f.tier || '')}</select></label>
           <label class="lbl">Plan label on the card<select class="field" id="pk-plan">${opt([['', 'None'], ['STANDARD', 'Standard'], ['MAX', 'Max'], ['ULTRA', 'Ultra']], (f.plan || '').toUpperCase())}</select></label></div>
-        <div class="cb-grid"><label class="lbl">Section on the page<input class="field" id="pk-group" list="pk-groups" maxlength="60" value="${esc(f.group)}" placeholder="Recent Exams / Practice / a new name"><datalist id="pk-groups">${groups.map((g) => `<option value="${esc(g)}"></option>`).join('')}</datalist></label>
-          <label class="lbl">Position (1 = first, empty = default order)<input class="field" id="pk-order" type="number" min="0" max="999" value="${esc(f.order || '')}"></label></div>
+        <div class="cb-grid"><label class="lbl">Group name on the card (the page is sorted by plan)<input class="field" id="pk-group" list="pk-groups" maxlength="60" value="${esc(f.group)}" placeholder="Recent Exams / Practice / a new name"><datalist id="pk-groups">${groups.map((g) => `<option value="${esc(g)}"></option>`).join('')}</datalist></label>
+          <label class="lbl">Position in its plan (1 = first, empty = by number)<input class="field" id="pk-order" type="number" min="0" max="999" value="${esc(f.order || '')}"></label></div>
         <label class="lbl">Short description (optional)<input class="field" id="pk-desc" maxlength="200" value="${esc(f.description)}" placeholder="Practice tests to improve your skills"></label>
         <div class="cb-checks">${f.builtIn ? '' : `<label><input type="checkbox" id="pk-premium" ${f.premium ? 'checked' : ''}> Locked (paid plan) by default</label>`}<label><input type="checkbox" id="pk-published" ${f.published !== false ? 'checked' : ''}> Visible to students</label></div>
         <div class="btn-row"><button class="btn btn-primary" data-pk="save" type="button">${packEdit && (packEdit.id || packEdit.slug) ? 'Save changes' : 'Create pack'}</button>${packEdit ? '<button class="btn" data-pk="cancel" type="button">Cancel</button>' : ''}</div></div>`;

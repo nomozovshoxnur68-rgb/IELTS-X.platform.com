@@ -1436,6 +1436,15 @@ async function verifyGoogleToken(idToken) {
  */
 const vm = require('vm');
 const PLAN_ORDER = { standard: 1, max: 2, ultra: 3 };
+/* the newest tests of a skill carry a NEW mark and stand first in Part practice: at most this many, for two weeks.
+   A test made of the parts of other tests (data.links) is as old as the newest of them, so a copy of an old test is not called new. */
+const NEW_DAYS = 14, NEW_MAX = { part: 30, full: 10 };
+function newestTests(list, mode, now) {
+  const at = new Map(list.map((m) => [m.id, Date.parse(m.createdAt) || 0]));
+  const made = (m) => { const from = ((m.data && m.data.links) || []).map((l) => at.get(l.id)).filter(Boolean); return from.length ? Math.max(...from) : at.get(m.id); };
+  return new Set(list.filter((m) => m.published !== false && MODE_TYPES.includes(m.type) && materialMode(m) === mode).map((m) => ({ id: m.id, made: made(m), at: at.get(m.id) }))
+    .filter((x) => x.made > (now || Date.now()) - NEW_DAYS * 864e5).sort((a, b) => b.made - a.made || b.at - a.at).slice(0, NEW_MAX[mode]).map((x) => x.id));
+}
 const SKILL_LIST = ['reading', 'listening', 'writing', 'speaking', 'article'];
 const planOf = (v) => { const s = String(v || '').toLowerCase(); return s.includes('ultra') ? 'ultra' : s.includes('max') ? 'max' : (s.includes('standard') ? 'standard' : ''); };
 /* The address of a pack: Latin letters and digits. Cyrillic names (Russian, Uzbek) are written in Latin letters first, and a
@@ -1999,14 +2008,15 @@ async function api(req, res, url) {
     const mode = ['part', 'full'].includes(url.searchParams.get('mode')) ? url.searchParams.get('mode') : '';   // practice pages ask for "part", the Full Tests pages for "full"
     await seedBuiltinTests(); await setPartPlans();
     const u = await currentUser(req); const level = userLevel(u); const rules = await accessRules();
-    const items = (await store.listMaterials(type)).filter((m) => m.published !== false && (!mode || !MODE_TYPES.includes(m.type) || materialMode(m) === mode)).map((m) => {
+    const all = await store.listMaterials(type); const fresh = mode ? newestTests(all, mode) : new Set();
+    const items = all.filter((m) => m.published !== false && (!mode || !MODE_TYPES.includes(m.type) || materialMode(m) === mode)).map((m) => {
       const r = materialRule(m, rules);
-      return { ...publicMaterial(m, false), premium: r.locked, plan: r.plan, locked: !allowsLevel(r, level) };
+      return { ...publicMaterial(m, false), premium: r.locked, plan: r.plan, locked: !allowsLevel(r, level), ...(fresh.has(m.id) ? { isNew: true } : {}) };
     });
     if (type === 'pdf') items.push(...await require('./reading-pdf').list(pdfCtx(), u).catch((e) => { console.error('reading-pdf:', e); return []; }),   // every Reading test as a PDF
       ...await require('./study-pdf').list(pdfCtx(), u).catch((e) => { console.error('study-pdf:', e); return []; }));   // vocabulary, grammar and articles
     items.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));   // newest first
-    if (mode === 'part') { const need = (x) => (x.premium ? PLAN_ORDER[x.plan] || 1 : 0); items.sort((a, b) => need(a) - need(b)); }   // Part practice: Free, Standard, Max, Ultra
+    if (mode === 'part') { const place = (x) => (x.isNew ? 0 : 10) + 3 - (x.premium ? PLAN_ORDER[x.plan] || 1 : 0); items.sort((a, b) => place(a) - place(b)); }   // Part practice: the new tests, then the others; in both Ultra, Max, Standard, Free
     return send(res, 200, { items }, { 'Cache-Control': 'no-store, private' });
   }
   if (p.startsWith('/api/pdf/reading/')) return require('./reading-pdf').route(req, res, p, pdfCtx(), url);   // the PDF of a Reading test, with the plan of the test

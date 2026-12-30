@@ -17,7 +17,11 @@
     var IX = (window.IELTSX = window.IELTSX || {});
     var byHref = {}, byTitle = {};
     var norm = function (s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
-    var path = function (h) { return String(h || '').split(/[?#]/)[0].replace(/\.html$/i, '').replace(/\/+$/, '').toLowerCase(); };
+    // the address of a card; Writing and Speaking tests share one page and differ only in ?id=
+    var path = function (h) {
+        var id = /[?&]id=([^&#]+)/.exec(String(h || ''));
+        return (String(h || '').split(/[?#]/)[0].replace(/\.html$/i, '').replace(/\/+$/, '') + (id ? '?id=' + id[1] : '')).toLowerCase();
+    };
 
     var css = document.createElement('style');
     css.textContent =
@@ -25,13 +29,15 @@
         '.ix-btn.get{background-image:linear-gradient(90deg,#dc2626,#e11d48 55%,#ea580c);box-shadow:0 6px 16px -6px rgba(225,29,72,.55)}' +
         '.ix-btn.get:hover{filter:brightness(.92)}.ix-btn.go{background:#2563eb}.ix-btn.go:hover{background:#1d4ed8}' +
         '.ix-btn svg{width:13px;height:13px}.ix-chip{position:absolute;top:12px;left:12px;z-index:10;padding:2px 10px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid #fde68a;background:#fef3c7;color:#92400e}' +
-        '.ix-chip.free{background:#dcfce7;color:#166534;border-color:#bbf7d0}';
+        '.ix-chip.free{background:#dcfce7;color:#166534;border-color:#bbf7d0}' +
+        '.ix-new{position:absolute;left:12px;bottom:12px;z-index:10;padding:2px 9px;border-radius:6px;font-size:11px;line-height:16px;font-weight:800;letter-spacing:.06em;color:#fff;background:#e11d48;box-shadow:0 2px 8px -2px rgba(0,0,0,.45)}';
     document.head.appendChild(css);
     var CROWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8l4 10h12l4-10-6 4-4-8-4 8z"/></svg>';
 
     function decorateCard(root, info) {
         if (!root || root.getAttribute('data-ix') === info.sig) return;
         root.setAttribute('data-ix', info.sig);
+        if (info.go) root.setAttribute('data-ix-key', path(info.go));   // the button of a locked card leads to the Price page: the card is still known by its test
         var r = info.rule, label = r.locked ? A.label(r.plan).toUpperCase() : 'FREE';
         // badge (top left)
         var old = root.querySelector('.absolute.top-3.left-3');
@@ -40,6 +46,8 @@
         if (old) { old.style.display = 'none'; }
         var media = root.querySelector('.relative') || root;
         media.insertAdjacentHTML('afterbegin', chipHtml);
+        var mark = root.querySelector('.ix-new'); if (mark) mark.remove();
+        if (info.isNew) media.insertAdjacentHTML('beforeend', '<span class="ix-new">NEW</span>');
         // button
         var btn = root.querySelector('[data-ix-btn]') || root.querySelector('a[data-ix-test], a[href^="/pessages"], a[href^="/sections"], [data-get-access], a.inline-flex.bg-primary, a.inline-flex');
         if (!btn) return;
@@ -51,9 +59,9 @@
     }
 
     function infoFor(root) {
-        var a = root.querySelector('a[data-ix-test], a[href^="/pessages"], a[href^="/sections"]');
+        var a = root.querySelector('a[data-ix-test], a[href^="/pessages"], a[href^="/sections"], a[href*="?id="]');
         var h3 = root.querySelector('h3');
-        var c = (a && byHref[path(a.getAttribute('data-ix-test') || a.getAttribute('href'))]) || (h3 && byTitle[norm(h3.textContent)]);
+        var c = byHref[root.getAttribute('data-ix-key')] || (a && byHref[path(a.getAttribute('data-ix-test') || a.getAttribute('href'))]) || (h3 && byTitle[norm(h3.textContent)]);
         return c || null;
     }
     function cardRoots(grid) { return Array.prototype.slice.call(grid.querySelectorAll(':scope > .h-full, :scope > div')); }
@@ -79,7 +87,7 @@
         function adminCards() {
             (window.IELTSX_ADMIN_CARDS || []).forEach(function (c) {
                 var rule = A.rule(null, null, { locked: !!c.premium, plan: A.planOf(c.plan) || 'standard' });
-                var info = { rule: rule, allowed: !c.locked, go: c.href, sig: rule.locked + ':' + rule.plan + ':' + (!c.locked) };
+                var info = { rule: rule, allowed: !c.locked, go: c.href, isNew: !!c.isNew, sig: rule.locked + ':' + rule.plan + ':' + (!c.locked) + ':' + !!c.isNew };
                 byHref[path(c.href)] = info; byTitle[norm(c.title)] = info;
             });
         }
