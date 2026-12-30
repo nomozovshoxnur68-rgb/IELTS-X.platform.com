@@ -25,12 +25,12 @@ Last year, an experiment was set up in the hope of solving that problem. It used
 `,
   groups: [
     { type: 'diagram', title: 'What makes the elephant\'s anatomy ideal for seismic communication?',
-      diagram: { img: '/assets/img/reading-part/elephant-anatomy-diagram.webp', alt: 'An elephant with five labels, their arrows and a bracket', iw: 722, ih: 582, pad: [2, 26, 15, 6], labels: [
-        { x: 1.5, y: 2.6, w: 40, t: 'Large ____ in inner ear', line: null },
-        { x: 80.8, y: 42.8, w: 18.2, t: 'Extremely large ____', line: null },
-        { x: 34, y: 88.4, w: 40, t: 'A ____ beneath toe bones', line: null },
-        { x: 1, y: 20.1, w: 18.5, t: 'Extensive network of\n____ in \nfront of skull', line: null },
-        { x: 71.9, y: 9, w: 29, t: 'Inner ear with similar cochlear structure to that of reptiles', line: null }
+      diagram: { img: '/assets/img/reading-part/elephant-anatomy-diagram.webp', alt: 'An elephant with five labels, their arrows and a bracket', iw: 722, ih: 582, pad: [8, 40.7, 15, 19.2], labels: [
+        { x: 1, y: 2.5, w: 52, t: 'Large ____ in inner ear', line: null },
+        { x: 74.4, y: 44, w: 25.6, t: 'Extremely large\n____', line: null },
+        { x: 30, y: 88.6, w: 58, t: 'A ____ beneath toe bones', line: null },
+        { x: 0.3, y: 21.6, w: 25.5, t: 'Extensive network of \n____ \nin front of skull', line: null },
+        { x: 64, y: 3, w: 35, t: 'Inner ear with similar cochlear structure to that of reptiles', line: null }
       ] },
       group: 'Label the diagram below. Choose NO MORE THAN TWO WORDS from the passage for each answer. Write your answers in boxes 27–30 on your answer sheet.',
       items: [

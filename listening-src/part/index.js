@@ -27,6 +27,7 @@
  *     images      in a test without a map the picture stands beside the notes; a diagram stands above its questions. cover = the picture of the card
  *     diagram     a block of its own ({ type: 'diagram', diagram: { img, iw, ih, pad, labels } }), as in reading-src/part/index.js: one item for every ____ of the labels
  *     from        the first question number when it is not the first of the section (15 = Questions 15–20)
+ *   Files 110+: single sections of the ssss papers whose other sections were on the site already
  *   audio.json: key -> the address of the recording. A test with a recording is added Visible (Premium), one without it Hidden.
  */
 const AUDIO = require('./audio.json');
@@ -140,7 +141,17 @@ const LIST = [
   require('./106-video-patagon-people-of-south-america'),
   require('./107-video-autonomous-underwater-vehicle'),
   require('./108-video-urban-biodiversity'),
-  require('./109-video-watermelons-in-the-past')
+  require('./109-video-watermelons-in-the-past'),
+  require('./110-local-community-survey'),
+  require('./111-healthy-hearing-clinic'),
+  require('./112-wind-farms-and-birds'),
+  require('./113-upper-provence-folk-festival'),
+  require('./114-beekeeping-for-beginners'),
+  require('./115-st-ninians-isle'),
+  require('./116-staging-beowulf'),
+  require('./117-land-diving-in-vanuatu'),
+  require('./118-food-packaging-project'),
+  require('./119-improving-local-hospital-services')
 ];
 
 /* the words around every gap (the question text of a typed block), as syncText() / syncTable() of admin-content.js make it */
