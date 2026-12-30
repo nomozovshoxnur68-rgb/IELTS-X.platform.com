@@ -22,6 +22,7 @@ const VOL7 = { code: 'v7', pack: 'Volume 7', title: 'Volume 7 Listening Full Tes
 const PACK1 = { code: 'p1', pack: 'Pack 1', title: 'Pack 1 Listening Full Test ', audio: require('./pack-1/audio.json') };   // Tests 1–3 of the pack were typed in the panel
 const PACK2 = { code: 'p2', pack: 'Pack 2', title: 'Pack 2 Listening Full Test ', audio: require('./pack-2/audio.json') };   // Tests 4–8 are made of other tests: listening-src/linked-list.js
 const PACK3 = { code: 'p3', pack: 'Pack 3', title: 'Pack 3 Listening Full Test ', audio: require('./pack-3/audio.json') };
+const PACK4 = { code: 'p4', pack: 'Pack 4', title: 'Pack 4 Listening Full Test ', audio: require('./pack-4/audio.json') };
 const VOL9 = { code: 'v9', pack: 'Volume 9', title: 'Volume 9 Listening Full Test ', audio: require('./volume-9/audio.json') };
 /* literal require()s, so Vercel bundles the files with the function */
 const of = (vol, specs) => specs.map((spec) => ({ key: `${vol.code}-${spec.no}`, vol, spec }));
@@ -43,7 +44,11 @@ const LIST = [
   ]),
   ...of(PACK3, [
     require('./pack-3/test-1'), require('./pack-3/test-2'), require('./pack-3/test-3'), require('./pack-3/test-4'),
-    require('./pack-3/test-5'), require('./pack-3/test-6'), require('./pack-3/test-7')
+    require('./pack-3/test-5'), require('./pack-3/test-6'), require('./pack-3/test-7'), require('./pack-3/test-8'),
+    require('./pack-3/test-9'), require('./pack-3/test-10')
+  ]),
+  ...of(PACK4, [
+    require('./pack-4/test-1')
   ])
 ];
 
