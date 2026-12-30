@@ -1,17 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1030" width="960" height="1030" role="img" aria-label="A fish from the side and from the front, with labels 36 to 40">
-<rect width="960" height="1030" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 735" width="840" height="735" role="img" aria-label="A fish from the side and from the front">
+<rect width="840" height="735" fill="#fff"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 1 10 5 0 9z"/></marker></defs>
-<g font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#111">
-<g font-size="26" font-weight="700" text-anchor="middle"><text x="501" y="48">Mobility, stability and combating different</text><text x="505" y="111">Types of drag resistance</text></g>
-<text x="289" y="260">streamlined shape narrowing towards rear: to</text><text x="289" y="286">reduce <tspan font-weight="700">36</tspan> …………… drag</text>
-<text x="797" y="357">ideal tail fin</text><text x="797" y="380">shape for</text><text x="797" y="403">steady</text><text x="797" y="426">movement</text><text x="797" y="449">known as</text><text x="797" y="472">cruising</text>
-<text x="800" y="568">slime-covered</text><text x="800" y="592">scales to</text><text x="800" y="616">minimise</text><text x="800" y="640">surface friction</text>
-<text x="338" y="605">fin controlling <tspan font-weight="700">37</tspan> …………… movement</text>
-<text x="14" y="614">fins controlling</text><text x="14" y="638"><tspan font-weight="700">38</tspan> …………… movement</text>
-<text x="64" y="716">fins which are important for</text><text x="64" y="740"><tspan font-weight="700">39</tspan> …………… of fish</text>
-<text x="481" y="976">Minimal cross-sectional body area: to</text><text x="481" y="1004">decrease <tspan font-weight="700">40</tspan> …………… drag</text>
-</g>
 <g stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(-84 -265)">
 <!-- the fish from the side -->
 <path d="M452 402 459 350C468 372 490 388 524 398" fill="#eee"/><path d="M462 400l2-36M470 400l1-24M479 399l1-15M488 399v-9M498 398v-6"/>
 <path d="M562 402C574 398 586 390 595 379 591 392 591 404 594 414z" fill="#777"/>
@@ -26,6 +17,8 @@
 <path d="M470 470C540 474 620 462 690 448M480 482C540 484 600 474 650 462M500 438C570 440 640 444 690 446" stroke="#999" stroke-width="1.1"/>
 <path d="M606 413l7-7 2 10M622 419l7-7 2 10M638 425l7-7 2 9M654 431l7-6 2 9M670 436l6-5 2 8" fill="#111" stroke-width="1"/>
 <path d="M702 446C722 424 733 402 745 375 737 420 737 470 743 506 732 484 720 465 702 446z" fill="#111"/>
+</g>
+<g transform="translate(43 -279)">
 <!-- the fish from the front -->
 <path d="M572 756 577 704 588 756z" fill="#777"/><path d="M572 890 577 917 582 890z" fill="#777"/>
 <path d="M527 806 501 819 523 827zM627 806 660 804 632 826z" fill="#555"/>
@@ -33,7 +26,8 @@
 <path d="M577 753C602 754 617 770 623 792 610 780 594 774 577 774 560 774 544 780 531 792 537 770 552 754 577 753z" fill="#111"/>
 <ellipse cx="529" cy="793" rx="9" ry="12" fill="#fff"/><ellipse cx="622" cy="793" rx="9" ry="12" fill="#fff"/><ellipse cx="529" cy="794" rx="4.4" ry="6.5" fill="#111"/><ellipse cx="622" cy="794" rx="4.4" ry="6.5" fill="#111"/>
 <path d="M534 844C543 811 560 795 577 795 594 795 611 811 620 844 604 829 591 823 577 823 563 823 550 829 534 844z" fill="#555"/><path d="M550 838C560 829 594 829 604 838M555 847H600" stroke-width="1.6"/>
-<!-- arrows -->
-<g stroke-width="1.8"><path d="M791 384 740 440" marker-end="url(#a)"/><path d="M792 541 598 446" marker-end="url(#a)"/><path d="M483 588 463 456" marker-end="url(#a)"/><path d="M171 604 438 535" marker-end="url(#a)"/><path d="M645 953 624 870" marker-end="url(#a)"/>
-<path d="M10 661C20 671 40 672 70 671L215 670C230 670 238 672 240 680 242 672 250 669 265 669L440 668C455 668 462 666 466 658"/></g>
+</g>
+<!-- arrows, and the bracket under both pairs of fins -->
+<g stroke-width="1.8"><path d="M686 150 660 173" marker-end="url(#a)"/><path d="M686 258 516 183" marker-end="url(#a)"/><path d="M424 316 381 194" marker-end="url(#a)"/><path d="M165 316 356 266" marker-end="url(#a)"/><path d="M695 656 669 590" marker-end="url(#a)"/>
+<path d="M8 392C16 402 34 403 60 403H296C312 403 320 406 322 416 324 406 332 403 348 403H584C610 403 628 402 636 392"/></g>
 </g></svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 801 670" width="801" height="670" font-family="Arial, Helvetica, sans-serif">
+<rect width="801" height="670" fill="#fff"/>
+<style>text{fill:#1c1c1c;stroke:none;font-weight:bold;text-anchor:middle}</style>
+<g stroke="#1c1c1c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">
+<path d="M100 22H777V624H244M172 624H24V347H100V22" fill="none"/>
+<rect x="100" y="22" width="134" height="139" fill="#d3ebf3"/>
+<rect x="298" y="22" width="245" height="139" fill="#d3ebf3"/>
+<rect x="664" y="22" width="113" height="139" fill="#d3ebf3"/>
+<rect x="172" y="208" width="126" height="137" fill="#d3ebf3"/>
+<rect x="364" y="208" width="240" height="137" fill="#d3ebf3"/>
+<rect x="664" y="208" width="113" height="69" fill="#d3ebf3"/>
+<rect x="664" y="277" width="113" height="138" fill="#d3ebf3"/>
+<rect x="24" y="347" width="76" height="105" fill="#d3ebf3"/>
+<rect x="24" y="487" width="148" height="137" fill="#d3ebf3"/>
+<rect x="244" y="487" width="64" height="137" fill="#d3ebf3"/>
+<rect x="308" y="487" width="107" height="137" fill="#d3ebf3"/>
+<rect x="415" y="487" width="64" height="137" fill="#d3ebf3"/>
+<rect x="479" y="487" width="99" height="137" fill="#d3ebf3"/>
+<rect x="662" y="487" width="115" height="137" fill="#d3ebf3"/>
+<path d="M172 624l26 -21M244 624l-20 -21" stroke-width="3"/>
+</g>
+<text x="167" y="99.5" font-size="26">F</text>
+<text x="420.5" y="99.5" font-size="22">Nurses’ Desk</text>
+<text x="720.5" y="99.5" font-size="26">H</text>
+<text x="235" y="284.5" font-size="26">E</text>
+<text x="484" y="271.5" font-size="22">Control</text>
+<text x="484" y="297.5" font-size="22">Laboratory</text>
+<text x="720.5" y="250.5" font-size="26">B</text>
+<text x="720.5" y="341" font-size="21">Therapy</text>
+<text x="720.5" y="367" font-size="21">room</text>
+<text x="62" y="407.5" font-size="26">G</text>
+<text x="98" y="563.5" font-size="20">Cloakroom</text>
+<text x="276" y="563.5" font-size="26">D</text>
+<text x="361.5" y="563.5" font-size="20">Closet</text>
+<text x="447" y="563.5" font-size="26">C</text>
+<text x="528.5" y="563.5" font-size="20">Closet</text>
+<text x="719.5" y="563.5" font-size="26">A</text>
+<text x="209" y="654" font-size="20">Main door</text>
+</svg>

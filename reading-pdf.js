@@ -345,7 +345,6 @@ const paperOf = (m) => { const d = buildData(m); return { title: m.title, full: 
 function paperOfPage(html, title) {
   const a = html.indexOf('window.READING_TEST = (function'), b = html.indexOf('</script>', a); if (a < 0 || b < 0) return null;
   const w = {}; vm.runInNewContext(html.slice(a, b), { window: w }, { timeout: 3000 }); const t = JSON.parse(JSON.stringify(w.READING_TEST));
-  Object.values(t.SECTIONS).forEach((l) => l.forEach((s) => { const lb = LABELS[s.image]; if (!lb) return; s.type = 'notes'; s.image = ''; s.instruction = String(s.instruction).replace(/diagram/i, 'labels'); s.items.forEach((it) => { [it.label, it.after] = lb[it.id] || ['', '']; }); }));
   return { title, full: true, passages: t.PASSAGES, sections: t.SECTIONS, expl: t.READING_EXPLANATIONS || {}, cover: '' };
 }
 function explText(e) {
@@ -400,6 +399,8 @@ async function loadPicture(u, ctx) {
   try {
     let m = /^data:image\/(?:jpe?g|png);base64,([\s\S]+)$/.exec(u); if (m) return readImage(Buffer.from(m[1], 'base64'));
     if (u.includes('..')) return null;
+    // a drawing (.svg) or a .webp cannot go into a PDF: its copy "name.pdf.jpg" stands beside it
+    if (/^\/assets\//.test(u)) u = u.replace(/\.(?:svg|webp)(?=$|[?#])/, '.pdf.jpg');
     if (/^\/assets\//.test(u)) return readImage(await fs.promises.readFile(path.join(ctx.root, decodeURIComponent(u.split(/[?#]/)[0]))));
     if (/^\/uploads\//.test(u)) return readImage(await fs.promises.readFile(path.join(ctx.uploads, decodeURIComponent(u.split(/[?#]/)[0]).slice('/uploads'.length))));
     m = /^\/api\/media\/([A-Za-z0-9_-]{8,40})$/.exec(u); if (m) return readImage(await ctx.media(m[1]));
@@ -419,8 +420,6 @@ async function pdfOf(paper, ctx) {
 }
 
 /* ───────────────────────── the list and the download ───────────────────────── */
-/* A picture that carries somebody else's mark is not put into a PDF: its labels are written out instead. */
-const LABELS = { '/assets/img/pack-6/test-1-fish.svg': { 36: ['Streamlined shape narrowing towards the rear: to reduce', 'drag'], 37: ['Fin controlling', 'movement'], 38: ['Fins controlling', 'movement'], 39: ['Fins which are important for', 'of fish'], 40: ['Minimal cross-sectional body area: to decrease', 'drag'] } };
 const PAGE = /^\/full-tests\/reading\/(test-[a-z0-9-]{1,30})$/;
 /* the hand-made Full tests of the packs (full-tests/reading/test-N.html): the same cards as on the Full Tests page */
 async function pageTests(ctx) {
