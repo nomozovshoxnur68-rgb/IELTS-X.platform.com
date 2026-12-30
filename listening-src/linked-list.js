@@ -161,6 +161,22 @@ const PARTS = [
   ['full:p3-6', 2, 448, 848, 'max', 'Hospitality Training Courses'],
   ['full:p3-6', 3, 852, 1286, 'max', 'Battery-Powered Motorbike'],
   ['full:p3-6', 4, 1290, 0, 'max', 'History of the Telescope'],
+  ['full:p3-8', 1, 0, 454, 'max', 'Stamford Properties'],
+  ['full:p3-8', 2, 485, 884, 'max', 'Clifton Furniture'],
+  ['full:p3-8', 3, 915, 1317, 'max', 'Work Placement Advice'],
+  ['full:p3-8', 4, 1347, 0, 'max', 'Naked Mole Rats'],
+  ['full:p3-9', 1, 0, 314, 'max', 'Bicycle Rental'],
+  ['full:p3-9', 2, 374, 714, 'max', 'The Hamilton Car Centre'],
+  ['full:p3-9', 3, 758, 1148, 'max', 'Geography Field Trip'],
+  ['full:p3-9', 4, 1178, 0, 'max', 'Food Technology Diploma'],
+  ['full:p3-10', 1, 0, 316, 'max', 'Renting a Studio in Sydney'],
+  ['full:p3-10', 2, 327, 729, 'max', 'Driving Lessons'],
+  ['full:p3-10', 3, 755, 1165, 'max', 'Mosquito Nets'],
+  ['full:p3-10', 4, 1192, 0, 'max', 'Earth-Sheltered Housing'],
+  ['full:p4-1', 1, 0, 316, 'max', 'A New School'],
+  ['full:p4-1', 2, 378, 807, 'max', 'London Royal Parks'],
+  ['full:p4-1', 3, 838, 1197, 'max', 'Video Project on Student Life'],
+  ['full:p4-1', 4, 1228, 0, 'max', 'Research in Antarctica'],
 ];
 const AUDIO = 'https://crdlbgmrroewgjdrnriu.supabase.co/storage/v1/object/public/ieltsx-media/audio/';
 const FULLS = [
