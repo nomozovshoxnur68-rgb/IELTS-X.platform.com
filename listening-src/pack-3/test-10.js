@@ -22,7 +22,7 @@ module.exports = {
     { p: 2, type: 'box', title: "Driving lessons",
       group: "Complete the flow-charts below. Choose **SIX** answers from the box and move them into the gaps.",
       options: ["A. 12 months’ probation","B. Circuit-based","C. Provisional licence","D. Renewable after one year","E. Revision","F. Road-based","G. Road safety check","H. RTD test","I. Trial test"],
-      text: "## Theory course\nLessons (classroom or online)\n\n↓ ____ (classroom)\n\n↓ ____\n\n↓ Road Traffic Department (RTD) test\n\n↓ ____\n## Practical course\nTraining and assessment (____)\n\n↓ Training and assessment (____)\n\n↓ Trial test\n\n↓ RTD test\n\n↓ Full driving licence (____)",
+      text: "## Theory course\n- Lessons (classroom or online)\n\n↓ ____ (classroom)\n\n↓ ____\n\n↓ Road Traffic Department (RTD) test\n\n↓ ____\n## Practical course\nTraining and assessment (____)\n\n↓ Training and assessment (____)\n\n↓ Trial test\n\n↓ RTD test\n\n↓ Full driving licence (____)",
       a: ["E","I","C","B","F","A"],
       ev: [
         "At the second stage we review what we've covered so far.",

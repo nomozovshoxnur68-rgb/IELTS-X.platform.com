@@ -53,7 +53,7 @@
         ],
         listening: [
             { title: 'Recent Exams', packs: ['pack-5', 'pack-6', 'volume-7', 'volume-9'] },
-            { title: 'Practice', packs: ['pack-1', 'pack-2', 'pack-3'] }
+            { title: 'Practice', packs: ['pack-1', 'pack-2', 'pack-3', 'pack-4'] }
         ],
         writing: [
             { title: 'Recent Exams', packs: ['writing-december-2026', 'writing-november-2026', 'writing-october-2026', 'writing-september-2026', 'writing-august-2026', 'writing-july-2026'] },
@@ -118,7 +118,8 @@
             { slug: 'volume-9', title: 'Volume 9', tier: 'Tier 2', premium: true, tests: [ /* Volume 9 Listening Full Tests 1–8 are tests of the admin panel: listening-src/full.js */ ] },
             { slug: 'pack-1', title: 'Pack 1', tier: 'Tier 1', premium: true, tests: [] },
             { slug: 'pack-2', title: 'Pack 2', tier: 'Tier 1', premium: true, tests: [] },
-            { slug: 'pack-3', title: 'Pack 3', tier: 'Tier 1', premium: true, tests: [] }
+            { slug: 'pack-3', title: 'Pack 3', tier: 'Tier 1', premium: true, tests: [] },
+            { slug: 'pack-4', title: 'Pack 4', tier: 'Tier 1', premium: true, tests: [] }
         ],
         writing: [
             /* the tests of these packs are real tests in the admin panel (built in: writing-src) */
