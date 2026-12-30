@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="How carbon-14 is made in the air and how it decays">
+<defs>
+<radialGradient id="r" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f3a0a0"/><stop offset="1" stop-color="#cf5257"/></radialGradient>
+<radialGradient id="b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8cc3ea"/><stop offset="1" stop-color="#3a83bd"/></radialGradient>
+<radialGradient id="y" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f8e08a"/><stop offset="1" stop-color="#d9a92c"/></radialGradient>
+<marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z" fill="#4a5a7a"/></marker>
+<g id="n" stroke="#33415c" stroke-width="1"><circle cx="-22" cy="-24" r="12" fill="url(#r)"/><circle cx="2" cy="-32" r="12" fill="url(#b)"/><circle cx="25" cy="-22" r="12" fill="url(#r)"/><circle cx="-34" cy="-2" r="12" fill="url(#b)"/><circle cx="35" cy="2" r="12" fill="url(#b)"/><circle cx="-25" cy="22" r="12" fill="url(#r)"/><circle cx="26" cy="24" r="12" fill="url(#r)"/><circle cx="0" cy="33" r="12" fill="url(#b)"/><circle cx="-12" cy="-7" r="12" fill="url(#r)"/><circle cx="12" cy="-6" r="12" fill="url(#b)"/><circle cx="1" cy="12" r="12" fill="url(#r)"/></g>
+</defs>
+<rect width="900" height="400" rx="10" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#1f2a44" text-anchor="middle" font-size="18">
+<text x="450" y="34" font-size="20" font-weight="700">In the upper atmosphere</text>
+<circle cx="130" cy="110" r="13" fill="url(#r)" stroke="#33415c"/><text x="130" y="184">neutron</text><text x="205" y="118" font-size="28">+</text>
+<use xlink:href="#n" href="#n" x="300" y="110"/><text x="300" y="184">nitrogen-14</text>
+<path d="M375 110H505" stroke="#4a5a7a" stroke-width="3" marker-end="url(#m)"/>
+<use xlink:href="#n" href="#n" x="590" y="110"/><text x="590" y="184" font-weight="700">carbon-14</text><text x="683" y="118" font-size="28">+</text>
+<circle cx="760" cy="110" r="13" fill="url(#b)" stroke="#33415c"/><text x="760" y="184">proton</text>
+<path d="M40 208H860" stroke="#d5dbe6" stroke-width="1.5"/>
+<text x="450" y="242" font-size="20" font-weight="700">Radioactive decay</text>
+<use xlink:href="#n" href="#n" x="215" y="308"/><text x="215" y="382" font-weight="700">carbon-14</text>
+<path d="M300 308H455" stroke="#4a5a7a" stroke-width="3" marker-end="url(#m)"/>
+<use xlink:href="#n" href="#n" x="545" y="308"/><text x="545" y="382">nitrogen-14</text><text x="643" y="316" font-size="28">+</text>
+<circle cx="720" cy="308" r="8" fill="url(#y)" stroke="#33415c"/><text x="720" y="382">electron</text>
+</g></svg>

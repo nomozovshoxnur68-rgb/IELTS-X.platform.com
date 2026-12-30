@@ -24,27 +24,28 @@ We now know that elephants can respond to warning calls in the air, but can they
 Last year, an experiment was set up in the hope of solving that problem. It used three different recordings – the 1994 warning call from Mushara, an anti-predator call recorded by scientist Joyce Poole in Kenya and a made-up warble tone. 'The data I've observed to this point implies that the elephants were responding the way I always expected. However, the fascinating finding is that the anti-predator call from Kenya, which is unfamiliar to them, caused them to gather around, tense up and rumble aggressively as well – but they didn't always flee. I didn't expect the results to be that clear-cut.'
 `,
   groups: [
-    { type: 'diagram', title: '',
-      diagram: { img: '/assets/img/reading-part/elephant-communication-diagram.webp', alt: 'An elephant with four labels', iw: 664, ih: 470, pad: [24, 42, 4, 34], labels: [
-        { x: 33, y: 3, w: 36, t: '____ bones in inner ear', line: [42, 12, 36.4, 35.4] },
-        { x: 76, y: 19, w: 23, t: 'an extremely large ____', line: [75.5, 24, 55.1, 36.4] },
-        { x: 76, y: 66, w: 23, t: 'toe and fatty ____', line: [80, 75, 66.9, 90.2] },
-        { x: 1, y: 12, w: 19, t: 'big-sized brain skull with many ____', line: [20, 26, 31.6, 36.4] }
+    { type: 'diagram', title: 'What makes the elephant\'s anatomy ideal for seismic communication?',
+      diagram: { img: '/assets/img/reading-part/elephant-anatomy-diagram.webp', alt: 'An elephant with five labels, their arrows and a bracket', iw: 722, ih: 582, pad: [2, 26, 15, 6], labels: [
+        { x: 1.5, y: 2.6, w: 40, t: 'Large ____ in inner ear', line: null },
+        { x: 80.8, y: 42.8, w: 18.2, t: 'Extremely large ____', line: null },
+        { x: 34, y: 88.4, w: 40, t: 'A ____ beneath toe bones', line: null },
+        { x: 1, y: 20.1, w: 18.5, t: 'Extensive network of\n____ in \nfront of skull', line: null },
+        { x: 71.9, y: 9, w: 29, t: 'Inner ear with similar cochlear structure to that of reptiles', line: null }
       ] },
       group: 'Label the diagram below. Choose NO MORE THAN TWO WORDS from the passage for each answer. Write your answers in boxes 27–30 on your answer sheet.',
       items: [
-        { q: '____ bones in the inner ear', a: 'hammer',
+        { q: 'Large ____ in inner ear', a: 'hammer bone|hammer',
           ev: "The hammer bone in an elephant's inner ear is proportionally huge",
-          en: '"The hammer bone in an elephant\'s inner ear is proportionally huge for a mammal".' },
-        { q: 'an extremely large ____', a: 'body|massive body',
+          en: '"The hammer bone in an elephant\'s inner ear is proportionally huge for a mammal" (huge = large).' },
+        { q: 'Extremely large ____', a: 'body|bodies',
           ev: 'their massive bodies',
           en: '"Their massive bodies ... serve as ideal frames for receiving ground vibrations" (massive = extremely large).' },
-        { q: 'toe and fatty ____', a: 'pad|pads|fatty pad',
+        { q: 'A ____ beneath toe bones', a: 'fatty pad|pad',
           ev: "the elephant's toe bones are set on a fatty pad",
-          en: '"The elephant\'s toe bones are set on a fatty pad".' },
-        { q: 'big-sized brain skull with many ____', a: 'sinus cavities|sinus cavity',
+          en: '"The elephant\'s toe bones are set on a fatty pad" (set on = the pad is beneath them).' },
+        { q: 'Extensive network of ____ in front of skull', a: 'sinus cavities|sinus cavity',
           ev: 'The front of the skull is riddled with sinus cavities',
-          en: 'The elephant "has an enormous brain" and "the front of the skull is riddled with sinus cavities".' }
+          en: '"The front of the skull is riddled with sinus cavities" (riddled with = an extensive network of).' }
       ] },
     { type: 'completion', title: 'How elephants sense vibrations',
       group: 'Complete the summary below. Choose NO MORE THAN THREE WORDS from the passage for each answer. Write your answers in boxes 31–37 on your answer sheet.',

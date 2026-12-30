@@ -202,10 +202,19 @@
             if (practice) practice.packs = practice.packs.concat(rest);
             else groups.push({ title: 'More packs', packs: rest });
         }
-        // a position set in the admin panel (Packs) puts a pack first; the others keep the catalog order
+        // an empty pack that shows the same name as another one (a renamed pack beside the built-in one) is left out
         groups.forEach(function (g) {
-            g.packs = g.packs.map(function (p, i) { return { p: p, k: p.order ? p.order : 1000 + i }; })
-                .sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.p; });
+            g.packs = g.packs.filter(function (p) {
+                return p.tests.length || !packs.some(function (o) { return o !== p && !o.hidden && o.tests.length && slugify(o.title) === slugify(p.title); });
+            });
+        });
+        // a position set in the admin panel (Packs) puts a pack first; then "Pack 1, 2, 3 …", "Volume 7, 8 …" by the number in the name
+        // the visitor sees (a renamed pack too); the others keep the catalog order after them
+        groups.forEach(function (g) {
+            g.packs = g.packs.map(function (p, i) {
+                var m = /^(pack|volume)\s*(\d+)$/i.exec(String(p.title || '').trim());
+                return { p: p, k: p.order ? p.order : m ? (/^pack/i.test(m[1]) ? 1000 : 2000) + Math.min(999, Number(m[2])) : 3000 + i };
+            }).sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.p; });
         });
         return groups.filter(function (g) { return g.packs.length; });
     }
