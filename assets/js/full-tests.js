@@ -153,7 +153,7 @@
                 source: pack.title + ' | ' + (own ? own[1] : m.title),
                 tags: (m.types || []).slice(0, 3), href: m.href || ('/test?id=' + encodeURIComponent(m.id)), premium: !!m.premium, plan: '',
                 adminTitle: m.title, material: true, key: 'mat:' + m.id, tier: pack.tier || '',
-                rule: { locked: !!m.premium, plan: A.planOf(m.plan) || 'standard' }, allowed: !m.locked
+                rule: { locked: !!m.premium, plan: A.planOf(m.plan) || 'standard' }, allowed: !m.locked, isNew: !!m.isNew
             });
         });
         packs.forEach(function (p) { p.tests = inNumberOrder(p.tests); });
@@ -208,15 +208,24 @@
                 return p.tests.length || !packs.some(function (o) { return o !== p && !o.hidden && o.tests.length && slugify(o.title) === slugify(p.title); });
             });
         });
-        // a position set in the admin panel (Packs) puts a pack first; then "Pack 1, 2, 3 …", "Volume 7, 8 …" by the number in the name
-        // the visitor sees (a renamed pack too); the others keep the catalog order after them
+        return groups;
+    }
+
+    /* The page has one section for every subscription, the highest first: Ultra, Max, Standard, Free. A pack stands in the section of the plan
+       on its card. In a section: a position set in the admin panel (Packs), then "Pack 1, 2, 3 …" and "Volume 7, 8 …" by the number in the
+       name the visitor sees (a renamed pack too), then the others in the order of the catalog. The name of its group is written on the card. */
+    function planSections(groups) {
+        var all = [];
         groups.forEach(function (g) {
-            g.packs = g.packs.map(function (p, i) {
+            g.packs.forEach(function (p) {
                 var m = /^(pack|volume)\s*(\d+)$/i.exec(String(p.title || '').trim());
-                return { p: p, k: p.order ? p.order : m ? (/^pack/i.test(m[1]) ? 1000 : 2000) + Math.min(999, Number(m[2])) : 3000 + i };
-            }).sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.p; });
+                p.section = g.title;
+                all.push({ p: p, plan: p.rule && p.rule.locked ? p.rule.plan : 'free', k: p.order ? p.order : m ? (/^pack/i.test(m[1]) ? 1000 : 2000) + Math.min(999, Number(m[2])) : 3000 + all.length });
+            });
         });
-        return groups.filter(function (g) { return g.packs.length; });
+        return [['ultra', 'Ultra'], ['max', 'Max'], ['standard', 'Standard'], ['free', 'Free']].map(function (s) {
+            return { key: s[0], title: s[1], packs: all.filter(function (x) { return x.plan === s[0]; }).sort(function (a, b) { return a.k - b.k; }).map(function (x) { return x.p; }) };
+        }).filter(function (g) { return g.packs.length; });
     }
 
     function loadAdminPacks() {
@@ -259,6 +268,7 @@
     /* ── badges ───────────────────────────────────────────────────────────── */
     function planBadge(plan) { return '<span class="ft-badge ft-badge-plan">' + ICON.crown + esc(plan) + '</span>'; }
     function tierBadge(tier) { return '<span class="ft-badge ft-badge-tier">' + esc(tier) + '</span>'; }
+    function newBadge(on) { return on ? '<span class="ft-badge ft-badge-new">NEW</span>' : ''; }
     function freeBadge() { return '<span class="ft-badge ft-badge-free">Free</span>'; }
     function accessBadge(rule) { return rule && rule.locked ? planBadge(A.label(rule.plan).toUpperCase()) : freeBadge(); }
     function levelBadge(rule, tier) { return (tier ? tierBadge(tier) : '') + accessBadge(rule); }
@@ -269,9 +279,10 @@
     /* ── LIST OF PACKS ────────────────────────────────────────────────────── */
     function packCard(p) {
         var n = p.tests.length;
+        var section = p.section && !/^(free|more packs)$/i.test(p.section) ? ' · ' + p.section : '';
         return '<article class="ft-card ft-pack">' +
-            '<div class="ft-pack-top"><div class="ft-pack-name"><h3>' + esc(p.title) + '</h3><p>' + esc(info.word) + '</p></div>' +
-            accessBadge(p.rule) + '</div>' +
+            '<div class="ft-pack-top"><div class="ft-pack-name"><h3>' + esc(p.title) + '</h3><p>' + esc(info.word + section) + '</p></div>' +
+            '<span class="ft-pack-badges">' + newBadge(p.tests.some(function (t) { return t.isNew; })) + accessBadge(p.rule) + '</span></div>' +
             '<p class="ft-pack-desc">' + esc(p.description) + '</p>' +
             '<div class="ft-pack-foot"><span class="ft-count">' + ICON.list + plural(n, 'test') + '</span>' +
             (p.open ? '<a class="ft-btn ft-btn-outline" href="/full/' + esc(SKILL) + '/' + esc(p.slug) + '">View Tests ' + ICON.right + '</a>'
@@ -280,19 +291,29 @@
     }
 
     function renderList(packs) {
-        var groups = groupPacks(packs);
-        var total = packs.length;
+        var groups = planSections(groupPacks(packs));
+        var total = groups.reduce(function (n, g) { return n + g.packs.length; }, 0);
         setCrumbs([{ label: 'Home', href: '/dashboard' }, { label: info.crumb }]);
         root.innerHTML =
             '<div class="ft-wrap">' +
             '<div class="ft-title"><span class="ft-icon ft-' + info.color + '">' + ICON.skill(24) + '</span>' +
             '<div><h1>' + esc(info.title) + '</h1><p>' + esc(info.subtitle) + '</p></div></div>' +
             '<p class="ft-meta">' + plural(total, 'test pack') + ' available</p>' +
+            (groups.length > 1 ? '<div class="ft-seg ft-plans" role="group" aria-label="Plan"><button type="button" data-plan="" aria-pressed="true">All</button>' + groups.map(function (g) {
+                return '<button type="button" data-plan="' + g.key + '" aria-pressed="false">' + g.title + '<small>' + g.packs.length + '</small></button>';
+            }).join('') + '</div>' : '') +
             (groups.length ? groups.map(function (g) {
-                return '<section class="ft-group"><div class="ft-group-head"><h2>' + esc(g.title) + '</h2><span>' + plural(g.packs.length, 'pack') + '</span></div>' +
+                return '<section class="ft-group" data-plan-section="' + g.key + '"><div class="ft-group-head"><h2>' + (g.key === 'free' ? '' : ICON.crown) + esc(g.title) + '</h2><span>' + plural(g.packs.length, 'pack') + '</span></div>' +
                     '<div class="ft-grid">' + g.packs.map(packCard).join('') + '</div></section>';
             }).join('') : '<div class="ft-empty"><p class="ft-empty-title">No packs yet.</p><p>New ' + esc(info.word.toLowerCase()) + ' tests will appear here soon.</p></div>') +
             '</div>';
+        // the buttons over the list: only the packs of one subscription
+        root.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-plan]'); if (!b) return;
+            var plan = b.getAttribute('data-plan');
+            root.querySelectorAll('[data-plan]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+            root.querySelectorAll('[data-plan-section]').forEach(function (s) { s.hidden = !!plan && s.getAttribute('data-plan-section') !== plan; });
+        });
     }
 
     /* ── ONE PACK ─────────────────────────────────────────────────────────── */
@@ -320,7 +341,7 @@
         var more = tags.length > maxTags ? '<span class="ft-tag ft-tag-more">+' + (tags.length - maxTags) + ' more</span>' : '';
         var title = 'Test ' + (i + 1);
         var source = (info.sourcePrefix || '') + (t.source || '');
-        var badge = levelBadge(t.rule, t.tier);
+        var badge = newBadge(t.isNew) + levelBadge(t.rule, t.tier);
         var finished = t.done ? '<span class="ft-badge ft-badge-done">' + ICON.check + 'Completed</span>' : '';
         var start = t.allowed
             ? '<a class="ft-btn ft-btn-dark ft-start" href="' + esc(t.href || '#') + '">' + ICON.play + (t.done ? 'Retake' : 'Start') + '</a>'
