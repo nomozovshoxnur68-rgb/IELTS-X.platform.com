@@ -420,7 +420,7 @@ async function pdfOf(paper, ctx) {
 
 /* ───────────────────────── the list and the download ───────────────────────── */
 /* A picture that carries somebody else's mark is not put into a PDF: its labels are written out instead. */
-const LABELS = { '/assets/img/pack-6/test-1-fish.png': { 36: ['Streamlined shape narrowing towards the rear: to reduce', 'drag'], 37: ['Fin controlling', 'movement'], 38: ['Fins controlling', 'movement'], 39: ['Fins which are important for', 'of fish'], 40: ['Minimal cross-sectional body area: to decrease', 'drag'] } };
+const LABELS = { '/assets/img/pack-6/test-1-fish.svg': { 36: ['Streamlined shape narrowing towards the rear: to reduce', 'drag'], 37: ['Fin controlling', 'movement'], 38: ['Fins controlling', 'movement'], 39: ['Fins which are important for', 'of fish'], 40: ['Minimal cross-sectional body area: to decrease', 'drag'] } };
 const PAGE = /^\/full-tests\/reading\/(test-[a-z0-9-]{1,30})$/;
 /* the hand-made Full tests of the packs (full-tests/reading/test-N.html): the same cards as on the Full Tests page */
 async function pageTests(ctx) {
