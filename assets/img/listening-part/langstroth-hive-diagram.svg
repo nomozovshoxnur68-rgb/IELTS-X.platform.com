@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 776" width="580" height="776" font-family="Arial, Helvetica, sans-serif">
-<rect width="580" height="776" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" font-family="Arial, Helvetica, sans-serif">
+<rect width="860" height="560" fill="#fff"/>
 <style>text{fill:#1c1c1c;stroke:none;font-weight:bold;text-anchor:middle}</style>
+<g transform="translate(160 0) scale(.95 .72)">
 <g stroke="#1c1c1c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">
 <path d="M70 176Q70 66 260 62Q450 66 450 176V192H70Z" fill="#7fb2dc"/>
 <path d="M116 170Q124 82 260 78Q396 82 404 170Z" fill="#fff"/>
@@ -16,13 +17,14 @@
 <rect x="70" y="636" width="380" height="24" fill="#7fb2dc"/>
 <path d="M84 752Q90 676 260 672Q430 676 450 752Q400 712 260 710Q130 712 84 752Z" fill="#7fb2dc"/>
 </g>
-<text x="280" y="38" font-size="26">A Langstroth Hive</text>
-<text x="520" y="97" font-size="26">A</text>
-<text x="520" y="174" font-size="26">B</text>
-<text x="520" y="241" font-size="26">C</text>
-<text x="520" y="320" font-size="26">D</text>
-<text x="520" y="446" font-size="26">E</text>
-<text x="520" y="557" font-size="26">F</text>
-<text x="520" y="634" font-size="26">G</text>
-<text x="520" y="723" font-size="26">H</text>
+</g>
+<text x="407" y="30" font-size="24">A Langstroth Hive</text>
+<text x="640" y="72" font-size="25">A</text>
+<text x="640" y="128" font-size="25">B</text>
+<text x="640" y="176" font-size="25">C</text>
+<text x="640" y="233" font-size="25">D</text>
+<text x="640" y="324" font-size="25">E</text>
+<text x="640" y="404" font-size="25">F</text>
+<text x="640" y="459" font-size="25">G</text>
+<text x="640" y="523" font-size="25">H</text>
 </svg>

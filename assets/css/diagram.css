@@ -49,3 +49,7 @@ body.dark-mode .ix-dg .gap-input.incorrect,body.theme-sepia .ix-dg .gap-input.in
   .ix-dg-t{flex:1;min-width:0}.ix-dg-t br{display:none}
   .ix-dg .gap-input,.ix-dg .prose-gap .gap-input,.ix-dg .gap-field .gap-input{width:120px;min-width:120px;height:26px}
 }
+/* wide, on the exam page: its own rules give every box a fixed width, too wide for the labels of a picture in half a screen */
+@container ixdg (min-width:460px){
+  html.rui-modern #questions-pane .ix-dg .ix-dg-labels .gap-input{width:clamp(84px,19cqw,120px);min-width:clamp(84px,19cqw,120px)}
+}
