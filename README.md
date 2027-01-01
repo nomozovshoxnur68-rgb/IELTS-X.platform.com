@@ -990,3 +990,18 @@ rules of the new look start with `html.lui-modern`.
   **Reset panel settings** and Sign out. The small script in the `<head>` of `admin.html` applies them before the first paint.
 * **Reading notes**: the sub-headings of the notes (`## Childhood`, `.note-sub`) take the colour of the notes title in every
   theme; in sepia ("Yellow on black") they had the lighter colour of the bullets, and so did the TRUE / FALSE / NOT GIVEN key.
+
+## Listening recordings in UzCloud (January 2027)
+
+`file-store.js` (server) + `admin-files.js` (`/admin#files`): the recordings of the Listening tests can play from a private
+UzCloud S3 bucket. Off until `S3_BUCKET`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` are set and an admin switches it on
+(steps in `VERCEL_SETUP.md`).
+
+* The address saved in a test never changes: it stays the address in Supabase Storage, and `audio/<name>` of it is the name of
+  the copy. `fileStore.audio(ctx, url)` decides on every page what the page plays: `{ src, spare }`.
+* `src` is a signed link that ends after 6 to 12 hours and stays the same for 6, so the browser can keep the recording. It is
+  made only after the access check of the page. `spare` is the original: the browser takes it by itself if UzCloud gives nothing.
+* Copying goes in rounds of under a minute (Vercel's limit), three files at a time. Every copy is read back and its SHA-256
+  compared with the original. Nothing is copied into a bucket that answers without a signature, and nothing is deleted.
+* What is copied is kept in the setting `file-store`; with another `S3_BUCKET` it starts empty and switched off.
+* The originals stay public in Supabase for now. Closing them is a separate step: the spare then has to go too.

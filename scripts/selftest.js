@@ -8,7 +8,7 @@ process.env.PAYMENT_WEBHOOK_SECRET = 'hook-secret';
 // Payme (payme.js) in test mode with made-up merchant settings; the optional ones start empty (a real .env never leaks in)
 process.env.PAYME_MERCHANT_ID = 'test-merchant-5e0f'; process.env.PAYME_MERCHANT_KEY = 'TestKey-' + require('crypto').randomBytes(12).toString('hex'); process.env.PAYME_TEST_MODE = 'true';
 for (const k of ['PAYME_ALLOWED_IPS', 'PAYME_IKPU', 'PAYME_PACKAGE_CODE', 'PAYME_CHECKOUT_URL', 'PAYME_ACCOUNT_FIELD', 'PAYME_VAT_PERCENT']) process.env[k] = '';
-for (const k of ['RESEND_API_KEY', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM']) process.env[k] = '';   // set before server.js reads .env: the tests never send a real mail
+for (const k of ['RESEND_API_KEY', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_ENDPOINT', 'S3_REGION']) process.env[k] = '';   // set before server.js reads .env: the tests never send a real mail
 const mails = []; const realLog = console.log;
 console.log = (...a) => { const t = a.join(' '); if (t.includes('[mail not configured]')) mails.push(t); else realLog(...a); };
 const handler = require('../server');
@@ -1966,6 +1966,72 @@ server.listen(0, async () => {
       const sl = fs.readFileSync(path.join(__dirname, '..', 'assets/js/sidebar-links.js'), 'utf8');
       assert.ok(sl.includes("'/api/sidebar'") && sl.includes('ix-sidebar-cfg') && fs.readFileSync(path.join(__dirname, '..', 'auth.js'), 'utf8').includes("removeItem('ix-sidebar-cfg')"), 'the pages draw it, and forget it when the account changes');
       ok('sidebar: admin only, groups, new items, hidden / signed-in / admins only, free / locked by plan (worked out per visitor on the server), safe links, reset');
+    }
+
+    // --- UzCloud files (file-store.js): the recordings of the Listening tests in a private S3 bucket (UzCloud and Supabase are stand-ins here)
+    {
+      const F = require('../file-store'), SUPA = 'https://crdlbgmrroewgjdrnriu.supabase.co', MEDIA = SUPA + '/storage/v1/object/public/ieltsx-media/', S3 = 'https://s3.uzcstorage.uz';
+      assert.ok([403, 404].includes((await call('GET', '/file-store.js')).status), 'the server module is private');
+      assert.ok(F.presign({ region: 'us-east-1', accessKeyId: 'AKIAIOSFODNN7EXAMPLE', secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY' }, 'GET', 'https://examplebucket.s3.amazonaws.com/test.txt', Date.UTC(2013, 4, 24), 86400)
+        .endsWith('X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404'), 'the signed address of the AWS documentation');
+      assert.equal(F.nameOf('', MEDIA + 'audio/1-a.mp3'), 'audio/1-a.mp3'); assert.equal(F.nameOf('https://x.supabase.co', 'https://x.supabase.co/storage/v1/object/public/ieltsx-media/audio/1-a.mp3'), 'audio/1-a.mp3');
+      for (const u of ['', null, 'https://raw.githubusercontent.com/x/a.mp3', '/uploads/audio/a.mp3', MEDIA + 'images/a.png', MEDIA + 'audio/../pdf/a.mp3', MEDIA + 'audio/a.mp3?x=1', 'https://evil.example/storage/v1/object/public/ieltsx-media/audio/a.mp3']) assert.equal(F.nameOf('', u), '', String(u));
+
+      const names = ['audio/1798000000001-one.mp3', 'audio/1798000000002-two.mp3', 'audio/1798000000003-gone.mp3'], original = (n) => Buffer.from('recording ' + n + ' '.repeat(300));
+      const tests = []; for (const n of names) tests.push((await call('POST', '/api/admin/materials', { jar: boss, body: { type: 'listening', title: 'Cloud ' + n.slice(20), published: true, data: { mode: 'part', sectionLabel: 'Section 1', audioUrl: MEDIA + n, questions: [{ type: 'gap', prompt: 'Name ____', answer: 'Tom' }] } } })).json.item);
+      const sources = (html) => [...html.matchAll(/<source src="([^"]+)"/g)].map((x) => x[1].replace(/&amp;/g, '&')), play = async (t) => sources((await call('GET', '/exam/listening/' + t.id, { jar: boss })).text);
+      const SECRET = 'top-secret-' + crypto.randomBytes(12).toString('hex'), cloud = { files: new Map(), open: false, down: false, badKey: false, spoil: '', puts: [] }, real = globalThis.fetch;
+      const answer = (status, body, headers) => new Response(body, { status, headers });
+      globalThis.fetch = async (input, init = {}) => {
+        const u = new URL(typeof input === 'string' ? input : input.url || String(input)), method = init.method || 'GET';
+        if (u.origin === SUPA) { const n = u.href.slice(MEDIA.length); return names.slice(0, 2).includes(n) ? answer(200, original(n), { 'content-type': 'audio/mpeg' }) : answer(400, '{"error":"not_found"}'); }
+        if (u.origin !== S3) return real(input, init);
+        if (cloud.down) { if (cloud.down === 503) return answer(503, '<Error><Code>SlowDown</Code></Error>'); throw new TypeError('fetch failed'); }
+        const q = u.searchParams, name = decodeURIComponent(u.pathname).replace(/^\/ieltsx-test\/?/, '');
+        if (!q.get('X-Amz-Signature')) return cloud.open ? answer(200, 'everybody') : answer(403, '<Error><Code>AccessDenied</Code></Error>');
+        if (cloud.badKey) return answer(403, '<Error><Code>InvalidAccessKeyId</Code></Error>');
+        const s = q.get('X-Amz-Date'), at = Date.parse(s.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/, '$1-$2-$3T$4:$5:$6Z')), secs = Number(q.get('X-Amz-Expires'));
+        if (F.presign({ region: 'default', accessKeyId: 'TESTKEY0000000000001', secretAccessKey: SECRET }, method, u.origin + u.pathname, at, secs) !== u.href) return answer(403, '<Error><Code>SignatureDoesNotMatch</Code></Error>');
+        if (at > Date.now() + 60000 || Date.now() > at + secs * 1000) return answer(403, '<Error><Code>AccessDenied</Code></Error>');
+        if (method === 'PUT') { const b = Buffer.from(init.body); cloud.puts.push(name); cloud.files.set(name, name === cloud.spoil ? b.subarray(1) : b); return answer(200, ''); }
+        if (method === 'DELETE') { cloud.files.delete(name); return answer(204, null); }
+        const b = cloud.files.get(name); if (!b) return answer(404, '<Error><Code>NoSuchKey</Code></Error>');
+        const range = /^bytes=(\d+)-(\d+)$/.exec((init.headers || {}).Range || ''); return range ? answer(206, b.subarray(Number(range[1]), Number(range[2]) + 1)) : answer(200, b);
+      };
+      const act = (a, body, j) => call('POST', '/api/admin/file-store/' + a, { jar: j || boss, body: body || {} }), state = async () => (await call('GET', '/api/admin/file-store', { jar: boss })).json;
+      try {
+        assert.equal((await call('GET', '/api/admin/file-store')).status, 401); assert.equal((await call('GET', '/api/admin/file-store', { jar: user })).status, 403); assert.equal((await act('switch', { on: true }, user)).status, 403);
+        let s = await state(); assert.equal(s.connected, false); assert.equal(s.problems.length, 3); assert.ok(s.total >= 3 && s.copied === 0);
+        assert.equal((await act('copy')).status, 409, 'no keys: nothing to copy to'); assert.deepEqual(await play(tests[0]), [MEDIA + names[0]], 'no keys: the page is as before');
+        Object.assign(process.env, { S3_BUCKET: 'ieltsx-test', S3_ACCESS_KEY_ID: 'has/slash', S3_SECRET_ACCESS_KEY: SECRET });
+        s = await state(); assert.ok(!s.connected && /S3_ACCESS_KEY_ID looks wrong/.test(s.problems.join())); process.env.S3_ACCESS_KEY_ID = 'TESTKEY0000000000001';
+        cloud.badKey = true; let r = await act('check'); assert.equal(r.status, 502); assert.ok(/refused the keys/.test(r.json.error) && !r.text.includes(SECRET)); cloud.badKey = false;
+        cloud.down = 503; r = await act('check'); assert.equal(r.status, 502); assert.ok(/did not answer/.test(r.json.error), r.text); cloud.down = false;
+        cloud.open = true; for (const a of ['check', 'copy']) { r = await act(a); assert.equal(r.status, 502); assert.ok(/open to everybody/.test(r.json.error), r.text); } cloud.open = false;
+        assert.equal(cloud.files.size, 0, 'nothing is left in, or copied to, a bucket that is open to everybody');
+        r = await act('check'); assert.equal(r.status, 200, r.text); assert.ok(r.json.checked && r.json.connected); assert.equal(cloud.files.size, 0, 'the check cleans up');
+        assert.equal((await act('switch', { on: true })).status, 409, 'nothing is copied yet');
+        cloud.spoil = names[1]; r = await act('copy'); assert.equal(r.status, 200, r.text); assert.equal(r.json.copied, 1, 'a copy that is not identical does not count'); assert.ok(r.json.failed.length && !r.json.error); cloud.spoil = '';
+        assert.deepEqual(await play(tests[0]), [MEDIA + names[0]], 'copied, but switched off: as before');
+        cloud.puts = []; r = await act('copy'); assert.equal(r.json.copied, 2); assert.ok(!cloud.puts.includes(names[0]) && cloud.puts.includes(names[1]), 'only what is missing is copied'); assert.ok(r.json.left >= 1);
+        cloud.down = true; r = await act('switch', { on: true }); assert.equal(r.status, 502); assert.equal((await state()).on, false, 'UzCloud does not answer: it stays off'); cloud.down = false;
+        r = await act('switch', { on: true }); assert.equal(r.status, 200, r.text); assert.equal(r.json.on, true); assert.ok(!r.text.includes(SECRET));
+        let src = await play(tests[0]); assert.equal(src.length, 2); assert.ok(src[0].startsWith(S3 + '/ieltsx-test/' + names[0] + '?')); assert.equal(src[1], MEDIA + names[0], 'the original is the spare');
+        assert.deepEqual(Buffer.from(await (await fetch(src[0])).arrayBuffer()), original(names[0]), 'the link of the page gives the same recording'); assert.ok(!src.join().includes(SECRET));
+        assert.equal((await fetch(src[0].split('?')[0])).status, 403, 'not without the signature');
+        assert.deepEqual(await play(tests[2]), [MEDIA + names[2]], 'not copied yet: from Supabase');
+        const s3 = F.s3From(process.env), t0 = Date.UTC(2027, 0, 2, 7); assert.equal(F.linkTo(s3, names[0], t0), F.linkTo(s3, names[0], t0 + 3600000), 'the same address for hours: the browser keeps the recording'); assert.notEqual(F.linkTo(s3, names[0], t0), F.linkTo(s3, names[0], t0 + 6 * 3600000));
+        assert.equal((await fetch(F.linkTo(s3, names[0], Date.now() - 13 * 3600000))).status, 403, 'an old link stops working'); assert.equal((await fetch(F.linkTo(s3, names[0], Date.now() - 5 * 3600000))).status, 200, 'a test that is open for hours still plays');
+        r = await call('GET', '/api/materials/' + tests[0].id, { jar: boss }); assert.ok(r.json.item.data.audioUrl.startsWith(S3) && r.json.item.data.audioSpare === MEDIA + names[0]);
+        await call('PATCH', '/api/admin/materials/' + tests[0].id, { jar: boss, body: { premium: true } });
+        r = await call('GET', '/api/materials/' + tests[0].id); assert.equal(r.status, 401); assert.ok(!r.text.includes('X-Amz')); r = await call('GET', '/exam/listening/' + tests[0].id); assert.equal(r.status, 302); assert.ok(!r.text.includes('X-Amz'), 'no link for who may not open the test');
+        const row = JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8')); assert.equal(row.materials.find((m) => m.id === tests[0].id).data.audioUrl, MEDIA + names[0], 'the saved address never changes'); assert.ok(!JSON.stringify(row.settings['file-store']).includes(SECRET));
+        process.env.S3_BUCKET = 'another-one'; s = await state(); assert.ok(!s.on && s.copied === 0); assert.deepEqual(await play(tests[1]), [MEDIA + names[1]], 'another bucket: nothing is there yet'); process.env.S3_BUCKET = 'ieltsx-test';
+        assert.equal((await play(tests[1])).length, 2); r = await act('switch', { on: false }); assert.equal(r.json.on, false); assert.deepEqual(await play(tests[1]), [MEDIA + names[1]], 'switched off: as before'); assert.equal(r.json.copied, 2, 'the copies stay');
+      } finally { globalThis.fetch = real; for (const k of ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY']) delete process.env[k]; }
+      for (const t of tests) await call('DELETE', '/api/admin/materials/' + t.id, { jar: boss });
+      assert.ok((await call('GET', '/admin', { jar: boss })).text.includes('id="view-files"'));
+      ok('UzCloud files: off without keys, private bucket only, every copy compared, signed links that end, the original as the spare, saved addresses untouched, switch on / off');
     }
 
     // --- Site Guard (site-watch.js): checks, browser errors, changes, notifications settings, cron

@@ -51,7 +51,7 @@ async function route(req, res, url, ctx) {
     res.statusCode = 302; res.setHeader('Location', u ? '/Price?premium=required' : '/login?next=' + encodeURIComponent(url.pathname)); res.end(); return true;
   }
   let html;
-  try { html = renderPage(m); }
+  try { html = renderPage(m, ctx.audioFrom ? await ctx.audioFrom(m.data && m.data.audioUrl) : null); }
   catch (e) { console.error('listening-router:', e); ctx.send(res, 500, 'This test could not be built. Please check its audio and questions in the admin panel.'); return true; }
   ctx.send(res, 200, html, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex' });
   return true;

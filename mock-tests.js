@@ -313,7 +313,7 @@ async function servePaper(req, res, ctx, kind, id) {
     html = html.replace('<script src="/reading.js"></script>', '<script>if (window.READING_TEST) window.READING_TEST.TITLE_PREFIX = \'\';</script>\n<script src="/full-mock/js/bridge.js"></script>\n<script src="/reading.js"></script>')
       .split('[Demo] ').join('');
   } else {
-    html = require('./listening-exam').renderPage(m);
+    html = require('./listening-exam').renderPage(m, ctx.audioFrom ? await ctx.audioFrom(m.data && m.data.audioUrl) : null);
     for (const s of ['/assets/js/access-gate.js', '/assets/js/test-complete.js', '/ieltsx-data.js']) html = dropScript(html, s);
     html = html.replace('<script src="/listening/js/listening.js"></script>', '<script src="/full-mock/js/bridge.js"></script>\n<script src="/listening/js/listening.js"></script>');
   }

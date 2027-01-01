@@ -16,6 +16,27 @@ Vercelda disk faqat o'qish uchun, shuning uchun foydalanuvchilar Supabase'da saq
    - `OPENAI_API_KEY` (AI tekshiruvi uchun: https://platform.openai.com/api-keys). Hisobga kredit ham kerak: https://platform.openai.com/settings/organization/billing (ChatGPT obunasi API'ni o'z ichiga olmaydi). `AI_PROVIDER` qo'yilgan bo'lsa, qiymati `openai` bo'lsin.
    - Payme (avtomatik to'lov, ixtiyoriy): `PAYME_MERCHANT_ID`, `PAYME_MERCHANT_KEY`, `PAYME_TEST_MODE` (sinovda `true`).
      Supabase'da `supabase-schema.sql` ning **v10** qismini ishga tushiring. To'liq qo'llanma: `PAYME_SETUP.md`.
+   - UzCloud (Listening audiolari, ixtiyoriy): `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. Qanday ulash pastda: **UzCloud ombori**.
 3. Redeploy qiling.
 4. `https://SAYTINGIZ/api/health` ni oching: `problems` bo'sh bo'lishi kerak, `"mail"` esa `"smtp"` yoki `"resend"` (false emas). `https://SAYTINGIZ/api/ai/status` da `"configured":true` chiqsa, AI ulangan.
 5. Google: Cloud Console -> Credentials -> Authorized JavaScript origins ga `https://SAYTINGIZ` (oxirida `/` siz) qo'shing.
+
+## UzCloud ombori (Listening audiolari)
+
+Kalitlar qo'yilmaguncha sayt avvalgidek ishlaydi: audio Supabase'dan o'ynaydi.
+
+1. https://console.uzcloud.uz -> IELTS-X uchun olingan ombor -> yangi bucket yarating. Turi **Private** bo'lsin.
+2. Shu omborning o'zida yangi kalit yarating. Secret Key faqat bir marta ko'rsatiladi.
+3. Vercel -> IELTS-X loyihasi -> Settings -> Environment Variables:
+   - `S3_BUCKET` = bucket'ning to'liq nomi, oxiridagi raqami bilan (havola emas)
+   - `S3_ACCESS_KEY_ID` = Access Key (20 ta katta harf va raqam)
+   - `S3_SECRET_ACCESS_KEY` = Secret Key (uzunrog'i)
+   Kalitlarni kodga, chatga yoki GitHub'ga yozmang.
+4. Redeploy qiling: kalitlar saytga faqat shundan keyin yetadi.
+5. Admin panel -> **UzCloud files**:
+   - **Check connection**: yozish, o'qish va bucket yopiqligi tekshiriladi.
+   - **Copy**: audiolar ko'chiriladi, har nusxa asliga solishtiriladi. Sahifani yopmang; yopilsa, keyin qolganidan davom etadi.
+   - **Switch on**: testlar audioni UzCloud'dan o'ynaydi. Muammo bo'lsa, **Switch off** bosilsa hammasi avvalgi holatiga qaytadi.
+
+Supabase'dagi asl fayllar o'chirilmaydi: UzCloud javob bermasa, brauzer audioni o'sha yerdan oladi.
+Yangi yuklangan audio avval Supabase'dan o'ynaydi; **Copy** yana bosilsa, u ham ko'chadi.

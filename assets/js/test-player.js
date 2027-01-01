@@ -84,7 +84,7 @@
   function renderExam() {
     const d = item.data, reading = item.type === 'reading', total = (d.questions || []).length;
     const intro = d.instructions ? `<div class="tp-note">${esc(d.instructions).replace(/\n/g, '<br>')}</div>` : '';
-    const audio = !reading ? `<div class="tp-audio"><audio id="tp-audio" controls preload="metadata" src="${esc(d.audioUrl)}"></audio><div class="tp-hint">Play the recording once, like in the real exam. You can pause it.</div></div>` : '';
+    const audio = !reading ? `<div class="tp-audio"><audio id="tp-audio" controls preload="metadata"><source src="${esc(d.audioUrl)}">${d.audioSpare ? `<source src="${esc(d.audioSpare)}">` : ''}</audio><div class="tp-hint">Play the recording once, like in the real exam. You can pause it.</div></div>` : '';
     main.innerHTML = `<div class="tp-exam ${reading ? 'split' : ''}">
       ${reading ? `<section class="tp-pane tp-passage" aria-label="Passage"><h2>${esc(item.title)}</h2>${imagesHtml()}${passageHtml()}</section>` : ''}
       <section class="tp-pane tp-questions" aria-label="Questions">${audio}${!reading ? imagesHtml() : ''}${intro}<form id="tp-form" autocomplete="off" onsubmit="return false">${questionsHtml()}</form>

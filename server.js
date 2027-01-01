@@ -167,7 +167,7 @@ function memoGet(key, load, ms) {
   return p;
 }
 const memoClear = (prefix) => { for (const k of [...memo.keys()]) if (k.startsWith(prefix)) memo.delete(k); };
-const MEMO_SETTINGS = new Set(['branding', 'design', 'pricing-config', 'admin-packs', 'builtin-tests', 'access-rules', 'mock-tests', 'predictions', 'sidebar', 'site-watch-config', 'panel-videos', 'panel-books', 'panel-grammar', 'panel-music', 'panel-news', 'link-rules']);
+const MEMO_SETTINGS = new Set(['branding', 'design', 'pricing-config', 'admin-packs', 'builtin-tests', 'access-rules', 'mock-tests', 'predictions', 'sidebar', 'site-watch-config', 'panel-videos', 'panel-books', 'panel-grammar', 'panel-music', 'panel-news', 'link-rules', 'file-store']);
 
 /* The tests with all their questions are ~8 MB, and every list of cards used to download the whole table again. Now a list
    first asks only for the short columns (id, title, updatedAt …), and only the tests that are new or were changed since are
@@ -907,10 +907,13 @@ let aiStoreInst = null;
 /* Full Mock Tests (mock-tests.js): the catalog, attempts drawn and marked on the server, guarded paper files */
 let mockCtxInst = null;
 const mockCtx = (extra) => Object.assign(mockCtxInst || (mockCtxInst = { store, currentUser, isAdmin, userLevel, allowsLevel, levelName, send, readJson, rateLimit, HttpError, purposeToken, readPurposeToken,
-  sign: (body) => crypto.createHmac('sha256', SESSION_SECRET).update(body).digest(), cookies, isHttps, bandFor, newId, audit, cleanUrl, SECURITY_HEADERS }), extra || {});
+  sign: (body) => crypto.createHmac('sha256', SESSION_SECRET).update(body).digest(), cookies, isHttps, bandFor, newId, audit, cleanUrl, audioFrom, SECURITY_HEADERS }), extra || {});
 /* live quiz games (quiz-game.js): the quizzes of the admin panel, the host screen, the players */
 let gameCtxInst = null;
 const gameCtx = (extra) => ({ ...(gameCtxInst || (gameCtxInst = { store, currentUser, isAdmin, send, readJson, rateLimit, HttpError, purposeToken, readPurposeToken, audit, cleanUrl, clientIp, USE_SUPABASE })), ...(extra || {}) });
+/* the recordings of the Listening tests in UzCloud S3 (file-store.js): the admin page, and where a page plays a recording from */
+const fileCtx = (extra) => ({ store, send, readJson, rateLimit, HttpError, audit, origin: SUPA_ORIGIN, ...(extra || {}) });
+const audioFrom = (url) => require('./file-store').audio(fileCtx(), url);
 /* Predictions (predictions.js): the collections of the Predictions page and of the admin panel */
 const predCtx = (extra) => ({ store, currentUser, isAdmin, isTeacher: isTeacherUser, userLevel, send, readJson, rateLimit, HttpError, audit, clientIp, ...(extra || {}) });
 /* teachers and their classes (teachers.js), e-books (ebooks.js). "Is this account a teacher?" is kept a few seconds per
@@ -2037,7 +2040,9 @@ async function api(req, res, url) {
         rateLimit('vocab:' + (u ? u.id : clientIp(req)), 240, 60 * 60000);
         return send(res, 200, { item: publicMaterial(m, true), signedIn: !!u }, { 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex' });
       }
-      return send(res, 200, { item: publicMaterial(m, true), signedIn: !!u });
+      const item = publicMaterial(m, true);
+      if (m.type === 'listening' && d.audioUrl) { const a = await audioFrom(d.audioUrl); item.data = { ...item.data, audioUrl: a.src, ...(a.spare ? { audioSpare: a.spare } : {}) }; }   // a copy in UzCloud: a link that works for some hours
+      return send(res, 200, { item, signedIn: !!u });
     }
     if (method === 'GET' && mm[2] === '/sample') {
       return send(res, 200, { samples: (d.tasks || d.parts || []).map((t) => ({ id: t.id, sample: t.sample || '' })) });
@@ -2091,6 +2096,7 @@ async function api(req, res, url) {
     rateLimit('admin:' + admin.id, 600, 60000);
     // AI Test Generator (ai-generator.js): admins only, like everything here; it never saves or publishes anything itself
     if (p.startsWith('/api/admin/ai/')) return require('./ai-generator').route(req, res, p, method, { admin, send, readJson, audit, rateLimit, HttpError, UPLOAD_DIR, SUPABASE_URL, MEDIA_BUCKET, IS_VERCEL, USE_SUPABASE, AUDIO_EXT, PDF_EXT });
+    if (p === '/api/admin/file-store' || p.startsWith('/api/admin/file-store/')) return require('./file-store').adminRoute(req, res, p, method, fileCtx({ admin }));   // UzCloud files
     if (p === '/api/admin/mocks' || p.startsWith('/api/admin/mocks/')) return require('./mock-tests').adminRoute(req, res, p, method, url, mockCtx({ admin }));
     if (p === '/api/admin/games' || p.startsWith('/api/admin/games/')) return require('./quiz-game').adminRoute(req, res, p, method, url, gameCtx({ admin }));
     if (p === '/api/admin/predictions' || p.startsWith('/api/admin/predictions/')) return require('./predictions').adminRoute(req, res, p, method, predCtx({ admin }));
@@ -2417,7 +2423,7 @@ const MIME = {
 const BLOCKED_DIRS = new Set(['node_modules', 'data', 'api', 'scripts', 'reading-src', 'listening-src', 'speaking-src', 'writing-src', 'news-src', 'design-src', '.git', '.vscode', '.github']);   // reading-src, listening-src, writing-src: test sources with their answers; design-src: sent by /api/design/fx/ to who may use it
 const BLOCKED_FILES = new Set(['server.js', 'reading-pdf.js', 'study-pdf.js', 'package.json', 'package-lock.json', 'vercel.json', 'supabase-schema.sql', '.env', '.env.example',
   // server-only modules (required by server.js, never loaded by a page): the AI prompts and routing stay private
-  'ai-provider.js', 'ai-generator.js', 'ai-examiner.js', 'ai-store.js', 'mock-tests.js', 'reading-router.js', 'test-links.js', 'listening-router.js', 'reading-exam.js', 'listening-exam.js', 'middleware.js', 'site-check.js', 'quiz-game.js', 'predictions.js', 'sidebar.js', 'site-watch.js', 'payme.js', 'panels.js', 'news-feed.js', 'teachers.js', 'ebooks.js', 'ebooks-sample.js', 'ebooks-collocations.js', 'ebooks-course.js', 'ebooks-workbook.js', 'ebook-doc.js']);
+  'ai-provider.js', 'ai-generator.js', 'ai-examiner.js', 'ai-store.js', 'mock-tests.js', 'reading-router.js', 'test-links.js', 'listening-router.js', 'reading-exam.js', 'listening-exam.js', 'middleware.js', 'site-check.js', 'quiz-game.js', 'predictions.js', 'sidebar.js', 'site-watch.js', 'file-store.js', 'payme.js', 'panels.js', 'news-feed.js', 'teachers.js', 'ebooks.js', 'ebooks-sample.js', 'ebooks-collocations.js', 'ebooks-course.js', 'ebooks-workbook.js', 'ebook-doc.js']);
 function isBlocked(rel) {
   const parts = rel.split('/').filter(Boolean).map((s) => s.toLowerCase());
   if (!parts.length) return false;
@@ -2771,7 +2777,7 @@ const requestHandler = async (req, res) => {
       if (t) { url.pathname = t.inner; req.ixPage = t.inner; }   // from here on the test is known by its inner address: access, allowance, results
     }
     const sendTest = !req.ixPage ? send : (r, status, body, h) => send(r, status, status === 200 && typeof body === 'string' ? require('./test-links').page(body, req.ixPage) : body, h);
-    if (await require('./listening-router').route(req, res, url, { root: ROOT, store, currentUser, isAdmin, materialRule, accessRules, allowsLevel, userLevel, send: sendTest })) return;   // Listening tests made in the admin panel (new listening engine)
+    if (await require('./listening-router').route(req, res, url, { root: ROOT, store, currentUser, isAdmin, materialRule, accessRules, allowsLevel, userLevel, audioFrom, send: sendTest })) return;   // Listening tests made in the admin panel (new listening engine)
     if (await require('./reading-router').route(req, res, url, { root: ROOT, store, currentUser, isAdmin, materialRule, accessRules, allowsLevel, userLevel, send: sendTest, builtinId, slugOf, priceUrl })) return;   // Reading tests made in the admin panel (Part = 1 passage, Full = 3 passages)
     const mp = /^\/full-mock\/paper\/(reading|listening)\/([0-9a-f-]{36})\/?$/i.exec(url.pathname);
     if (mp && (req.method === 'GET' || req.method === 'HEAD')) return await require('./mock-tests').servePaper(req, res, mockCtx(), mp[1].toLowerCase(), mp[2].toLowerCase());

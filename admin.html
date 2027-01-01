@@ -77,6 +77,7 @@ try{var p=JSON.parse(localStorage.getItem('ix-admin-prefs')||'{}')||{},c=documen
     <a class="nav-item" href="#listeningui" data-nav="listeningui"><span class="ico" data-i="headphones"></span><span class="grow">Listening interface</span><span class="nav-new">NEW</span></a>
     <a class="nav-item" href="#sidebar" data-nav="sidebar"><span class="ico" data-i="menu"></span><span class="grow">Sidebar (menu)</span></a>
     <a class="nav-item" href="#links" data-nav="links"><span class="ico" data-i="link"></span><span class="grow">Links</span><span class="nav-new">NEW</span></a>
+    <a class="nav-item" href="#files" data-nav="files"><span class="ico" data-i="package"></span><span class="grow">UzCloud files</span><span class="nav-new">NEW</span></a>
     <a class="nav-item" href="/" target="_blank" rel="noopener"><span class="ico" data-i="globe"></span><span class="grow">Open website</span></a>
     <button class="nav-item" data-logout type="button"><span class="ico" data-i="logout"></span><span class="grow">Sign out</span></button>
   </nav>
@@ -212,6 +213,7 @@ try{var p=JSON.parse(localStorage.getItem('ix-admin-prefs')||'{}')||{},c=documen
   <section class="view" id="view-readingui"><div id="content-readingui"></div></section>
   <section class="view" id="view-listeningui"><div id="content-listeningui"></div></section>
   <section class="view" id="view-sitecheck"><div id="content-sitecheck"></div></section>
+  <section class="view" id="view-files"><div id="content-files"></div></section>
   <section class="view" id="view-predictions"><div id="content-predictions"></div></section>
   <section class="view" id="view-sidebar"><div id="content-sidebar"></div></section>
   <section class="view" id="view-guard"><div id="content-guard"></div></section>
@@ -266,6 +268,7 @@ try{var p=JSON.parse(localStorage.getItem('ix-admin-prefs')||'{}')||{},c=documen
 <script src="admin-design.js"></script>
 <script src="admin-test-ui.js"></script>
 <script src="admin-sitecheck.js"></script>
+<script src="admin-files.js"></script>
 <script src="admin-mocks.js"></script>
 <script src="admin-games.js"></script>
 <script src="admin-predictions.js"></script>

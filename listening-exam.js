@@ -187,11 +187,13 @@ function buildConfig(material) {
   return { cfg, data: { blocks, paged }, part }
 }
 
-function renderPage(material) {
+/* from = where the recording is played from (file-store.js): { src, spare }. The browser takes the second address by itself
+   when the first one does not answer. Without it: the address saved in the test. */
+function renderPage(material, from) {
   const tpl = fs.readFileSync(TEMPLATE, 'utf8')
   const { cfg, data, part } = buildConfig(material)
   const d = material.data || {}
-  const audio = String(d.audioUrl || '')
+  const audio = (from && from.src) || String(d.audioUrl || ''), spare = (from && from.spare) || ''
   const script = 'window.LISTENING_DATA = ' + jsonForScript(data) + ';\n' +
     'window.PART_PRACTICE = ' + jsonForScript(cfg).slice(0, -1) +
     ',"build":null};\nwindow.PART_PRACTICE.build = function (h) { return window.IXListeningRender(window.LISTENING_DATA, ' + part + ')(h); };'
@@ -202,7 +204,7 @@ function renderPage(material) {
     .replace(/\{\{TITLE\}\}/g, () => esc(material.title || 'Listening'))
     .replace(/\{\{PARTNO\}\}/g, isFull(material) ? '1–4' : String(part))
     .replace(/\{\{MINUTES\}\}/g, String(cfg.minutes))
-    .replace(/\{\{AUDIO\}\}/g, () => esc(audio))
+    .replace('<source src="{{AUDIO}}">', () => '<source src="' + esc(audio) + '">' + (spare ? '<source src="' + esc(spare) + '">' : ''))
     .replace('{{DATA_SCRIPT}}', () => script)
 }
 
