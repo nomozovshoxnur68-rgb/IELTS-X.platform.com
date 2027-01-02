@@ -5,8 +5,11 @@
    The address of a recording in a test (data.audioUrl, listening-src) never changes: it stays the address in Supabase
    Storage. This module copies the files behind those addresses into a PRIVATE UzCloud bucket under the same name
    (audio/<time>-<name>.mp3) and, when the switch is on, gives the exam page a signed link that stops working after some
-   hours. Nothing is ever deleted in Supabase: the page gets the old address as a spare, and a recording that is not
-   copied yet (or everything, when the switch is off) plays from there as before.
+   hours. This module never deletes anything in Supabase: the page gets the old address as a spare, and a recording that is
+   not copied yet (or everything, when the switch is off) plays from there as before.
+
+   The owner deleted some originals in Supabase after they were copied (January 2027): those play only from UzCloud. So the
+   switch goes off only when every original is really there (onlyHere), otherwise their tests would have no sound.
 
    Admin -> UzCloud files (admin-files.js): check the connection, copy, switch on / off.
    Keys: S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY (+ S3_ENDPOINT, S3_REGION) in the server environment only.
@@ -40,6 +43,7 @@ const TEXT = {
   RANGE: 'UzCloud did not give a part of the file, so a recording could not be rewound.',
   MISMATCH: 'The copy was not identical to the original. It is not used; copy it again.',
   SOURCE: 'The original could not be read from Supabase.',
+  ORIGINALS: 'Supabase did not answer, so it is not clear whether all originals are still there. Nothing was changed. Try again in a few minutes.',
   SLOW: 'There was not enough time in this round.',
   FAILED: 'UzCloud gave an unexpected answer.'
 };
@@ -147,6 +151,32 @@ async function recordings(ctx) {
   }
   return { list: [...out.values()], elsewhere };
 }
+/* the copied recordings that have no original in Supabase any more: they play only from UzCloud. Asks for every file (HEAD, no
+   download; the number in the address goes past the cache, which may still hold a deleted file). When one answer is unclear it
+   throws: "not known" must never count as "the original is there". Kept for a minute, the admin page asks often while it copies. */
+const ORIGINAL_LANES = 12, ORIGINAL_MS = 20000, KEEP_MS = 60000;
+let lastLook = null;   // { key, at, gone }
+async function onlyHere(copied, fresh) {
+  const key = copied.map((f) => f.url).sort().join('\n');
+  if (!fresh && lastLook && lastLook.key === key && Date.now() - lastLook.at < KEEP_MS) return lastLook.gone;
+  const todo = [...copied], until = Date.now() + ORIGINAL_MS, gone = []; let unclear = false;
+  const look = async (f) => {
+    for (let i = 0; i < 2 && Date.now() < until; i++) {
+      try {
+        const r = await fetch(`${f.url}?look=${Date.now()}`, { method: 'HEAD', redirect: 'error', signal: AbortSignal.timeout(Math.max(1, Math.min(8000, until - Date.now()))) });
+        if (r.ok) return true;
+        if (r.status === 404 || r.status === 400) return false;   // Supabase answers 400 for a file that is not there
+      } catch (e) { /* once more */ }
+    }
+    return null;
+  };
+  await Promise.all(Array.from({ length: ORIGINAL_LANES }, async () => {
+    while (todo.length && !unclear) { const f = todo.shift(), there = await look(f); if (there === null) unclear = true; else if (!there) gone.push(f); }
+  }));
+  if (unclear) throw new FileError('ORIGINALS');
+  lastLook = { key, at: Date.now(), gone };
+  return gone;
+}
 /* what is saved; another bucket in the environment = nothing is copied there yet and the switch is off */
 async function read(ctx, s3, fresh) {
   const v = await ctx.store.getSetting(SETTING, { fresh: !!fresh });
@@ -169,7 +199,8 @@ async function status(ctx, extra) {
   const wrong = problems(process.env), s3 = s3From(process.env), { list, elsewhere } = await recordings(ctx);
   const st = s3 ? await read(ctx, s3, true) : { on: false, files: {} };
   const copied = list.filter((f) => st.files[f.name]), left = list.filter((f) => !st.files[f.name]);
-  return { connected: !!s3, problems: wrong, bucket: s3 ? s3.bucket : '', endpoint: s3 ? s3.endpoint.replace(/^https?:\/\//, '') : '', on: st.on, total: list.length, copied: copied.length,
+  const only = copied.length ? await onlyHere(copied).then((g) => g.length, () => null) : 0;   // null = Supabase did not say
+  return { connected: !!s3, problems: wrong, only, bucket: s3 ? s3.bucket : '', endpoint: s3 ? s3.endpoint.replace(/^https?:\/\//, '') : '', on: st.on, total: list.length, copied: copied.length,
     bytes: copied.reduce((n, f) => n + (st.files[f.name].size || 0), 0), left: left.length, waiting: left.slice(0, 30).map((f) => f.title), elsewhere, ...(extra || {}) };
 }
 async function copyOne(s3, f, until) {
@@ -226,6 +257,9 @@ async function adminRoute(req, res, p, method, ctx) {
       await checkStore(s3, Date.now() + END_MS);
       let r; try { r = await fetch(linkTo(s3, name, Date.now()), { headers: { Range: 'bytes=0-99' }, signal: AbortSignal.timeout(CALL_MS) }); await r.arrayBuffer(); } catch (e) { throw new FileError('UNREACHABLE'); }
       if (r.status !== 206) throw new FileError('FAILED', 'GET ' + r.status);
+    } else {   // back to Supabase: only when every original is still there
+      const st = await read(ctx, s3, true), gone = await onlyHere((await recordings(ctx)).list.filter((f) => st.files[f.name]), true);
+      if (gone.length) throw new HttpError(409, `It stays on: ${gone.length} recording${gone.length === 1 ? ' is' : 's are'} only in UzCloud, the original${gone.length === 1 ? ' is' : 's are'} no longer in Supabase. Switched off, ${gone.length === 1 ? 'its test' : 'their tests'} would have no sound.`);
     }
     await ctx.store.setSetting(SETTING, { ...(await read(ctx, s3, true)), on, updatedAt: new Date().toISOString() });
     await ctx.audit(admin, on ? 'files.on' : 'files.off', s3.bucket);

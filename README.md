@@ -1004,4 +1004,6 @@ UzCloud S3 bucket. Off until `S3_BUCKET`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCE
 * Copying goes in rounds of under a minute (Vercel's limit), three files at a time. Every copy is read back and its SHA-256
   compared with the original. Nothing is copied into a bucket that answers without a signature, and nothing is deleted.
 * What is copied is kept in the setting `file-store`; with another `S3_BUCKET` it starts empty and switched off.
-* The originals stay public in Supabase for now. Closing them is a separate step: the spare then has to go too.
+* The switch goes off only when every copied recording still has its original in Supabase (a HEAD request for each). If one is
+  gone, or Supabase does not answer, the server refuses (409 / 502) and the admin page says why: those tests would have no sound.
+* The other originals stay public in Supabase for now. Closing them is a separate step: the spare then has to go too.

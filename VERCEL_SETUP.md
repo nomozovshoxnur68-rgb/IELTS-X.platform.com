@@ -36,7 +36,9 @@ Kalitlar qo'yilmaguncha sayt avvalgidek ishlaydi: audio Supabase'dan o'ynaydi.
 5. Admin panel -> **UzCloud files**:
    - **Check connection**: yozish, o'qish va bucket yopiqligi tekshiriladi.
    - **Copy**: audiolar ko'chiriladi, har nusxa asliga solishtiriladi. Sahifani yopmang; yopilsa, keyin qolganidan davom etadi.
-   - **Switch on**: testlar audioni UzCloud'dan o'ynaydi. Muammo bo'lsa, **Switch off** bosilsa hammasi avvalgi holatiga qaytadi.
+   - **Switch on**: testlar audioni UzCloud'dan o'ynaydi. **Switch off** faqat hamma asl fayl Supabase'da turgan bo'lsa ishlaydi.
 
-Supabase'dagi asl fayllar o'chirilmaydi: UzCloud javob bermasa, brauzer audioni o'sha yerdan oladi.
+Sayt Supabase'dagi asl fayllarni o'zi o'chirmaydi: UzCloud javob bermasa, brauzer audioni o'sha yerdan oladi.
+Asli Supabase'dan qo'lda o'chirilgan audio faqat UzCloud'dan o'ynaydi. Bunday audio bor paytda **Switch off** bloklanadi va
+`S3_BUCKET` ni boshqa bucket'ga almashtirib bo'lmaydi: avval asl faylni shu nom bilan Supabase'dagi `ieltsx-media/audio` ga qaytaring.
 Yangi yuklangan audio avval Supabase'dan o'ynaydi; **Copy** yana bosilsa, u ham ko'chadi.

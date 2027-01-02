@@ -2,7 +2,8 @@
  * IELTSX admin: UzCloud files (admin.html#files).
  * The recordings of the Listening tests in the site's own private UzCloud storage (server: file-store.js). Three steps:
  * check the connection, copy the recordings (in rounds, the server compares every copy with the original), switch on.
- * The keys are typed in Vercel only: this page never shows or asks for them. Nothing is deleted in Supabase.
+ * The keys are typed in Vercel only: this page never shows or asks for them. Nothing is deleted in Supabase from here.
+ * When originals are gone from Supabase (st.only), the switch cannot go off: the server refuses it too.
  */
 (() => {
   'use strict';
@@ -26,18 +27,23 @@
     const mount = $('#content-files'); if (!mount) return;
     if (!st) { mount.innerHTML = `<div class="card"><div class="empty">${error ? esc(error) + '<br>' + btn('reload', 'Try again') : 'Loading…'}</div></div>`; return; }
     const working = !!busy, pct = st.total ? Math.round(st.copied / st.total * 100) : 0;
+    const only = st.only || 0, them = only === 1 ? '1 recording is' : only + ' recordings are';   // without an original in Supabase
     const head = !st.connected ? badge('warn', 'Not connected') : st.on ? badge('ok', 'On: tests play from UzCloud') : badge('free', 'Off: tests play from Supabase');
     const steps = [
       st.connected
         ? row(...(busy === 'check' ? ['info', '1'] : broken ? ['fail', '✕'] : checked || st.copied ? ['ok', '✓'] : ['info', '1']), 'Connection', `Bucket <b>${esc(st.bucket)}</b> at ${esc(st.endpoint)}. The check writes a small file, reads it back, makes sure that the bucket is private, and removes the file.`, btn('check', busy === 'check' ? 'Checking…' : 'Check connection', !checked && !st.copied, working))
         : row('warn', '1', 'Connection', `Add the keys in Vercel → Settings → Environment Variables, then redeploy. Never type them anywhere else.<ul style="margin:6px 0 0;padding-left:18px">${st.problems.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`),
       row(st.total && !st.left ? 'ok' : 'info', st.total && !st.left ? '✓' : '2', 'Copy the recordings',
-        `${busy === 'copy' ? '<b>Copying… keep this page open.</b> ' : ''}${st.copied} of ${st.total} recordings are in UzCloud${st.bytes ? ' (' + size(st.bytes) + ')' : ''}. Every copy is compared with its original. Nothing is deleted in Supabase.${st.elsewhere ? ` ${st.elsewhere} more play from other websites and stay there.` : ''}
+        `${busy === 'copy' ? '<b>Copying… keep this page open.</b> ' : ''}${st.copied} of ${st.total} recordings are in UzCloud${st.bytes ? ' (' + size(st.bytes) + ')' : ''}. Every copy is compared with its original. Copying deletes nothing in Supabase.${st.elsewhere ? ` ${st.elsewhere} more play from other websites and stay there.` : ''}
          <div class="sc-bar" style="margin-top:8px;background:var(--line)" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Copied"><i class="ok" style="width:${pct}%"></i></div>`,
         busy === 'copy' ? btn('stop', stop ? 'Stopping…' : 'Stop after this round', false, stop) : btn('copy', st.left ? `Copy ${st.left}` : 'All copied', st.connected && st.left > 0 && (checked || st.copied > 0), !st.connected || !st.left || working)),
-      row(st.on ? 'ok' : 'info', st.on ? '✓' : '3', 'Play from UzCloud',
-        st.on ? 'Students get a link that stops working after some hours. A recording that is not copied yet plays from Supabase, and so does one that UzCloud does not give.' : 'Students do not notice the change. You can switch it off again at any time: the tests then play from Supabase as before.',
-        btn('switch', busy === 'switch' ? 'Saving…' : st.on ? 'Switch off' : 'Switch on', !st.on && st.copied > 0 && !st.left, !st.connected || working || (!st.on && !st.copied)))
+      row(st.on ? 'ok' : only ? 'fail' : 'info', st.on ? '✓' : only ? '✕' : '3', 'Play from UzCloud',
+        st.on
+          ? 'Students get a link that stops working after some hours. A recording that is not copied yet plays from Supabase, and so does one that UzCloud does not give, if its original is still there.'
+            + (only ? `<br><b>${them} only in UzCloud.</b> The originals are no longer in Supabase, so this cannot be switched off: these tests would have no sound.` : st.only === null ? '<br>Supabase did not answer, so it is not known whether all originals are still there. Switching off checks this first.' : '')
+          : only ? `<b>${them} only in UzCloud.</b> The originals are no longer in Supabase, so these tests have no sound until you switch on.`
+            : 'Students do not notice the change. You can switch it off again as long as the originals are in Supabase.',
+        btn('switch', busy === 'switch' ? 'Saving…' : st.on ? 'Switch off' : 'Switch on', !st.on && st.copied > 0 && (!st.left || only > 0), !st.connected || working || (st.on ? only > 0 : !st.copied)))
     ].join('');
     const waiting = st.copied && st.left && !working ? `<details class="sc-items"><summary>Not copied yet (${st.left})</summary><ul>${st.waiting.map((t) => `<li>${esc(t)}</li>`).join('')}${st.left > st.waiting.length ? '<li>…</li>' : ''}</ul></details>` : '';
     const bad = failed.length ? `<details class="sc-items" open><summary>Could not be copied (${failed.length})</summary><ul>${failed.map((f) => `<li>${esc(f.title)}: ${esc(f.error)}</li>`).join('')}</ul></details>` : '';

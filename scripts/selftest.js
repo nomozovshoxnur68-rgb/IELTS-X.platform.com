@@ -1981,10 +1981,14 @@ server.listen(0, async () => {
       const tests = []; for (const n of names) tests.push((await call('POST', '/api/admin/materials', { jar: boss, body: { type: 'listening', title: 'Cloud ' + n.slice(20), published: true, data: { mode: 'part', sectionLabel: 'Section 1', audioUrl: MEDIA + n, questions: [{ type: 'gap', prompt: 'Name ____', answer: 'Tom' }] } } })).json.item);
       const sources = (html) => [...html.matchAll(/<source src="([^"]+)"/g)].map((x) => x[1].replace(/&amp;/g, '&')), play = async (t) => sources((await call('GET', '/exam/listening/' + t.id, { jar: boss })).text);
       const SECRET = 'top-secret-' + crypto.randomBytes(12).toString('hex'), cloud = { files: new Map(), open: false, down: false, badKey: false, spoil: '', puts: [] }, real = globalThis.fetch;
+      const supa = { there: new Set(names.slice(0, 2)), down: false, looks: 0 };
       const answer = (status, body, headers) => new Response(body, { status, headers });
       globalThis.fetch = async (input, init = {}) => {
         const u = new URL(typeof input === 'string' ? input : input.url || String(input)), method = init.method || 'GET';
-        if (u.origin === SUPA) { const n = u.href.slice(MEDIA.length); return names.slice(0, 2).includes(n) ? answer(200, original(n), { 'content-type': 'audio/mpeg' }) : answer(400, '{"error":"not_found"}'); }
+        if (u.origin === SUPA) {
+          const n = (u.origin + u.pathname).slice(MEDIA.length), head = method === 'HEAD'; if (head) supa.looks++; if (supa.down) return answer(503, null);
+          return supa.there.has(n) ? answer(200, head ? null : original(n), { 'content-type': 'audio/mpeg' }) : answer(400, head ? null : '{"error":"not_found"}');
+        }
         if (u.origin !== S3) return real(input, init);
         if (cloud.down) { if (cloud.down === 503) return answer(503, '<Error><Code>SlowDown</Code></Error>'); throw new TypeError('fetch failed'); }
         const q = u.searchParams, name = decodeURIComponent(u.pathname).replace(/^\/ieltsx-test\/?/, '');
@@ -2027,11 +2031,17 @@ server.listen(0, async () => {
         r = await call('GET', '/api/materials/' + tests[0].id); assert.equal(r.status, 401); assert.ok(!r.text.includes('X-Amz')); r = await call('GET', '/exam/listening/' + tests[0].id); assert.equal(r.status, 302); assert.ok(!r.text.includes('X-Amz'), 'no link for who may not open the test');
         const row = JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8')); assert.equal(row.materials.find((m) => m.id === tests[0].id).data.audioUrl, MEDIA + names[0], 'the saved address never changes'); assert.ok(!JSON.stringify(row.settings['file-store']).includes(SECRET));
         process.env.S3_BUCKET = 'another-one'; s = await state(); assert.ok(!s.on && s.copied === 0); assert.deepEqual(await play(tests[1]), [MEDIA + names[1]], 'another bucket: nothing is there yet'); process.env.S3_BUCKET = 'ieltsx-test';
-        assert.equal((await play(tests[1])).length, 2); r = await act('switch', { on: false }); assert.equal(r.json.on, false); assert.deepEqual(await play(tests[1]), [MEDIA + names[1]], 'switched off: as before'); assert.equal(r.json.copied, 2, 'the copies stay');
+        // an original that is gone from Supabase: the switch may not go off, because that recording plays only from UzCloud
+        s = await state(); assert.ok(s.on && s.only === 0, 'every original is there'); supa.there.delete(names[1]);
+        r = await act('switch', { on: false }); assert.equal(r.status, 409, r.text); assert.ok(/1 recording is only in UzCloud/.test(r.json.error), r.text); s = await state(); assert.ok(s.on && s.only === 1, 'it stays on, and the page is told how many');
+        const looks = supa.looks; await state(); assert.equal(supa.looks, looks, 'the page may ask often: the files are not asked for again within a minute');
+        assert.ok((await play(tests[1]))[0].startsWith(S3), 'the recording still plays'); assert.deepEqual(Buffer.from(await (await fetch((await play(tests[1]))[0])).arrayBuffer()), original(names[1]));
+        supa.there.add(names[1]); supa.down = true; r = await act('switch', { on: false }); assert.equal(r.status, 502, r.text); assert.ok(/Nothing was changed/.test(r.json.error), r.text); assert.equal((await state()).on, true, 'Supabase does not answer: not known is not the same as there'); supa.down = false;
+        assert.equal((await play(tests[1])).length, 2); r = await act('switch', { on: false }); assert.equal(r.status, 200, r.text); assert.equal(r.json.on, false); assert.deepEqual(await play(tests[1]), [MEDIA + names[1]], 'switched off: as before'); assert.equal(r.json.copied, 2, 'the copies stay');
       } finally { globalThis.fetch = real; for (const k of ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY']) delete process.env[k]; }
       for (const t of tests) await call('DELETE', '/api/admin/materials/' + t.id, { jar: boss });
       assert.ok((await call('GET', '/admin', { jar: boss })).text.includes('id="view-files"'));
-      ok('UzCloud files: off without keys, private bucket only, every copy compared, signed links that end, the original as the spare, saved addresses untouched, switch on / off');
+      ok('UzCloud files: off without keys, private bucket only, every copy compared, signed links that end, the original as the spare, saved addresses untouched, switch on / off, never off while an original is gone from Supabase');
     }
 
     // --- Site Guard (site-watch.js): checks, browser errors, changes, notifications settings, cron
